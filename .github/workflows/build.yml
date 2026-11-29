@@ -39,6 +39,7 @@ jobs:
           WS = os.environ["GITHUB_WORKSPACE"]
           REPO = os.environ.get("REPO", "")
           TOK = os.environ.get("GH_TOKEN", "")
+          SHA = os.environ.get("GITHUB_SHA", "")
           DRY = os.environ.get("DRY") == "1"
           PIN = "62d580b1ad83a0cf6c1ce22a6c937e9e0186823e"
           RECIPE = ("https://raw.githubusercontent.com/lzuodongtimes/"
@@ -56,9 +57,9 @@ jobs:
               ("954-net-airoha-bridge-lan-no-tag.patch", "954.b64.txt", True, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),
           ]
 
-          # 本仓新增内核补丁：从本仓 .github/patches/*.patch.b64 拉取（gzip+base64，sha256 校验）
+          # 本仓新增内核补丁：按本次提交的 SHA 拉取（main 分支的 raw 会被 CDN 缓存成旧内容）
           KPB = ("https://raw.githubusercontent.com/lzuodongtimes/"
-                 "PonWrt-Offload-Tuned/main/.github/patches/")
+                 "PonWrt-Offload-Tuned/" + SHA + "/.github/patches/")
           KP = [
               ("960-ppe-bind-rate-2.patch", "960-ppe-bind-rate-2.patch.b64", "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"),
               ("961-foe-dram-32k.patch", "961-foe-dram-32k.patch.b64", "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"),

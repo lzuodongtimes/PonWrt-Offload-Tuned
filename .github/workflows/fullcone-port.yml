@@ -25,9 +25,9 @@ jobs:
           make defconfig >/dev/null
           scripts/config -m NF_CONNTRACK -m NF_NAT -m NF_TABLES \
             -m NF_TABLES_INET -m NF_TABLES_IPV4 -m NF_TABLES_IPV6 -m NF_NAT_MASQUERADE
-          scripts/config -e NF_CONNTRACK_EVENTS -d NF_CONNTRACK_CHAIN_EVENTS
+          scripts/config -e NETFILTER_ADVANCED -e NF_CONNTRACK_EVENTS -d NF_CONNTRACK_CHAIN_EVENTS
           make olddefconfig >/dev/null
-          grep -E "^CONFIG_NF_(CONNTRACK|NAT|TABLES)" .config
+          grep -E "^(CONFIG_NF_CONNTRACK_EVENTS|# CONFIG_NF_CONNTRACK_EVENTS|CONFIG_NETFILTER_ADVANCED)" .config || true
           make modules_prepare >/dev/null 2>&1
           cd $GITHUB_WORKSPACE
           git clone --depth 1 https://github.com/wongsyrone/nft-fullcone.git fc
@@ -40,7 +40,7 @@ jobs:
           rc=$?
           set -e
           echo "rc=$rc"
-          grep -E "error:" /tmp/mod.log | head -60 || true
-          echo "--- tail ---"; tail -20 /tmp/mod.log
+          grep -E "error:" /tmp/mod.log | sed 's/^[^ ]* //' | sort -u | head -60 || true
+          echo "--- tail ---"; tail -15 /tmp/mod.log
           if [ $rc -ne 0 ]; then echo "::error::模块编译失败（看上面 error 行）"; exit 1; fi
           ls -la fc/src/*.ko && echo "MODULE BUILD OK"

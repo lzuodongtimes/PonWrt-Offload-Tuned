@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/build.yml'
+      - '.github/patches/**'
 
 permissions:
   contents: write
@@ -51,12 +52,14 @@ jobs:
               ("954-net-airoha-bridge-lan-no-tag.patch", "954.b64.txt", True, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),
           ]
 
-          # 本仓新增内核补丁（gzip+base64 内嵌，sha256 校验）
-          KP = {
-              "960-ppe-bind-rate-2.patch": ("H4sIAAAAAAACA6VRW0vDMBR+bn/FeWxJ0p5k07XzpZ1Nt2HV0go+hjojK3gZcTgf/PEu25h2oHgJhHNyzneBL4wxaMJb075o8xw+6mWol3NtbNO05mne7IpaLHQwcwSKY8Y56yGgGGI85HEQ9wZ41EdEIBghuoQQuPmHpIgCjAUOog/JJAHG+xGNgGxLkrjgODudO63Mw8pbu1Co5FiVpVSj6UWmqvRKeq1PLdaBzensVCFG29d5Wp/B25e4PYa6bA/Jp7LIVFnJ0vtGlQK+cu2vxX/APGT5Jy75g5+wduSXdsK6QTfWlemmOknriaqlzGyq0JlY8mfq7F43B2x78+LyWp3m4823vAMR/vBzfQIAAA==", "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"),
-              "961-foe-dram-32k.patch": ("H4sIAAAAAAACA6WOwW6CQBCGz8tTTOIFXBdmV4qLB4NJMeWgMS49tJcJjUvgggkan79gjFZs0kMvM3/++fJlhBBQBPu2Ptv2GDT2FNhTZds+FHV7qIrroq72K6ZQRUJKMUVANcd4LmM/lhGiRETgqBEdzjl8/UOptI+x1jN1VyYJiBc5mQG/zCRxwIHR3pZ1Y2G7TcnslmvavK8p3eS7LDWMuRrGIFGF3oDMl7kZoOENFT/R12epjG4o/wOdqt8f6IkPMtlnyhjT+HgcaMi8ZavcpcZjLlFZHt0+w2LRib3O63wD+KPWhb8BAAA=", "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"),
-              "962-bridge-egress-fdb.patch": ("H4sIAAAAAAACA6VUXW/SYBS+hl9xzBIDg0JhG46hkzIKI2HQMIwXxrwptJXGriUvBT+WJWp007jN3Wh0UxejuzJuGjVZdGY/xrWwK/+C5y1szqhX9qJtzvOc5zznnL7lOA7kqEL1jkpbUVO1o6rdUCl7kXVqNeTBgzSbaqTui/PxBBeLcSM88PEJPjkRS0aSI2f4sVGe5yHEj/O8PxQKQe0/JMcSkUQ8OT4+9ksynQZuNJyA0Gj4DKTTfoBhENp2w6ITULSopt50IKPLZt0ydThr9CPpq6yoEbHolUmWEfWDPzSkm3WjrajI0s329aiukRrVlStqpIGkP9DmP8KdxF8BSyNNQ7Y1i84xnNnGTpjxeDIZHol73n3gXUKhUp4WSK4skkImRjKFUpZUq8UUEhrXVG5Sr8XgHHRkI8V8+6LDUKOcIZvQ/fDVfbXlrm45j14f7K64T3e6zzed7ZeQz85A9+0Ohn/sLXc3PnmUJ4CDV9QOaeJC4GBv3bn/xr2/dvjipfvx8TEbC+BInZ293tInuCiUuMmiUIKD3Ye9V8vu59vu+93e/vPe/gbWO/iyCJIkfr91p7f/7HBp2V1+0N3Y7q7fhRlhCtzNLTQHuWwGevtPndXNvnLfobP05biis7ji3F531la7X9+BNCtC06I2RCEnzFaJJFSn4fDeSvfbNtbxJKJ41zUIYCtw+jRrClentwbbI3Nyy1YpQ4NBmGd71qAwSyqiMDUtZIpiYKpcyhXyJFMpZPNiEMV8LZu26zZTIpim11UYrlHCbKQYXLMsA9qmYdWvEmqbBi5Dk42W6oHtWAI6uoIxRbZlbrKDi4mY7Tk4fzLQUOgl/nIEeRPAYx7LZD2cYnrMPBNXlUDfsu8kaNMbDETIA3xUtdvUBE4U8kKh5Hnw/W4Ou+l7W/Dc9zvBOL5pSo1ouql4ITaj8MAlHsxIA7tv2WHWTjB15PCEdN+AZ6ofDfyinRqUGXCOPJbKYqnqkdi2PAuDsQ6pOEEGHHPLUqlcnb0gSR5qKrqGMLaAxwC/fUzOFcRilkgVUQr8dmTiRCpXqkTIh4G/HtOC7OAMPhA2Tjhe8OBvc02Zk4luahZ4t3Mwv5Dy/wQFx95h/wQAAA==", "e112bf8365a81fe080d2a8fb518ddc888cb0996cd1e0761844f4ae516c9bf89a"),
-          }
+          # 本仓新增内核补丁：从本仓 .github/patches/*.patch.b64 拉取（gzip+base64，sha256 校验）
+          KPB = ("https://raw.githubusercontent.com/lzuodongtimes/"
+                 "PonWrt-Offload-Tuned/main/.github/patches/")
+          KP = [
+              ("960-ppe-bind-rate-2.patch", "960-ppe-bind-rate-2.patch.b64", "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"),
+              ("961-foe-dram-32k.patch", "961-foe-dram-32k.patch.b64", "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"),
+              ("962-bridge-egress-fdb.patch", "962-bridge-egress-fdb.patch.b64", "e112bf8365a81fe080d2a8fb518ddc888cb0996cd1e0761844f4ae516c9bf89a"),
+          ]
 
           def dec(data, gz, sha, name):
               if gz:
@@ -72,10 +75,6 @@ jobs:
                   raww = urllib.request.urlopen(BASE + fn, timeout=40).read()
                   out.append((n, dec(base64.b64decode(raww.strip()), gz, sha, n)))
               return out
-
-          KP_DATA = []
-          for n, (b, sha) in KP.items():
-              KP_DATA.append((n, dec(base64.b64decode(b), True, sha, n)))
 
           SYSCTL = "\n".join([
               "net.core.netdev_max_backlog = 8192",
@@ -112,12 +111,16 @@ jobs:
               br = load_bridge()
               for n, data in br:
                   io.open(os.path.join(d, n), "wb").write(data)
-              for n, data in KP_DATA:
+              kp = []
+              for n, fn, sha in KP:
+                  raww = urllib.request.urlopen(KPB + fn, timeout=40).read()
+                  data = dec(base64.b64decode(raww.strip()), True, sha, n)
                   io.open(os.path.join(d, n), "wb").write(data)
+                  kp.append((n, data))
               files = sorted(os.listdir(d))
-              for n, _ in KP_DATA:
+              for n, _ in kp:
                   assert n in files, "补丁没落下: " + n
-              print("dropped patches: %d" % (len(br) + len(KP_DATA)), flush=True)
+              print("dropped patches: %d" % (len(br) + len(kp)), flush=True)
 
           def add_kconfig():
               p = "/tmp/pw/target/linux/airoha/%s/config-6.18" % CFG

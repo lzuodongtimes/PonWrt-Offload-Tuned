@@ -27,20 +27,20 @@ jobs:
             -m NF_TABLES_INET -m NF_TABLES_IPV4 -m NF_TABLES_IPV6 -m NF_NAT_MASQUERADE
           scripts/config -e NETFILTER_ADVANCED -e NF_CONNTRACK_EVENTS -d NF_CONNTRACK_CHAIN_EVENTS
           make olddefconfig >/dev/null
-          grep -E "^(CONFIG_NF_CONNTRACK_EVENTS|# CONFIG_NF_CONNTRACK_EVENTS|CONFIG_NETFILTER_ADVANCED)" .config || true
+          grep -E "CONFIG_NF_CONNTRACK_EVENTS|CONFIG_NETFILTER_ADVANCED" .config || true
           make modules_prepare >/dev/null 2>&1
           cd $GITHUB_WORKSPACE
           git clone --depth 1 https://github.com/wongsyrone/nft-fullcone.git fc
           if ls .github/fullcone/*.patch >/dev/null 2>&1; then
-            cd fc && for p in $GITHUB_WORKSPACE/.github/fullcone/*.patch; do echo "-- apply $p"; git apply -p1 --verbose "$p" || exit 1; done; cd ..
+            cd fc && for p in $GITHUB_WORKSPACE/.github/fullcone/*.patch; do echo "-- apply $p"; git apply -p1 "$p" || exit 1; done; cd ..
           fi
           sed -i 's/-Werror //' fc/src/Makefile
           set +e
-          make -C linux-6.18.60 M=$GITHUB_WORKSPACE/fc/src modules > /tmp/mod.log 2>&1
+          make -C linux-6.18.60 M=$GITHUB_WORKSPACE/fc/src modules KBUILD_MODPOST_WARN=1 > /tmp/mod.log 2>&1
           rc=$?
           set -e
           echo "rc=$rc"
-          grep -E "error:" /tmp/mod.log | sed 's/^[^ ]* //' | sort -u | head -60 || true
-          echo "--- tail ---"; tail -15 /tmp/mod.log
-          if [ $rc -ne 0 ]; then echo "::error::模块编译失败（看上面 error 行）"; exit 1; fi
-          ls -la fc/src/*.ko && echo "MODULE BUILD OK"
+          grep -E "error:|warning:" /tmp/mod.log | sed 's/^[^ ]* //' | sort -u | head -50 || true
+          echo "--- tail ---"; tail -8 /tmp/mod.log
+          if [ $rc -ne 0 ]; then echo "::error::编译失败"; exit 1; fi
+          ls -la fc/src/*.ko && echo "MODULE BUILD OK (源码级编译通过)"

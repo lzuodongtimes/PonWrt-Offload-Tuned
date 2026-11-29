@@ -1,0 +1,13 @@
+diff --git a/src/nft_ext_fullcone.c b/src/nft_ext_fullcone.c
+index 96d1feb..8f4ce21 100644
+--- a/src/nft_ext_fullcone.c
++++ b/src/nft_ext_fullcone.c
+@@ -121,7 +121,7 @@ static int exp_event_cb(unsigned int events, const struct nf_exp_event *item)
+ }
+ #endif
+ 
+-static int nft_fullcone_validate(const struct nft_ctx *ctx, const struct nft_expr *expr, const struct nft_data **data)
++static int nft_fullcone_validate(const struct nft_ctx *ctx, const struct nft_expr *expr)
+ {
+ 	int err;
+ 

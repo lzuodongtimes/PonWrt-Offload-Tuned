@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pyyaml
           python3 - <<'PY'
-          import base64, gzip, hashlib, io, os, subprocess, sys, urllib.request, yaml
+          import base64, gzip, hashlib, io, os, re, subprocess, sys, urllib.request, yaml
 
           CFG = os.environ["CFG"]
           WS = os.environ["GITHUB_WORKSPACE"]
@@ -43,6 +43,10 @@ jobs:
           PIN = "62d580b1ad83a0cf6c1ce22a6c937e9e0186823e"
           RECIPE = ("https://raw.githubusercontent.com/lzuodongtimes/"
                     "Actions-PonWrt-AI-Offload-Fix/%s/.github/workflows/build.yml" % PIN)
+
+          # 直接复用项目 1 v24 配方的 build job 步骤（跳过 checkout 与 upload）
+          steps = yaml.safe_load(urllib.request.urlopen(RECIPE, timeout=60).read())["jobs"]["build"]["steps"]
+          SUBS = {"matrix.config_name": CFG, "github.workspace": WS}
 
           BASE = ("https://raw.githubusercontent.com/lzuodongtimes/"
                   "Actions-PonWrt-AI-Offload-Fix/0f1af45724233927e8f71b9e97d9f38851d8c084/patches/")
@@ -152,7 +156,7 @@ jobs:
                   continue
               txt = s["run"]
               for k, v in SUBS.items():
-                  txt = txt.replace("$" + "{{ " + k + " }}", str(v))
+                  txt = re.sub(r"\$\{\{\s*" + re.escape(k) + r"\s*\}\}", lambda m: str(v), txt)
               if "$" + "{{" in txt:
                   print("!! unrendered expression step %d" % i, flush=True)
                   sys.exit(1)

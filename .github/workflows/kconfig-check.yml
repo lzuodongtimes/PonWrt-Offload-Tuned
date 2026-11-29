@@ -1,0 +1,46 @@
+name: kconfig check
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '.github/workflows/kconfig-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Merge OpenWrt fragments and check syncconfig
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flex bison bc
+          wget -q https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.60.tar.xz
+          tar -xf linux-6.18.60.tar.xz
+          B=https://raw.githubusercontent.com/pbs05/ponwrt/f6977f2947eb355b106470354feae3d14868fbdd/target/linux
+          curl -sSL $B/generic/config-6.18 > linux-6.18.60/.config
+          curl -sSL $B/airoha/an7581/config-6.18 >> linux-6.18.60/.config
+          cat >> linux-6.18.60/.config <<'EOF'
+          CONFIG_CMA=y
+          CONFIG_DMA_CMA=y
+          CONFIG_CMA_SIZE_MBYTES=16
+          CONFIG_CMA_SIZE_SEL_MBYTES=y
+          CONFIG_CMA_AREAS=7
+          # CONFIG_CMA_DEBUGFS is not set
+          # CONFIG_CMA_SYSFS is not set
+          EOF
+          cd linux-6.18.60
+          if ! make ARCH=arm64 syncconfig > /tmp/k.out 2>&1; then
+            echo "::error::syncconfig 失败（还有未回答的 NEW 符号）"
+            grep -nE "(NEW)" /tmp/k.out | head -20
+            tail -20 /tmp/k.out
+            exit 1
+          fi
+          for k in CONFIG_CMA=y CONFIG_DMA_CMA=y CONFIG_CMA_SIZE_MBYTES=16 CONFIG_CMA_AREAS=7; do
+            grep -q "^$k" .config || { echo "::error::$k 没写进 .config"; exit 1; }
+          done
+          echo "kconfig OK"
+          grep -E "^CONFIG_(CMA|DMA_CMA|CMA_SIZE|CMA_AREAS)" .config

@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: offload-tuned
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -62,7 +62,7 @@ jobs:
           KP = [
               ("960-ppe-bind-rate-2.patch", "960-ppe-bind-rate-2.patch.b64", "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"),
               ("961-foe-dram-32k.patch", "961-foe-dram-32k.patch.b64", "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"),
-              ("962-bridge-egress-fdb.patch", "962-bridge-egress-fdb.patch.b64", "e112bf8365a81fe080d2a8fb518ddc888cb0996cd1e0761844f4ae516c9bf89a"),
+              ("962-bridge-egress-fdb.patch", "962-bridge-egress-fdb.patch.b64", "ef6d49494ab678067553a1cfdc0f850bd27ec9e5093983e95987bc803fb05f03"),
           ]
 
           def dec(data, gz, sha, name):
@@ -234,7 +234,7 @@ jobs:
           name: PonWrt Offload Tuned #${{ github.run_number }}
           body: |
             基线：项目 1 的 v24 固件（含 947-951 桥接/nft 卸载补丁、952-954 桥接 VLAN、WireGuard ct zone 修复）。
-            本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K（合计 40K/48K）/ 962 桥接出口端口按 FDB 解析，
+            本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K（合计 40K/48K）/ 962 桥接出口端口按 FDB 解析（含 if_bridge 头），
             另加 CMA 16MB、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s。
           files: rel/*
           fail-on-unmatched-files: true

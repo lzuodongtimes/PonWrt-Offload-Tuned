@@ -1,0 +1,49 @@
+name: nft-fullcone port check
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '.github/workflows/fullcone-port.yml'
+      - '.github/fullcone/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build module against 6.18.60
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flex bison bc libssl-dev libelf-dev
+          wget -q https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.60.tar.xz
+          tar -xf linux-6.18.60.tar.xz
+          cd linux-6.18.60
+          make defconfig >/dev/null
+          for s in NF_CONNTRACK NF_NAT NF_TABLES NF_CONNTRACK_EVENTS NF_CONNTRACK_CHAIN_EVENTS \
+                   NF_TABLES_INET NF_TABLES_IPV4 NF_TABLES_IPV6 NF_NAT_MASQUERADE; do
+            scripts/config -m $s 2>/dev/null || true
+          done
+          scripts/config -e NF_CONNTRACK_EVENTS 2>/dev/null || true
+          scripts/config -e NF_CONNTRACK_CHAIN_EVENTS 2>/dev/null || true
+          make olddefconfig >/dev/null
+          make modules_prepare >/dev/null 2>&1
+          grep -E "^CONFIG_(NF_CONNTRACK|NF_NAT|NF_TABLES)" .config
+          cd $GITHUB_WORKSPACE
+          git clone --depth 1 https://github.com/wongsyrone/nft-fullcone.git fc
+          if ls .github/fullcone/*.patch >/dev/null 2>&1; then
+            cd fc && for p in $GITHUB_WORKSPACE/.github/fullcone/*.patch; do echo "-- apply $p"; git apply -p1 --verbose "$p" || exit 1; done; cd ..
+          fi
+          sed -i 's/-Werror //' fc/src/Makefile
+          set +e
+          make -C linux-6.18.60 M=$GITHUB_WORKSPACE/fc/src modules > /tmp/mod.log 2>&1
+          rc=$?
+          set -e
+          echo "rc=$rc"
+          grep -E "error:|警告|error" /tmp/mod.log | head -60 || true
+          echo "--- tail ---"; tail -30 /tmp/mod.log
+          if [ $rc -ne 0 ]; then echo "::error::模块编译失败（看上面 error 行）"; exit 1; fi
+          ls -la fc/src/*.ko && echo "MODULE BUILD OK"

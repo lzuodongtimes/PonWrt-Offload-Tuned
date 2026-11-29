@@ -28,6 +28,10 @@ jobs:
           CONFIG_DMA_CMA=y
           CONFIG_CMA_SIZE_MBYTES=16
           CONFIG_CMA_SIZE_SEL_MBYTES=y
+          # CONFIG_CMA_SIZE_SEL_PERCENTAGE is not set
+          # CONFIG_CMA_SIZE_SEL_MIN is not set
+          # CONFIG_CMA_SIZE_SEL_MAX is not set
+          CONFIG_CMA_ALIGNMENT=8
           CONFIG_CMA_AREAS=7
           # CONFIG_CMA_DEBUGFS is not set
           # CONFIG_CMA_SYSFS is not set
@@ -39,7 +43,12 @@ jobs:
             tail -20 /tmp/k.out
             exit 1
           fi
-          for k in CONFIG_CMA=y CONFIG_DMA_CMA=y CONFIG_CMA_SIZE_MBYTES=16 CONFIG_CMA_AREAS=7; do
+          if grep -q "(NEW)" /tmp/k.out; then
+            echo "::error::syncconfig 输出里还有 NEW 符号（可能在默认值下未阻断，但说明片段不完整）"
+            grep -nE "(NEW)" /tmp/k.out | head -20
+            exit 1
+          fi
+          for k in CONFIG_CMA=y CONFIG_DMA_CMA=y CONFIG_CMA_SIZE_MBYTES=16 CONFIG_CMA_AREAS=7 CONFIG_CMA_ALIGNMENT=8; do
             grep -q "^$k" .config || { echo "::error::$k 没写进 .config"; exit 1; }
           done
           echo "kconfig OK"

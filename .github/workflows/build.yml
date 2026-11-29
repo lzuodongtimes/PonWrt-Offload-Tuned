@@ -63,7 +63,6 @@ jobs:
           KP = [
               ("960-ppe-bind-rate-2.patch", "960-ppe-bind-rate-2.patch.b64", "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"),
               ("961-foe-dram-32k.patch", "961-foe-dram-32k.patch.b64", "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"),
-              ("962-bridge-egress-fdb.patch", "962-bridge-egress-fdb.patch.b64", "ef6d49494ab678067553a1cfdc0f850bd27ec9e5093983e95987bc803fb05f03"),
               ("963-foe-dram-64k-7583.patch", "963-foe-dram-64k-7583.patch.b64", "d8a282cb1a6740acb83cf762af37095b0cc701ad411f900527267b598803602b"),
           ]
 
@@ -104,12 +103,17 @@ jobs:
           ]) + "\n"
 
           # CMA 片段必须写全：只开 CONFIG_CMA=y 会让 CMA_DEBUGFS/CMA_SYSFS 变成 NEW 符号，
-          # kbuild 的 syncconfig 在非交互环境下遇到 NEW 直接退出（上一轮就是这样挂的）。
+          # 只写 CMA_SIZE_SEL_MBYTES 又会让 choice 里另外三个分支变 NEW，
+          # kbuild 的 syncconfig 在非交互环境下遇到 NEW 直接退出（run #8/#10 都是这样挂的）。
           KCONF = "\n".join([
               "CONFIG_CMA=y",
               "CONFIG_DMA_CMA=y",
               "CONFIG_CMA_SIZE_MBYTES=16",
               "CONFIG_CMA_SIZE_SEL_MBYTES=y",
+              "# CONFIG_CMA_SIZE_SEL_PERCENTAGE is not set",
+              "# CONFIG_CMA_SIZE_SEL_MIN is not set",
+              "# CONFIG_CMA_SIZE_SEL_MAX is not set",
+              "CONFIG_CMA_ALIGNMENT=8",
               "CONFIG_CMA_AREAS=7",
               "# CONFIG_CMA_DEBUGFS is not set",
               "# CONFIG_CMA_SYSFS is not set",
@@ -140,6 +144,8 @@ jobs:
                   io.open(p, "a", encoding="utf-8").write("\n" + KCONF)
               cfg = io.open(p, encoding="utf-8").read()
               for need in ("CONFIG_CMA=y", "CONFIG_DMA_CMA=y", "CONFIG_CMA_SIZE_MBYTES=16",
+                           "CONFIG_CMA_SIZE_SEL_MBYTES=y", "CONFIG_CMA_ALIGNMENT=8",
+                           "# CONFIG_CMA_SIZE_SEL_PERCENTAGE is not set",
                            "# CONFIG_CMA_DEBUGFS is not set", "# CONFIG_CMA_SYSFS is not set"):
                   assert need in cfg, "内核配置没写进去: " + need
               if "CONFIG_BRIDGE=y" not in cfg:
@@ -241,7 +247,8 @@ jobs:
           name: PonWrt Offload Tuned #${{ github.run_number }}
           body: |
             基线：项目 1 的 v24 固件（含 947-951 桥接/nft 卸载补丁、952-954 桥接 VLAN、WireGuard ct zone 修复）。
-            本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K / 963 把 7583 的 DRAM 表拉到 64K（7583 合计 80K，7581 保持 40K）/ 962 桥接出口端口按 FDB 解析，
-            另加 CMA 16MB（含 CMA_DEBUGFS/CMA_SYSFS 显式关闭）、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s。
+            本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K / 963 把 7583 的 DRAM 表拉到 64K（7583 合计 80K，7581 保持 40K）。
+            962 桥接出口端口按 FDB 解析本轮未启用：br_fdb_find_port() 内有 ASSERT_RTNL()，数据面里 rtnl_trylock() 属 sleeping-in-atomic，待 964（net/bridge 增加纯 RCU 查询）后再开。
+            另加 CMA 16MB（含 CMA_DEBUGFS/CMA_SYSFS 与 CMA_SIZE_SEL 其余三个分支显式关闭）、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s。
           files: rel/*
           fail-on-unmatched-files: true

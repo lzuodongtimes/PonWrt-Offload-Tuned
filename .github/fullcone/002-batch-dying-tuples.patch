@@ -1,0 +1,59 @@
+diff --git a/src/nf_nat_fullcone.c b/src/nf_nat_fullcone.c
+index 0b13cbe..f5ff5a5 100644
+--- a/src/nf_nat_fullcone.c
++++ b/src/nf_nat_fullcone.c
+@@ -298,9 +298,15 @@ void nf_nat_fullcone_dying_tuple_list_add(struct list_head *new_dying)
+ 
+ EXPORT_SYMBOL_GPL(nf_nat_fullcone_dying_tuple_list_add);
+ 
+-void nf_nat_fullcone_handle_dying_tuples(void)
++/* 单次最多处理多少条 dying tuple：把锁持有时间从“整表长度”压到常数上界。 */
++#define FULLCONE_DYING_BATCH 128
++
++int nf_nat_fullcone_handle_dying_tuples(void)
+ {
++	LIST_HEAD(batch);
+ 	struct list_head *iter, *tmp, *iter_2, *tmp_2;
++	unsigned int n;
++	int remaining;
+ 	struct tuple_list *item;
+ 	struct nf_conntrack_tuple *ct_tuple;
+ 	struct nat_mapping *mapping;
+@@ -316,7 +322,19 @@ void nf_nat_fullcone_handle_dying_tuples(void)
+ 	spin_lock_bh(&fullconenat_lock);
+ 	spin_lock_bh(&dying_tuple_list_lock);
+ 
++	/* 只摘最多 FULLCONE_DYING_BATCH 条到本地 batch，随即放开 dying 锁，
++	 * 剩余的下次 gc 再处理，避免上万连接时长时间持锁。
++	 */
++	n = 0;
+ 	list_for_each_safe(iter, tmp, &dying_tuple_list) {
++		if (n++ >= FULLCONE_DYING_BATCH)
++			break;
++		list_move_tail(iter, &batch);
++	}
++	spin_unlock_bh(&dying_tuple_list_lock);
++
++	list_for_each_safe(iter, tmp, &batch) {
+ 		item = list_entry(iter, struct tuple_list, list);
+ 
+ 		/* we dont know the conntrack direction for now so we try in both ways. */
+@@ -436,11 +454,17 @@ next:
+ 		kfree(item);
+ 	}
+ 
+-	spin_unlock_bh(&dying_tuple_list_lock);
+ 	spin_unlock_bh(&fullconenat_lock);
+ #if IS_ENABLED(CONFIG_NF_NAT_IPV6) || (IS_ENABLED(CONFIG_IPV6) && LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0))
+ 	spin_unlock_bh(&fullconenat6_lock);
+ #endif
++
++	/* 告诉调用方是否还有积压，让它尽快再来一轮 */
++	spin_lock_bh(&dying_tuple_list_lock);
++	remaining = list_empty(&dying_tuple_list) ? 0 : 1;
++	spin_unlock_bh(&dying_tuple_list_lock);
++
++	return remaining;
+ }
+ 
+ EXPORT_SYMBOL_GPL(nf_nat_fullcone_handle_dying_tuples);

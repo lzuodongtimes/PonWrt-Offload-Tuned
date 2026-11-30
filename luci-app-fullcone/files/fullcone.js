@@ -41,7 +41,7 @@ return view.extend({
 							return fs.exec('/usr/sbin/fullcone', [ on ? 'off' : 'on' ]).then(function() {
 								window.location.reload();
 							});
-						)
+						})
 					}, on ? _('关闭全锥 NAT') : _('开启全锥 NAT'))
 				])
 			])

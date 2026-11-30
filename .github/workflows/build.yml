@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pyyaml
           python3 - <<'PY'
-          import base64, gzip, hashlib, io, os, re, subprocess, sys, urllib.request, yaml
+          import base64, gzip, hashlib, io, json, os, re, subprocess, sys, urllib.request, yaml
 
           CFG = os.environ["CFG"]
           WS = os.environ["GITHUB_WORKSPACE"]
@@ -57,14 +57,11 @@ jobs:
               ("954-net-airoha-bridge-lan-no-tag.patch", "954.b64.txt", True, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),
           ]
 
-          # 本仓新增内核补丁：按本次提交的 SHA 拉取（main 分支的 raw 会被 CDN 缓存成旧内容）
+          # 本仓新增内核补丁：清单放在 manifest.json，增删补丁只改清单；按本次提交 SHA 拉取以防 CDN 旧内容
           KPB = ("https://raw.githubusercontent.com/lzuodongtimes/"
                  "PonWrt-Offload-Tuned/" + SHA + "/.github/patches/")
-          KP = [
-              ("960-ppe-bind-rate-2.patch", "960-ppe-bind-rate-2.patch.b64", "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"),
-              ("961-foe-dram-32k.patch", "961-foe-dram-32k.patch.b64", "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"),
-              ("963-foe-dram-64k-7583.patch", "963-foe-dram-64k-7583.patch.b64", "d8a282cb1a6740acb83cf762af37095b0cc701ad411f900527267b598803602b"),
-          ]
+          man = json.loads(urllib.request.urlopen(KPB + "manifest.json", timeout=40).read())
+          KP = [(m["name"], m["name"] + ".b64", m["sha256"]) for m in man]
 
           def dec(data, gz, sha, name):
               if gz:
@@ -248,7 +245,7 @@ jobs:
           body: |
             基线：项目 1 的 v24 固件（含 947-951 桥接/nft 卸载补丁、952-954 桥接 VLAN、WireGuard ct zone 修复）。
             本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K / 963 把 7583 的 DRAM 表拉到 64K（7583 合计 80K，7581 保持 40K）。
-            962 桥接出口端口按 FDB 解析本轮未启用：br_fdb_find_port() 内有 ASSERT_RTNL()，数据面里 rtnl_trylock() 属 sleeping-in-atomic，待 964（net/bridge 增加纯 RCU 查询）后再开。
+            964 + 962v2：下行 WAN->LAN 桥接卸载。964 在 net/bridge 里新增纯 RCU 的 br_fdb_find_port_rcu()（带 dev_hold，调用方 dev_put），962v2 在 PPE 入表时用它还原真实 GDM 出端口，已删除数据面里的 rtnl_trylock。
             另加 CMA 16MB（含 CMA_DEBUGFS/CMA_SYSFS 与 CMA_SIZE_SEL 其余三个分支显式关闭）、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s。
           files: rel/*
           fail-on-unmatched-files: true

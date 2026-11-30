@@ -1,7 +1,17 @@
 # ④ fullcone 打包辅助脚本：build.yml 在 i==7 与 Apply .config 两处调用。
-# 依赖调用方已导入 os/io/sys/hashlib/urllib.request 并提供 WS。
-# OpenWrt 的 Build/Prepare/Default 会自动应用 package 目录下 ./patches/*.patch，
-# 这里绝不能再手动 patch 一遍（run #26 就是重复应用变 rejects 挂掉的）。
+#
+# 两条硬结论（都来自实跑日志，别再改回去）：
+# 1) OpenWrt 的 Build/Patch 会自动应用 package 目录下 ./patches/*.patch
+#    （include/quilt.mk → scripts/patch-kernel.sh → patch -f -p1 -d），
+#    prepare 阶段再手动 patch 一遍只会全部 reject（run #26）。
+# 2) ponwrt 自带 package/network/utils/fullconenat-nft，它就是
+#    KernelPackage/nft-fullcone（源码 fullcone-nat-nftables/nft-fullcone、
+#    commit 07d93b62，与 wongsyrone 同名同哈希）。自建
+#    package/kernel/nft-fullcone 会让 kmod-nft-fullcone 出现双重定义，
+#    run #27 的 “PACKAGE_kmod-nft-fullcone is selected by itself” 递归依赖
+#    就是这么来的。所以这里只往自带包投一个补丁，不再建包。
+
+FC_PKG = "/tmp/pw/package/network/utils/fullconenat-nft"
 
 IWRT = ("https://raw.githubusercontent.com/immortalwrt/immortalwrt/"
        "73bc086a62f951d96e5d7404f04c4d73e141cad2/")
@@ -12,51 +22,17 @@ FC_UP = [
      "4c89a70d8cc1680cdc3b27a6468fc4cedf55f3cb399f29aade8f678d259e65ee"),
 ]
 
-FCMK = "\n".join([
-    '# nftables fullcone expression (kernel module)',
-    'include $(TOPDIR)/rules.mk',
-    'include $(INCLUDE_DIR)/kernel.mk',
-    '',
-    'PKG_NAME:=nft-fullcone',
-    'PKG_RELEASE:=1',
-    'PKG_SOURCE_PROTO:=git',
-    'PKG_SOURCE_URL:=https://github.com/wongsyrone/nft-fullcone.git',
-    'PKG_SOURCE_VERSION:=07d93b626ce5ea885cd16f9ab07fac3213c355d9',
-    'PKG_MIRROR_HASH:=skip',
-    'PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_SOURCE_VERSION)',
-    'PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_SOURCE_SUBDIR)',
-    '',
-    'include $(INCLUDE_DIR)/package.mk',
-    '',
-    'define KernelPackage/nft-fullcone',
-    '  SUBMENU:=Netfilter Extensions',
-    '  DEPENDS:=@IPV6 +kmod-nft-core +kmod-nf-conntrack',
-    '  TITLE:=nftables fullcone expression support',
-    '  FILES:=$(PKG_BUILD_DIR)/src/nft_fullcone.ko',
-    '  KCONFIG:=CONFIG_NFT_FULLCONE=y CONFIG_NF_NAT=y CONFIG_NF_CONNTRACK_EVENTS=y',
-    '  AUTOLOAD:=$(call AutoProbe,nft_fullcone)',
-    'endef',
-    '',
-    'define KernelPackage/nft-fullcone/description',
-    'nftables fullcone expression; NAT 全锥形（UDP），并把 dying-tuple 回收改成 128 条批处理。',
-    'endef',
-    '',
-    'define Build/Prepare',
-    '\t$(call Build/Prepare/Default,.)',
-    "\t$(SED) 's/-Werror //' $(PKG_BUILD_DIR)/src/Makefile",
-    'endef',
-    '',
-    'define Build/Compile',
-    '\t+$(MAKE) $(PKG_JOBS) $(KERNEL_MAKEOPTS) M="$(PKG_BUILD_DIR)/src" \\',
-    '\t\tEXTRA_CFLAGS="$(BUILDFLAGS)" modules',
-    'endef',
-    '',
-    '$(eval $(call KernelPackage,nft-fullcone))',
-    '',
-])
+# 投放的内核补丁：只这一个。
+# 002 = dying-tuple 回收 128 条批处理（万级连接时不再长时间持锁）。
+# 001（validate 三参→两参）不再投放：ponwrt 自带的 010 补丁已经按内核版本
+# 处理了 6.12+ 的两参签名，重复投放会与本补丁 hunk 冲突。
+FC_PATCHES = [
+    ("002-batch-dying-tuples.patch", "020-batch-dying-tuples.patch"),
+]
+
 
 def install_fullcone():
-    """投放用户态补丁与内核模块包；已存在且内容一致的补丁不重写。"""
+    """投放用户态补丁与内核补丁；内容已一致的文件不重写。"""
     for rel, sha in FC_UP:
         raww = urllib.request.urlopen(IWRT + rel, timeout=60).read()
         got = hashlib.sha256(raww).hexdigest()
@@ -69,18 +45,35 @@ def install_fullcone():
             continue
         io.open(f, "wb").write(raww)
 
-    pk = "/tmp/pw/package/kernel/nft-fullcone"
-    os.makedirs(pk + "/patches", exist_ok=True)
-    io.open(pk + "/Makefile", "w", encoding="utf-8").write(FCMK)
-    for f in ("001-validate-signature.patch", "002-batch-dying-tuples.patch"):
-        src = os.path.join(WS, ".github/fullcone", f)
-        assert os.path.isfile(src), "缺少模块补丁: " + f
-        io.open(os.path.join(pk, "patches", f), "wb").write(io.open(src, "rb").read())
-    mktxt = io.open(pk + "/Makefile").read()
-    assert "KernelPackage/nft-fullcone" in mktxt
-    assert "patch -p1 -d" not in mktxt, "别再手动 patch：框架会自动应用 ./patches"
-    assert "Build/Prepare/Default" in mktxt
-    print("fullcone: userspace patches + kmod package dropped", flush=True)
+    # 清掉历史残留的自建包，避免同名 kmod 双重定义
+    legacy = "/tmp/pw/package/kernel/nft-fullcone"
+    if os.path.isdir(legacy):
+        import shutil
+        shutil.rmtree(legacy)
+
+    mk = FC_PKG + "/Makefile"
+    assert os.path.isfile(mk), "ponwrt 缺 fullconenat-nft 包，④ 的投放前提变了"
+    txt = io.open(mk, encoding="utf-8").read()
+    assert "KernelPackage/nft-fullcone" in txt, "包名变了，需要重新评估投放方式"
+    assert "07d93b626ce5ea885cd16f9ab07fac3213c355d9" in txt, \
+        "上游 commit 变了，补丁需要重新生成后再投放"
+
+    pd = FC_PKG + "/patches"
+    os.makedirs(pd, exist_ok=True)
+    for src_name, dst_name in FC_PATCHES:
+        src = os.path.join(WS, ".github/fullcone", src_name)
+        assert os.path.isfile(src), "缺少内核补丁: " + src_name
+        io.open(os.path.join(pd, dst_name), "wb").write(io.open(src, "rb").read())
+
+    names = sorted(os.listdir(pd))
+    need = [n for _, n in FC_PATCHES]
+    for n in need:
+        assert n in names, "补丁没落进 patches 目录: " + n
+    assert names.index(need[0]) > names.index("010-fix-build-with-kernel-6.12.patch"), \
+        "补丁排序不对：必须先应用 010 再应用 " + need[0]
+
+    print("fullcone: userspace patches + %d kernel patch(es) dropped" % len(FC_PATCHES),
+          flush=True)
 
 
 def check_pkg_config():

@@ -1,0 +1,22 @@
+{
+	"luci-app-fullcone": {
+		"description": "Grant access to the fullcone NAT toggle",
+		"read": {
+			"file": {
+				"/usr/sbin/fullcone status": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			}
+		},
+		"write": {
+			"file": {
+				"/usr/sbin/fullcone on": [ "exec" ],
+				"/usr/sbin/fullcone off": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			}
+		}
+	}
+}

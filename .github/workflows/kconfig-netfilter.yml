@@ -1,0 +1,65 @@
+name: kconfig netfilter check
+
+# ④ fullconenat 要进固件必须翻 NETFILTER_ADVANCED（NF_CONNTRACK_EVENTS 依赖它），
+# 这个预检只回答一个问题：翻了之后 syncconfig 会不会卡在 NEW 符号上。
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '.github/workflows/kconfig-netfilter.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: syncconfig with NETFILTER_ADVANCED on
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flex bison bc
+          wget -q https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.60.tar.xz
+          tar -xf linux-6.18.60.tar.xz
+          B=https://raw.githubusercontent.com/pbs05/ponwrt/f6977f2947eb355b106470354feae3d14868fbdd/target/linux
+          curl -sSL $B/generic/config-6.18 > linux-6.18.60/.config
+          curl -sSL $B/airoha/an7581/config-6.18 >> linux-6.18.60/.config
+          cat >> linux-6.18.60/.config <<'EOF'
+          CONFIG_CMA=y
+          CONFIG_DMA_CMA=y
+          CONFIG_CMA_SIZE_MBYTES=16
+          CONFIG_CMA_SIZE_SEL_MBYTES=y
+          # CONFIG_CMA_SIZE_SEL_PERCENTAGE is not set
+          # CONFIG_CMA_SIZE_SEL_MIN is not set
+          # CONFIG_CMA_SIZE_SEL_MAX is not set
+          CONFIG_CMA_ALIGNMENT=8
+          CONFIG_CMA_AREAS=7
+          # CONFIG_CMA_DEBUGFS is not set
+          # CONFIG_CMA_SYSFS is not set
+          CONFIG_NETFILTER_ADVANCED=y
+          CONFIG_NF_CONNTRACK_EVENTS=y
+          # CONFIG_NF_CONNTRACK_CHAIN_EVENTS is not set
+          CONFIG_NFT_FULLCONE=y
+          EOF
+          cd linux-6.18.60
+          echo "NEW 符号总数（仅统计，不当作失败）"
+          if ! make ARCH=arm64 syncconfig > /tmp/k.out 2>&1; then
+            echo "::error::syncconfig 返回非零（有 NEW 符号无默认值，会被卡住）"
+            grep -nE "\(NEW\)" /tmp/k.out | tail -30
+            tail -20 /tmp/k.out
+            exit 1
+          fi
+          grep -nE "\(NEW\)" /tmp/k.out | tail -40 || echo "无 NEW 提示"
+          if grep "(NEW)" /tmp/k.out | grep -qE "NETFILTER|NF_CONNTRACK|NF_NAT|NFT|CMA"; then
+            echo "::error::netfilter/CMA 相关还有 NEW 符号没写全"
+            grep "(NEW)" /tmp/k.out | grep -E "NETFILTER|NF_CONNTRACK|NF_NAT|NFT|CMA"
+            exit 1
+          fi
+          for k in CONFIG_NETFILTER_ADVANCED=y CONFIG_NF_CONNTRACK_EVENTS=y CONFIG_CMA=y CONFIG_CMA_SIZE_MBYTES=16; do
+            grep -q "^$k" .config || { echo "::error::$k 没写进 .config"; exit 1; }
+          done
+          if grep -q "^CONFIG_NFT_FULLCONE" .config; then
+            echo "注意：CONFIG_NFT_FULLCONE 落在 .config（这个符号不在 6.18 内核树，只是给包 KCONFIG 用的）"
+          fi
+          echo "kconfig OK（翻 NETFILTER_ADVANCED 后无 netfilter/CMA 的 NEW 残留）"

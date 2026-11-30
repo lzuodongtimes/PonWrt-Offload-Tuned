@@ -9,7 +9,7 @@
   },
   {
     "name": "962-bridge-egress-fdb-v2.patch",
-    "sha256": "1060cd19b5c24ea4a03c348cea227574e4497a9180205f7a8518a4a60a48d903"
+    "sha256": "9ad22793c84e5e2336970448ff53e4e3bdddf66202ad16c860ad4740751974dc"
   },
   {
     "name": "963-foe-dram-64k-7583.patch",
@@ -17,6 +17,6 @@
   },
   {
     "name": "964-bridge-rcu-fdb.patch",
-    "sha256": "9beffe9e9ba8cd946895606b07acdf4051c649ac669308cc8cc8457b56eaef45"
+    "sha256": "6f6a927db5137a1edf59daa33ca3ec13c834a6d9403898b6b5ca100c3ceddf89"
   }
 ]

@@ -191,11 +191,10 @@ jobs:
               "",
               "define KernelPackage/nft-fullcone",
               "  SUBMENU:=Netfilter Extensions",
-              "  DEPENDS:=@IPV6 +kmod-nft-core +kmod-nf-conntrack +kmod-nf-conntrack6",
+              "  DEPENDS:=@IPV6 +kmod-nft-core +kmod-nf-conntrack",
               "  TITLE:=nftables fullcone expression support",
               "  FILES:=$(PKG_BUILD_DIR)/src/nft_fullcone.ko",
               "  KCONFIG:=CONFIG_NFT_FULLCONE=y CONFIG_NF_NAT=y CONFIG_NF_CONNTRACK_EVENTS=y",
-              "  PROVIDES:=nft-fullcone",
               "  AUTOLOAD:=$(call AutoProbe,nft_fullcone)",
               "endef",
               "",
@@ -260,8 +259,8 @@ jobs:
               env.update({k: str(v) for k, v in (s.get("env") or {}).items()})
               name = s.get("name") or ""
               if name.startswith("Apply ") and ".config" in name:
-                  # 包选择必须写在 defconfig 之前，defconfig 之后再追加等于没生效
-                  assert txt.count("make defconfig") == 1, "defconfig 次数变了"
+                  # 包选择必须插在第一个 defconfig 之前（这步里还有 tc 回退用的第二个 defconfig）
+                  assert txt.count("make defconfig") >= 1, "没找到 make defconfig"
                   txt = txt.replace(
                       "make defconfig",
                       "grep -q '^CONFIG_PACKAGE_kmod-nft-fullcone=y' .config || "

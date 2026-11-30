@@ -8,6 +8,10 @@
     "sha256": "846a0217f82b305f43db973e157d03ed7d392224b01ec1810c60b633bb836944"
   },
   {
+    "name": "962-bridge-egress-fdb.patch",
+    "sha256": "4fcda31bddaf52852e1c953bf64e356124df15f14a9d8931e3d8b5981b40f374"
+  },
+  {
     "name": "963-foe-dram-64k-7583.patch",
     "sha256": "d8a282cb1a6740acb83cf762af37095b0cc701ad411f900527267b598803602b"
   },

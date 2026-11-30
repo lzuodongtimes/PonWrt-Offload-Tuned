@@ -29,6 +29,15 @@ define Package/luci-app-fullcone/description
   firewall.@defaults[0].fullcone and reloads fw4.
 endef
 
+# 纯文件包：没有源码，默认的 Build/Compile 会去 PKG_BUILD_DIR 里跑 make（那里没有 Makefile），
+# 必须显式清空，否则编译直接失败（run #33：No targets specified and no makefile found）。
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+endef
+
+define Build/Compile
+endef
+
 define Package/luci-app-fullcone/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/fullcone $(1)/usr/sbin/fullcone

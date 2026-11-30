@@ -27,7 +27,7 @@
 
 `airoha_ppe_foe_entry_prepare()` 里只要传入 `netdev`，就会 `netdev_priv(netdev)` 再 `airoha_is_valid_gdm_dev()`，而 `br-lan` 是桥主设备，必然返回 `-EINVAL`，下行 WAN→LAN 流根本进不了 PPE。桥主设备必须换成 FDB 查到的真实出端口；而 `br_fdb_find_port()` 内部带 `ASSERT_RTNL()`，这条路径跑在软中断上下文，拿 RTNL 是 sleeping-in-atomic。
 
-因此 `964` 在 bridge 层加一个**不要求 RTNL** 的纯 RCU 查表（返回带 `dev_hold()` 引用），`962` 在 `flow_offload_replace()` 里（此处仍在进程上下文、`odev` 已解析）判桥、查 FDB、把 `br_out` 作为 `odev` 参数传下去，调用返回后立刻 `dev_put()`。查不到 FDB 时返回 `-EOPNOTSUPP`（不是硬错误），流量退回软件转发，不会断网。
+因此 `964` 在 bridge 层加一个**不要求 RTNL** 的纯 RCU 查表（返回带 `dev_hold()` 引用），`962` 在 `flow_offload_replace()` 里（此处仍在进程上下文、`odev` 已解析）判桥、查 FDB、把 `br_out` 作为 `odev` 参数传下去，调用返回后立即 `dev_put()`。查不到 FDB 时返回 `-EOPNOTSUPP`（不是硬错误），流量退回软件转发，不会断网。
 
 ## fullcone：默认就是开着的，可用 LuCI 关掉
 
@@ -75,7 +75,7 @@ fullcone 侧只有一个包补丁 `.github/fullcone/002-batch-dying-tuples.patch
 产物级：
 
 - 内核最终 `.config` 必须含 `CONFIG_CMA_SIZE_MBYTES=16` / `CONFIG_BRIDGE=y` / `CONFIG_NFT_FULLCONE=y` / `CONFIG_NF_CONNTRACK_EVENTS=y`
-- 必须存在 `nft_fullcone.ko`、`kmod-nft-fullcone_*.ipk`、`luci-app-fullcone_*.ipk`
+- 必须存在 `nft_fullcone.ko`、`kmod-nft-fullcone_*`、`luci-app-fullcone_*`（本树用 apk 打包，断言同时接受 `.apk` 与 `.ipk`）
 - `.config` 必须含 `CONFIG_PACKAGE_luci-app-fullcone=y`
 - rootfs 暂存目录必须含 `99-offload.conf`、`offload-tune`、`S95offload-tune`、`nf_conntrack.conf`，以及 `usr/sbin/fullcone`、`fullcone.js`、两个 LuCI json
 - 每个目标至少 1 个 `*sysupgrade*`

@@ -7,7 +7,7 @@ index 0b13cbe..f5ff5a5 100644
  EXPORT_SYMBOL_GPL(nf_nat_fullcone_dying_tuple_list_add);
  
 -void nf_nat_fullcone_handle_dying_tuples(void)
-+/* 单次最多处理多少条 dying tuple：把锁持有时间从“整表长度”压到常数上界。 */
++/* 单次最多处理多少条 dying tuple：把锁持有时间从"整表长度"压到常数上界。 */
 +#define FULLCONE_DYING_BATCH 128
 +
 +int nf_nat_fullcone_handle_dying_tuples(void)
@@ -19,7 +19,7 @@ index 0b13cbe..f5ff5a5 100644
  	struct tuple_list *item;
  	struct nf_conntrack_tuple *ct_tuple;
  	struct nat_mapping *mapping;
-@@ -316,7 +322,19 @@ void nf_nat_fullcone_handle_dying_tuples(void)
+@@ -316,7 +322,18 @@ void nf_nat_fullcone_handle_dying_tuples(void)
  	spin_lock_bh(&fullconenat_lock);
  	spin_lock_bh(&dying_tuple_list_lock);
  
@@ -38,7 +38,7 @@ index 0b13cbe..f5ff5a5 100644
  		item = list_entry(iter, struct tuple_list, list);
  
  		/* we dont know the conntrack direction for now so we try in both ways. */
-@@ -436,11 +454,17 @@ next:
+@@ -436,11 +453,17 @@ next:
  		kfree(item);
  	}
  
@@ -57,7 +57,6 @@ index 0b13cbe..f5ff5a5 100644
  }
  
  EXPORT_SYMBOL_GPL(nf_nat_fullcone_handle_dying_tuples);
-
 diff --git a/src/nf_nat_fullcone.h b/src/nf_nat_fullcone.h
 index 289ce5c..ed03d31 100644
 --- a/src/nf_nat_fullcone.h

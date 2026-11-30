@@ -188,11 +188,13 @@ jobs:
               shutil.copytree(src, dst)
               # 上传到仓库后文件权限多是 644，脚本要补回可执行位
               os.chmod(os.path.join(dst, "files", "fullcone"), 0o755)
-              assert "DEPENDS:=+firewall4" in io.open(os.path.join(dst, "Makefile"), encoding="utf-8").read()
+              mk = io.open(os.path.join(dst, "Makefile"), encoding="utf-8").read()
+              assert "DEPENDS:=+firewall4" in mk
+              assert "define Build/Compile" in mk, "纯文件包必须显式清空 Build/Compile"
               print("luci-app-fullcone installed into %s" % dst, flush=True)
 
           def verify_outputs():
-              """构建产物级校验：内核最终配置、fullcone 模块/ipk、rootfs overlay 落盘。"""
+              """构建产物级校验：内核最终配置、fullcone 模块/包、rootfs overlay 落盘。"""
               import glob
               ktxt = None
               for c in (glob.glob("/tmp/pw/build_dir/target-*/linux-*/.config") +
@@ -207,15 +209,22 @@ jobs:
                   assert need in ktxt, "内核最终 .config 缺 " + need
               ko = glob.glob("/tmp/pw/build_dir/target-*/linux-*/nft-fullcone*/src/nft_fullcone.ko")
               assert ko, "没编译出 nft_fullcone.ko（④ 未闭环）"
-              ipk = glob.glob("/tmp/pw/bin/packages/**/kmod-nft-fullcone_*.ipk", recursive=True)
-              assert ipk, "没打包出 kmod-nft-fullcone ipk"
+
+              def find_pkg(name):
+                  # 本树用 apk 打包（apk mkpkg），旧版是 ipk，两种都要认
+                  hits = []
+                  for q in glob.glob("/tmp/pw/bin/packages/**/%s_*" % name, recursive=True):
+                      if q.endswith(".apk") or q.endswith(".ipk"):
+                          hits.append(q)
+                  return hits
+
+              assert find_pkg("kmod-nft-fullcone"), "没打包出 kmod-nft-fullcone 包（apk/ipk）"
               roots = glob.glob("/tmp/pw/build_dir/target-*/root-*")
               # 自定义 LuCI 包必须真的进了 .config，否则等于没编进去
               pcfg = io.open("/tmp/pw/.config", encoding="utf-8", errors="replace").read()
               assert "CONFIG_PACKAGE_luci-app-fullcone=y" in pcfg, \
                   "luci-app-fullcone 没进 .config（包没被 kconfig 发现？）"
-              lp = glob.glob("/tmp/pw/bin/packages/**/luci-app-fullcone_*.ipk", recursive=True)
-              assert lp, "没打包出 luci-app-fullcone ipk"
+              assert find_pkg("luci-app-fullcone"), "没打包出 luci-app-fullcone 包（apk/ipk）"
               if roots:
                   for f in ("/etc/sysctl.d/99-offload.conf", "/etc/init.d/offload-tune",
                             "/etc/modprobe.d/nf_conntrack.conf", "/etc/rc.d/S95offload-tune",
@@ -228,7 +237,7 @@ jobs:
               else:
                   tag = "no-rootfs(warn)"
                   print("warn: 未找到 rootfs 暂存目录，跳过 overlay 落盘检查", flush=True)
-              print("verify: kconfig/ko/ipk/luci/%s ok" % tag, flush=True)
+              print("verify: kconfig/ko/pkg/luci/%s ok" % tag, flush=True)
 
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件
           FCSET = os.path.join(WS, ".github/fc/setup.py")

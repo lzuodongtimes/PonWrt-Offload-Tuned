@@ -207,15 +207,18 @@ jobs:
               for need in ("CONFIG_CMA_SIZE_MBYTES=16", "CONFIG_BRIDGE=y",
                            "CONFIG_NFT_FULLCONE=y", "CONFIG_NF_CONNTRACK_EVENTS=y"):
                   assert need in ktxt, "内核最终 .config 缺 " + need
-              # 内核包 build_dir 是 linux-<board>_<sub>/fullconenat-nft（PKG_NAME 而非上游名），直接全树找
-              ko = glob.glob("/tmp/pw/build_dir/**/nft_fullcone.ko", recursive=True)
+              # 内核包 build_dir 是 linux-<board>_<sub>/fullconenat-nft（PKG_NAME 而非上游名）
+              ko = glob.glob("/tmp/pw/build_dir/target-*/linux-*/full*/src/nft_fullcone.ko")
               assert ko, "没编译出 nft_fullcone.ko（④ 未闭环）"
 
               def find_pkg(name):
-                  # apk 落在 bin/targets/*/*/packages，ipk 落在 bin/packages/**，两种都要认
+                  # apk mkpkg 产物是 name-version.apk，ipk 是 name_version_arch.ipk，两种分隔符都要认
                   hits = []
-                  for q in glob.glob("/tmp/pw/bin/**/%s_*" % name, recursive=True):
-                      if q.endswith(".apk") or q.endswith(".ipk"):
+                  for q in glob.glob("/tmp/pw/bin/**/*", recursive=True):
+                      b = os.path.basename(q)
+                      if not (b.endswith(".apk") or b.endswith(".ipk")):
+                          continue
+                      if b.startswith(name + "_") or b.startswith(name + "-"):
                           hits.append(q)
                   return hits
 

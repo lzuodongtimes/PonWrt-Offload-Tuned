@@ -57,3 +57,31 @@ index 0b13cbe..f5ff5a5 100644
  }
  
  EXPORT_SYMBOL_GPL(nf_nat_fullcone_handle_dying_tuples);
+
+diff --git a/src/nf_nat_fullcone.h b/src/nf_nat_fullcone.h
+index 289ce5c..ed03d31 100644
+--- a/src/nf_nat_fullcone.h
++++ b/src/nf_nat_fullcone.h
+@@ -128,7 +128,7 @@ unsigned int nf_nat_fullcone_ipv6(struct sk_buff *skb, unsigned int hooknum,
+ #endif
+ 				  const struct net_device *out);
+ 
+-void nf_nat_fullcone_handle_dying_tuples(void);
++int nf_nat_fullcone_handle_dying_tuples(void);
+ void nf_nat_fullcone_destroy_mappings(void);
+ void nf_nat_fullcone_dying_tuple_list_add(struct list_head *new_dying);
+ 
+diff --git a/src/nft_ext_fullcone.c b/src/nft_ext_fullcone.c
+index 96d1feb..5f6f5cb 100644
+--- a/src/nft_ext_fullcone.c
++++ b/src/nft_ext_fullcone.c
+@@ -49,7 +49,8 @@ static DECLARE_DELAYED_WORK(gc_worker_wk, gc_worker);
+ 
+ static void gc_worker(struct work_struct *work)
+ {
+-	nf_nat_fullcone_handle_dying_tuples();
++	if (nf_nat_fullcone_handle_dying_tuples())
++		queue_delayed_work(wq, &gc_worker_wk, msecs_to_jiffies(20));
+ }
+ 
+ struct nft_fullcone {

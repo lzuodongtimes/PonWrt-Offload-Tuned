@@ -207,19 +207,21 @@ jobs:
               for need in ("CONFIG_CMA_SIZE_MBYTES=16", "CONFIG_BRIDGE=y",
                            "CONFIG_NFT_FULLCONE=y", "CONFIG_NF_CONNTRACK_EVENTS=y"):
                   assert need in ktxt, "内核最终 .config 缺 " + need
-              ko = glob.glob("/tmp/pw/build_dir/target-*/linux-*/nft-fullcone*/src/nft_fullcone.ko")
+              # 内核包 build_dir 是 linux-<board>_<sub>/fullconenat-nft（PKG_NAME 而非上游名），直接全树找
+              ko = glob.glob("/tmp/pw/build_dir/**/nft_fullcone.ko", recursive=True)
               assert ko, "没编译出 nft_fullcone.ko（④ 未闭环）"
 
               def find_pkg(name):
-                  # 本树用 apk 打包（apk mkpkg），旧版是 ipk，两种都要认
+                  # apk 落在 bin/targets/*/*/packages，ipk 落在 bin/packages/**，两种都要认
                   hits = []
-                  for q in glob.glob("/tmp/pw/bin/packages/**/%s_*" % name, recursive=True):
+                  for q in glob.glob("/tmp/pw/bin/**/%s_*" % name, recursive=True):
                       if q.endswith(".apk") or q.endswith(".ipk"):
                           hits.append(q)
                   return hits
 
               assert find_pkg("kmod-nft-fullcone"), "没打包出 kmod-nft-fullcone 包（apk/ipk）"
-              roots = glob.glob("/tmp/pw/build_dir/target-*/root-*")
+              # 暂存 rootfs 在 staging_dir（不在 build_dir）
+              roots = glob.glob("/tmp/pw/staging_dir/target-*/root-*")
               # 自定义 LuCI 包必须真的进了 .config，否则等于没编进去
               pcfg = io.open("/tmp/pw/.config", encoding="utf-8", errors="replace").read()
               assert "CONFIG_PACKAGE_luci-app-fullcone=y" in pcfg, \

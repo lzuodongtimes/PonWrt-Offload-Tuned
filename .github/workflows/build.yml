@@ -85,7 +85,7 @@ jobs:
               "net.netfilter.nf_conntrack_max = 65536",
               "net.netfilter.nf_conntrack_udp_timeout = 180",
               "net.netfilter.nf_conntrack_udp_timeout_stream = 180",
-              "net.netfilter.nf_conntrack_tcp_timeout_established = 3600",
+              "net.netfilter.nf_conntrack_tcp_timeout_established = 7440",
           ]) + "\n"
 
           INITD = "\n".join([
@@ -149,18 +149,57 @@ jobs:
                   assert need in cfg, "内核配置没写进去: " + need
               if "CONFIG_BRIDGE=y" not in cfg:
                   io.open(p, "a", encoding="utf-8").write("CONFIG_BRIDGE=y\n")
+              cfg = io.open(p, encoding="utf-8").read()
+              if "CONFIG_BRIDGE=m" in cfg:
+                  sys.exit("CONFIG_BRIDGE 必须是 =y：962/964 依赖内置 bridge，模块化会链接不上")
+              assert "CONFIG_BRIDGE=y" in cfg, "CONFIG_BRIDGE 没生效"
               print("kernel config: CMA 16MB ok", flush=True)
 
           def install_files():
               root = "/tmp/pw/files"
-              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d"):
+              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d", "/etc/rc.d"):
                   os.makedirs(root + d, exist_ok=True)
               io.open(root + "/etc/sysctl.d/99-offload.conf", "w").write(SYSCTL)
               io.open(root + "/etc/init.d/offload-tune", "w").write(INITD)
               os.chmod(root + "/etc/init.d/offload-tune", 0o755)
+              # OpenWrt 不会自动跑未 enable 的 init 脚本，必须自带 rc.d 链接，
+              # 否则开机写 bind_rate 的这一步根本不执行（只剩 960 的驱动默认值）。
+              lnk = root + "/etc/rc.d/S95offload-tune"
+              if os.path.lexists(lnk):
+                  os.remove(lnk)
+              os.symlink("../init.d/offload-tune", lnk)
               io.open(root + "/etc/modprobe.d/nf_conntrack.conf", "w").write(
                   "options nf_conntrack hashsize=16384\n")
               print("files overlay installed", flush=True)
+
+          def verify_outputs():
+              """构建产物级校验：内核最终配置、fullcone 模块/ipk、rootfs overlay 落盘。"""
+              import glob
+              ktxt = None
+              for c in (glob.glob("/tmp/pw/build_dir/target-*/linux-*/.config") +
+                        glob.glob("/tmp/pw/build_dir/target-*/linux-*/*/.config")):
+                  t = io.open(c, encoding="utf-8", errors="replace").read()
+                  if "CONFIG_CMA_SIZE_MBYTES" in t:
+                      ktxt = t
+                      break
+              assert ktxt, "找不到内核最终 .config（含 CMA 项）"
+              for need in ("CONFIG_CMA_SIZE_MBYTES=16", "CONFIG_BRIDGE=y",
+                           "CONFIG_NFT_FULLCONE=y", "CONFIG_NF_CONNTRACK_EVENTS=y"):
+                  assert need in ktxt, "内核最终 .config 缺 " + need
+              ko = glob.glob("/tmp/pw/build_dir/target-*/linux-*/nft-fullcone*/src/nft_fullcone.ko")
+              assert ko, "没编译出 nft_fullcone.ko（④ 未闭环）"
+              ipk = glob.glob("/tmp/pw/bin/packages/**/kmod-nft-fullcone_*.ipk", recursive=True)
+              assert ipk, "没打包出 kmod-nft-fullcone ipk"
+              roots = glob.glob("/tmp/pw/build_dir/target-*/root-*")
+              if roots:
+                  for f in ("/etc/sysctl.d/99-offload.conf", "/etc/init.d/offload-tune",
+                            "/etc/modprobe.d/nf_conntrack.conf", "/etc/rc.d/S95offload-tune"):
+                      assert os.path.exists(roots[0] + f), "rootfs 缺 " + f
+                  tag = "rootfs"
+              else:
+                  tag = "no-rootfs(warn)"
+                  print("warn: 未找到 rootfs 暂存目录，跳过 overlay 落盘检查", flush=True)
+              print("verify: kconfig/ko/ipk/%s ok" % tag, flush=True)
 
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件
           FCSET = os.path.join(WS, ".github/fc/setup.py")
@@ -218,8 +257,9 @@ jobs:
                   io.open(p1, "w", encoding="utf-8").write(src)
                   print("wireguard ct zone 23 patched", flush=True)
 
-          # 收尾：把固件搬到 workspace，供后续 upload 步骤使用
+          # 收尾：先做产物级校验，再把固件搬到 workspace 供后续 upload 步骤使用
           if not DRY:
+              verify_outputs()
               out = os.path.join(WS, "release-files", CFG)
               os.makedirs(out, exist_ok=True)
               subprocess.call("cp -f /tmp/pw/bin/targets/*/*/*.itb %s/ 2>/dev/null || true" % out, shell=True)
@@ -262,7 +302,7 @@ jobs:
             基线：项目 1 的 v24 固件（含 947-951 桥接/nft 卸载补丁、952-954 桥接 VLAN、WireGuard ct zone 修复）。
             本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K / 963 把 7583 的 DRAM 表拉到 64K（7583 合计 80K，7581 保持 40K）。
             964 + 962：下行 WAN->LAN 桥接卸载。964 在 net/bridge 新增纯 RCU 的 br_fdb_find_port_rcu()（dev_hold，调用方 dev_put）；962 在 airoha_ppe_flow_offload_replace() 入表调用点按目的 MAC/VLAN 查桥 FDB，把 br-lan 换成真实 GDM 出端口再交给 prepare()，查不到回 -EOPNOTSUPP 走软件转发。
-            ④ nftables fullcone：ponwrt 本就带 nftables/libnftnl 的 fullcone 表达式补丁（已与 ImmortalWrt 字节一致），新增 kmod-nft-fullcone（wongsyrone 上游 + dying-tuple 128 条批处理），默认不接管 WAN NAT。
-            另加 CMA 16MB（含 CMA_DEBUGFS/CMA_SYSFS 与 CMA_SIZE_SEL 其余三个分支显式关闭）、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s。
+            ④ nftables fullcone：复用 ponwrt 自带的 fullconenat-nft 包（同一上游 commit 07d93b62，即 KernelPackage/nft-fullcone），只投一个 dying-tuple 128 条批处理的 020 补丁（排在自带 010 之后）；nftables/libnftnl 的 fullcone 表达式补丁 ponwrt 本就带（与 ImmortalWrt 字节一致）。默认不接管 WAN NAT。
+            另加 CMA 16MB（含 CMA_DEBUGFS/CMA_SYSFS 与 CMA_SIZE_SEL 其余三个分支显式关闭）、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s、hashsize 16384（TCP established 保持 OpenWrt 默认 7440s）。开机由 rc.d/S95offload-tune 写 debugfs bind_rate 并 sysctl -p。
           files: rel/*
           fail-on-unmatched-files: true

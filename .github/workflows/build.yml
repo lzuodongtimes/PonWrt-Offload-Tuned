@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - '.github/patches/**'
+      - '.github/fullcone/**'
 
 permissions:
   contents: write
@@ -160,6 +161,91 @@ jobs:
                   "options nf_conntrack hashsize=16384\n")
               print("files overlay installed", flush=True)
 
+          # ④ nftables fullcone：用户态补丁取 ImmortalWrt 主线（已实测在 ponwrt 实际用的
+          # nftables 1.1.7 / libnftnl 1.3.2 上 patch -p1 -F0 全 hunk 干净通过），
+          # 内核模块按 wongsyrone 上游提交拉源码，卡死修复用本仓 .github/fullcone/002。
+          IWRT = ("https://raw.githubusercontent.com/immortalwrt/immortalwrt/"
+                  "73bc086a62f951d96e5d7404f04c4d73e141cad2/")
+          FC_UP = [
+              ("package/network/utils/nftables/patches/002-nftables-add-fullcone-expression-support.patch",
+               "8db07ef868785ae8ac228bb74654d4bab7fd7a84aa18a1bc7dc6f71a0f396708"),
+              ("package/libs/libnftnl/patches/001-libnftnl-add-fullcone-expression-support.patch",
+               "4c89a70d8cc1680cdc3b27a6468fc4cedf55f3cb399f29aade8f678d259e65ee"),
+          ]
+
+          FCMK = "\n".join([
+              "# nftables fullcone expression (kernel module)",
+              "include $(TOPDIR)/rules.mk",
+              "include $(INCLUDE_DIR)/kernel.mk",
+              "",
+              "PKG_NAME:=nft-fullcone",
+              "PKG_RELEASE:=1",
+              "PKG_SOURCE_PROTO:=git",
+              "PKG_SOURCE_URL:=https://github.com/wongsyrone/nft-fullcone.git",
+              "PKG_SOURCE_VERSION:=07d93b626ce5ea885cd16f9ab07fac3213c355d9",
+              "PKG_MIRROR_HASH:=skip",
+              "PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_SOURCE_VERSION)",
+              "PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_SOURCE_SUBDIR)",
+              "",
+              "include $(INCLUDE_DIR)/package.mk",
+              "",
+              "define KernelPackage/nft-fullcone",
+              "  SUBMENU:=Netfilter Extensions",
+              "  DEPENDS:=@IPV6 +kmod-nft-core +kmod-nf-conntrack +kmod-nf-conntrack6",
+              "  TITLE:=nftables fullcone expression support",
+              "  FILES:=$(PKG_BUILD_DIR)/src/nft_fullcone.ko",
+              "  KCONFIG:=CONFIG_NFT_FULLCONE=y CONFIG_NF_NAT=y CONFIG_NF_CONNTRACK_EVENTS=y",
+              "  PROVIDES:=nft-fullcone",
+              "  AUTOLOAD:=$(call AutoProbe,nft_fullcone)",
+              "endef",
+              "",
+              "define KernelPackage/nft-fullcone/description",
+              "nftables fullcone expression; NAT 全锥形（UDP），并把 dying-tuple 回收改成 128 条批处理。",
+              "endef",
+              "",
+              "define Build/Prepare",
+              "\t$(call Build/Prepare/Default,.)",
+              "\t$(foreach p,$(wildcard $(CURDIR)/patches/*.patch),patch -p1 -d $(PKG_BUILD_DIR) < $(p);)",
+              "\t$(SED) 's/-Werror //' $(PKG_BUILD_DIR)/src/Makefile",
+              "endef",
+              "",
+              "define Build/Compile",
+              "\t+$(MAKE) $(PKG_JOBS) $(KERNEL_MAKEOPTS) M=\"$(PKG_BUILD_DIR)/src\" \\",
+              "\t\tEXTRA_CFLAGS=\"$(BUILDFLAGS)\" modules",
+              "endef",
+              "",
+              "$(eval $(call KernelPackage,nft-fullcone))",
+              "",
+          ])
+
+          def install_fullcone():
+              for rel, sha in FC_UP:
+                  d = "/tmp/pw/" + rel.split("/patches/")[0] + "/patches"
+                  os.makedirs(d, exist_ok=True)
+                  raww = urllib.request.urlopen(IWRT + rel, timeout=60).read()
+                  got = hashlib.sha256(raww).hexdigest()
+                  if got != sha:
+                      sys.exit("用户态补丁校验失败 %s: %s" % (rel, got))
+                  io.open(os.path.join(d, rel.split("/")[-1]), "wb").write(raww)
+              pk = "/tmp/pw/package/kernel/nft-fullcone"
+              os.makedirs(pk + "/patches", exist_ok=True)
+              io.open(pk + "/Makefile", "w", encoding="utf-8").write(FCMK)
+              for f in ("001-validate-signature.patch", "002-batch-dying-tuples.patch"):
+                  src = os.path.join(WS, ".github/fullcone", f)
+                  assert os.path.isfile(src), "缺少模块补丁: " + f
+                  data = io.open(src, "rb").read()
+                  io.open(os.path.join(pk, "patches", f), "wb").write(data)
+              assert "KernelPackage/nft-fullcone" in io.open(pk + "/Makefile").read()
+              print("fullcone: userspace patches + kmod package dropped", flush=True)
+
+          def check_pkg_config():
+              p = "/tmp/pw/.config"
+              assert os.path.isfile(p), "找不到 .config"
+              s2 = io.open(p, encoding="utf-8").read()
+              if "CONFIG_PACKAGE_kmod-nft-fullcone=y" not in s2:
+                  sys.exit("kmod-nft-fullcone 被 kconfig 丢掉：检查依赖或 Kconfig 是否已生成")
+              print("package config: kmod-nft-fullcone on", flush=True)
+
           for i, s in enumerate(steps):
               if i in (0, len(steps) - 1) or "run" not in s:
                   print("-- skip step %d (%s)" % (i, s.get("name", "uses")), flush=True)
@@ -172,9 +258,17 @@ jobs:
                   sys.exit(1)
               env = dict(os.environ)
               env.update({k: str(v) for k, v in (s.get("env") or {}).items()})
+              name = s.get("name") or ""
+              if name.startswith("Apply ") and ".config" in name:
+                  # 包选择必须写在 defconfig 之前，defconfig 之后再追加等于没生效
+                  assert txt.count("make defconfig") == 1, "defconfig 次数变了"
+                  txt = txt.replace(
+                      "make defconfig",
+                      "grep -q '^CONFIG_PACKAGE_kmod-nft-fullcone=y' .config || "
+                      "echo 'CONFIG_PACKAGE_kmod-nft-fullcone=y' >> .config\n"
+                      "make defconfig", 1)
               p = "/tmp/step%02d.sh" % i
               io.open(p, "w").write(txt)
-              name = s.get("name") or ""
               print("== step %d: %s" % (i, name[:60]), flush=True)
               if DRY:
                   continue
@@ -184,9 +278,11 @@ jobs:
                   sys.exit(rc)
               if i == 7:
                   drop_patches()
+                  install_fullcone()
               if name.startswith("Apply ") and ".config" in name:
                   add_kconfig()
                   install_files()
+                  check_pkg_config()
               # v24 修好的 WireGuard/桥接 conntrack zone 问题，保持同一套补丁链
               if "Enable PPPoE bridge conntrack" in name:
                   p1 = "/tmp/pw/package/network/config/firewall4/patches/001-add-bridge-flowtable-support.patch"
@@ -245,7 +341,8 @@ jobs:
           body: |
             基线：项目 1 的 v24 固件（含 947-951 桥接/nft 卸载补丁、952-954 桥接 VLAN、WireGuard ct zone 修复）。
             本仓新增：960 bind_rate 默认 2 / 961 FOE DRAM 表 16K->32K / 963 把 7583 的 DRAM 表拉到 64K（7583 合计 80K，7581 保持 40K）。
-            964 + 962v2：下行 WAN->LAN 桥接卸载。964 在 net/bridge 里新增纯 RCU 的 br_fdb_find_port_rcu()（带 dev_hold，调用方 dev_put），962v2 在 PPE 入表时用它还原真实 GDM 出端口，已删除数据面里的 rtnl_trylock。
+            964 + 962：下行 WAN->LAN 桥接卸载。964 在 net/bridge 新增纯 RCU 的 br_fdb_find_port_rcu()（dev_hold，调用方 dev_put）；962 在 airoha_ppe_flow_offload_replace() 入表调用点按目的 MAC/VLAN 查桥 FDB，把 br-lan 换成真实 GDM 出端口再交给 prepare()，查不到回 -EOPNOTSUPP 走软件转发。
+            ④ nftables fullcone：nftables 1.1.7 / libnftnl 1.3.2 打 ImmortalWrt 的表达式支持补丁，新增 kmod-nft-fullcone（wongsyrone 上游 + dying-tuple 128 条批处理），默认不接管 WAN NAT。
             另加 CMA 16MB（含 CMA_DEBUGFS/CMA_SYSFS 与 CMA_SIZE_SEL 其余三个分支显式关闭）、conntrack_max 65536、netdev_max_backlog 8192、UDP 老化 180s。
           files: rel/*
           fail-on-unmatched-files: true

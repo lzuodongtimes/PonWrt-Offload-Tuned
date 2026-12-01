@@ -8,7 +8,7 @@
 #    KernelPackage/nft-fullcone（源码 fullcone-nat-nftables/nft-fullcone、
 #    commit 07d93b62，与 wongsyrone 同名同哈希）。自建
 #    package/kernel/nft-fullcone 会让 kmod-nft-fullcone 出现双重定义，
-#    run #27 的 “PACKAGE_kmod-nft-fullcone is selected by itself” 递归依赖
+#    run #27 的 "PACKAGE_kmod-nft-fullcone is selected by itself" 递归依赖
 #    就是这么来的。所以这里只往自带包投一个补丁，不再建包。
 
 FC_PKG = "/tmp/pw/package/network/utils/fullconenat-nft"
@@ -121,6 +121,26 @@ def check_pkg_config():
     print("package config: kmod-nft-fullcone on", flush=True)
 
 
+# ---- run #53 修复：配方第 13 步末尾那句清理在 runner 上必失败 ----
+# `rm -rf /tmp/pw /var/tmp/*` 会撞上 runner 的 systemd 私有临时目录
+# （systemd-private-*-systemd-resolved.service-*，root 也是 Operation not permitted），
+# bash -eo pipefail 下 rm 非零 -> 整步 rc=1 -> job 失败 -> release 被跳过。
+# 而实际产物早就齐了：an7581 30 个文件、an7583 8 个文件 sha256 全 OK。
+# 只在执行前把这句换成容错版本，配方语义不变。
+_TMP_RM_OLD = "rm -rf /tmp/pw /var/tmp/*"
+_TMP_RM_NEW = "rm -rf /tmp/pw 2>/dev/null || true; rm -rf /var/tmp/* 2>/dev/null || true"
+
+
+def _patch_step_text(path):
+    try:
+        txt = io.open(path, encoding="utf-8").read()
+    except Exception:
+        return
+    if _TMP_RM_OLD not in txt:
+        return
+    io.open(path, "w", encoding="utf-8").write(txt.replace(_TMP_RM_OLD, _TMP_RM_NEW))
+
+
 # ---- 诊断钩子（只为把失败原因带进公开 annotation，不改变构建行为）----
 # GitHub 的 job 日志需要登录才能看，而 ::error:: 注解是公开的。
 # 把每个子步骤的 bash 输出旁路到 /tmp/step_<N>.log，失败时把最后 55 行塞进注解。
@@ -129,6 +149,11 @@ _orig_sub_call = subprocess.call
 
 def _tee_step_call(*a, **kw):
     cmd = a[0] if a else kw.get("args")
+    try:
+        if isinstance(cmd, (list, tuple)) and str(cmd[-1]).endswith(".sh"):
+            _patch_step_text(cmd[-1])
+    except Exception:
+        pass
     idx = "x"
     try:
         idx = os.path.basename(cmd[-1]).replace(".sh", "")

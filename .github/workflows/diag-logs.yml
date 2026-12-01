@@ -1,0 +1,51 @@
+name: diag logs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/diag-logs.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: dump failed job logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          mkdir -p out
+          : > diag.txt
+          for j in 142820384294 142820385241; do
+            echo "==== job $j : fetch" >> diag.txt
+            gh api "repos/${{ github.repository }}/actions/jobs/$j/logs" > "out/$j.zip" 2> "out/$j.err" || true
+            echo "zip bytes: $(stat -c%s out/$j.zip 2>/dev/null || echo 0)" >> diag.txt
+            head -c 400 "out/$j.err" >> diag.txt; echo >> diag.txt
+            if [ -s "out/$j.zip" ]; then
+              unzip -o -q "out/$j.zip" -d "out/$j" 2>>diag.txt || true
+              cat "out"/$j/* 2>/dev/null > "out/$j.log" || true
+            fi
+            L="out/$j.log"
+            if [ -s "$L" ]; then
+              echo "==== job $j : total lines $(wc -l < "$L")" >> diag.txt
+              grep -n -i -E "error|fail|no space|cannot|undefined|not found|killed|denied|checksum" "$L" | tail -120 >> diag.txt
+              echo "---- job $j tail 60 ----" >> diag.txt
+              tail -60 "$L" >> diag.txt
+            else
+              echo "==== job $j : no log captured" >> diag.txt
+            fi
+          done
+          wc -c diag.txt
+          git config user.name "diag-bot"
+          git config user.email "diag-bot@users.noreply.github.com"
+          git fetch origin diag-logs 2>/dev/null && git checkout -B diag-logs origin/diag-logs || git checkout -B diag-logs
+          git add -f diag.txt
+          git commit -m "diag: run #53 failed job logs" --no-verify || echo nothing-to-commit
+          git push -f origin HEAD:diag-logs

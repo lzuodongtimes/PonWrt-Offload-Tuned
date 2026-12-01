@@ -3,6 +3,7 @@
 		"description": "Grant access to the fullcone NAT toggle",
 		"read": {
 			"file": {
+				"/usr/sbin/fullcone": [ "exec" ],
 				"/usr/sbin/fullcone status": [ "exec" ]
 			},
 			"ubus": {
@@ -11,6 +12,7 @@
 		},
 		"write": {
 			"file": {
+				"/usr/sbin/fullcone": [ "exec" ],
 				"/usr/sbin/fullcone on": [ "exec" ],
 				"/usr/sbin/fullcone off": [ "exec" ]
 			},

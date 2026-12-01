@@ -45,15 +45,13 @@ jobs:
           SHA = os.environ.get("GITHUB_SHA", "")
           DRY = os.environ.get("DRY") == "1"
           PIN = "62d580b1ad83a0cf6c1ce22a6c937e9e0186823e"
-          RECIPE = ("https://raw.githubusercontent.com/lzuodongtimes/"
-                    "Actions-PonWrt-AI-Offload-Fix/%s/.github/workflows/build.yml" % PIN)
+          RECIPE = ("https://raw.githubusercontent.com/lzuodongtimes/Actions-PonWrt-AI-Offload-Fix/%s/.github/workflows/build.yml" % PIN)
 
           # 直接复用项目 1 v24 配方的 build job 步骤（跳过 checkout 与 upload）
           steps = yaml.safe_load(urllib.request.urlopen(RECIPE, timeout=60).read())["jobs"]["build"]["steps"]
           SUBS = {"matrix.config_name": CFG, "github.workspace": WS}
 
-          BASE = ("https://raw.githubusercontent.com/lzuodongtimes/"
-                  "Actions-PonWrt-AI-Offload-Fix/0f1af45724233927e8f71b9e97d9f38851d8c084/patches/")
+          BASE = ("https://raw.githubusercontent.com/lzuodongtimes/Actions-PonWrt-AI-Offload-Fix/0f1af45724233927e8f71b9e97d9f38851d8c084/patches/")
           BR = [
               ("952-net-airoha-bridge-zero-vlan.patch", "952.b64.txt", False, "01e3c099f8a2c89188e9a869c0ab92fe440ffab090157a9173f6d075247392c5"),
               ("953-net-airoha-nft-vlan-host-order.patch", "953.b64.txt", True, "d1eec287569b8456eb2b2e82f0ba9cd1d5d69f8a9b574925403c2c3181a64480"),
@@ -61,8 +59,7 @@ jobs:
           ]
 
           # 本仓新增内核补丁：清单放在 manifest.json，增删补丁只改清单；按本次提交 SHA 拉取以防 CDN 旧内容
-          KPB = ("https://raw.githubusercontent.com/lzuodongtimes/"
-                 "PonWrt-Offload-Tuned/" + SHA + "/.github/patches/")
+          KPB = ("https://raw.githubusercontent.com/lzuodongtimes/PonWrt-Offload-Tuned/" + SHA + "/.github/patches/")
           man = json.loads(urllib.request.urlopen(KPB + "manifest.json", timeout=40).read())
           KP = [(m["name"], m["name"] + ".b64", m["sha256"]) for m in man]
 
@@ -270,7 +267,14 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
+      # checkout 必须在 download-artifact 之前：checkout 的 clean 会清掉工作区里
+      # 未跟踪的文件，若先下载到 rel/ 再 checkout，rel/ 会被删掉（v41/v42 空 release 的根因）
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
       - uses: actions/download-artifact@v4
         with:
           path: rel
@@ -280,9 +284,6 @@ jobs:
           for c in an7581 an7583; do
             find rel -name "*${c}*sysupgrade*" | grep -q . || { echo "::error::$c missing"; exit 1; }
           done
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: .github
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -297,4 +298,5 @@ jobs:
           echo "unique files: $(printf "%s\n" $LIST | wc -l)"
           gh release create "offload-tuned-v${{ github.run_number }}" $LIST \
             --title "PonWrt Offload Tuned #${{ github.run_number }}" \
-            --notes-file .github/release-notes.md
+            --notes-file .github/release-notes.md \
+            --clobber

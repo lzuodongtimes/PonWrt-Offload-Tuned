@@ -76,7 +76,43 @@ def install_fullcone():
           flush=True)
 
 
+def fix_ct_zone():
+    """撤掉 v24 在 bridge prerouting 里插的 ct zone 23 —— v42 断网（lan 侧全超时）的根因。
+
+    那条规则是无条件 `iifname {lan1,lan2,lan3,pon0} ct zone set 23`：lan 侧普通 IPv4 包
+    在 zone 23 建连、NAT 也在 23 做，回程包从 pppoe-wan（非桥接口）进来却是 zone 0，
+    conntrack 查不到 -> 当新连接 -> wan->lan 没放行 -> 丢。整段撤掉，conntrack 回到
+    全局 zone 0（OpenWrt 默认）。v42 另加的 `table inet fw4 { chain ct_zone_wg …
+    iifkind wireguard ct zone 23 }` 同样只标入方向、本身也不对称，一并撤掉。
+
+    时机：必须在 v24 的 "Enable PPPoE bridge conntrack" 那步之后、firewall4 编译之前，
+    所以挂在 install_files 之后的 check_pkg_config 里（build.yml 的 i==12 那步）。
+    预期文本找不到就直接 assert 报错，不静默放过。
+    """
+    p = "/tmp/pw/package/network/config/firewall4/patches/001-add-bridge-flowtable-support.patch"
+    if not os.path.isfile(p):
+        return
+    src = io.open(p, encoding="utf-8").read()
+    zone_chain = ("+\tchain prerouting {\n"
+                  "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
+                  "+\t\tiifname {{ fw4.set(bridge_devices, true) }} ct zone set 23\n"
+                  "+\t}\n+\n")
+    wg_tbl = ("+\n+table inet fw4 {\n+\tchain ct_zone_wg {\n"
+              "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
+              "+\t\tmeta iifkind \"wireguard\" ct zone set 23\n+\t}\n+}\n")
+    assert src.count(zone_chain) == 1, "桥接 ct zone chain 没找到：v24 那步的文本变了"
+    assert src.count(wg_tbl) == 1, "wireguard ct_zone_wg 表没找到"
+    assert src.count("@@ -469,4 +469,43 @@") == 1, "001 hunk header 不是 +43"
+    src = src.replace(zone_chain, "", 1).replace(wg_tbl, "", 1)
+    src = src.replace("@@ -469,4 +469,43 @@", "@@ -469,4 +469,31 @@", 1)
+    assert "ct zone" not in src, "ct zone 没撤干净"
+    assert src.count("ct state established flow add @fb;") == 1, "bridge flow 规则被误删"
+    io.open(p, "w", encoding="utf-8").write(src)
+    print("ct zone 23 removed: conntrack back to zone 0", flush=True)
+
+
 def check_pkg_config():
+    fix_ct_zone()
     p = "/tmp/pw/.config"
     assert os.path.isfile(p), "找不到 .config"
     s2 = io.open(p, encoding="utf-8").read()

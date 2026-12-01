@@ -18,9 +18,5 @@
   {
     "name": "964-bridge-rcu-fdb.patch",
     "sha256": "f6f2939753ef5347ad2d0689c7aeabe8e1691bfdf462b16f7fc87ec45bdb59d5"
-  },
-  {
-    "name": "965-ppe-flush-total-sram.patch",
-    "sha256": "8d6a75e955526146c0fba63fc2af75b526ef054304bd91988d4181ce7fec8fa1"
   }
 ]

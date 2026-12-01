@@ -119,3 +119,37 @@ def check_pkg_config():
     if "CONFIG_PACKAGE_kmod-nft-fullcone=y" not in s2:
         sys.exit("kmod-nft-fullcone 被 kconfig 丢掉：检查依赖或 Kconfig 是否已生成")
     print("package config: kmod-nft-fullcone on", flush=True)
+
+
+# ---- 诊断钩子（只为把失败原因带进公开 annotation，不改变构建行为）----
+# GitHub 的 job 日志需要登录才能看，而 ::error:: 注解是公开的。
+# 把每个子步骤的 bash 输出旁路到 /tmp/step_<N>.log，失败时把最后 55 行塞进注解。
+_orig_sub_call = subprocess.call
+
+
+def _tee_step_call(*a, **kw):
+    cmd = a[0] if a else kw.get("args")
+    idx = "x"
+    try:
+        idx = os.path.basename(cmd[-1]).replace(".sh", "")
+    except Exception:
+        pass
+    log = "/tmp/step_%s.log" % idx
+    with io.open(log, "w", encoding="utf-8", errors="replace") as fh:
+        pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kw)
+        for line in io.TextIOWrapper(pr.stdout, encoding="utf-8", errors="replace"):
+            fh.write(line)
+            sys.stdout.write(line)
+        sys.stdout.flush()
+        rc = pr.wait()
+    if rc:
+        try:
+            tail = "\n".join(io.open(log, encoding="utf-8", errors="replace").read().splitlines()[-55:])
+        except Exception:
+            tail = "(no log)"
+        esc = tail.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+        print("::error::step %s rc=%d :: %s" % (idx, rc, esc[:12000]), flush=True)
+    return rc
+
+
+subprocess.call = _tee_step_call

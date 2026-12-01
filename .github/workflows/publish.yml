@@ -1,0 +1,71 @@
+name: Publish firmware release
+
+on:
+  push:
+    paths:
+      - '.github/publish-source.txt'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: '要发布的构建 run id'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-fw
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Resolve source run
+        id: src
+        run: |
+          RID="${{ github.event.inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(tr -d '[:space:]' < .github/publish-source.txt)
+          fi
+          echo "run=$RID" >> "$GITHUB_OUTPUT"
+          N=$(gh api "repos/$REPO/actions/runs/$RID" --jq '.run_number')
+          echo "num=$N" >> "$GITHUB_OUTPUT"
+          echo "tag=offload-tuned-v$N" >> "$GITHUB_OUTPUT"
+          echo "source run $RID -> offload-tuned-v$N"
+      - name: Download artifacts of that run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.src.outputs.run }}
+          github-token: ${{ github.token }}
+          path: /tmp/rel
+      - name: Publish release
+        run: |
+          set -e
+          D=/tmp/rel
+          find "$D" -maxdepth 3 -type d | head -20
+          n=$(find "$D" -type f | wc -l)
+          echo "files under artifact: $n"
+          [ "$n" -ge 1 ] || { echo "::error::no artifacts downloaded"; exit 1; }
+          TAG="${{ steps.src.outputs.tag }}"
+          CNT=$(gh release view "$TAG" --json assets --jq '.assets | length' 2>/dev/null || echo missing)
+          if [ "$CNT" != "missing" ] && [ "$CNT" -gt 0 ]; then
+            echo "release $TAG already has $CNT assets, nothing to do"
+            exit 0
+          fi
+          if [ "$CNT" != "missing" ]; then
+            echo "release $TAG exists but is empty, recreating"
+            gh release delete "$TAG" --yes
+          fi
+          LIST=$(find "$D" -type f | sort | awk -F/ '{n=$NF; if (!(n in s)) {s[n]=1; print}}')
+          echo "unique files: $(printf "%s\n" $LIST | wc -l)"
+          gh release create "$TAG" $LIST \
+            --title "PonWrt Offload Tuned #${{ steps.src.outputs.num }}" \
+            --notes-file .github/release-notes.md

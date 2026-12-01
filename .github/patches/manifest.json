@@ -14,5 +14,9 @@
   {
     "name": "964-bridge-rcu-fdb.patch",
     "sha256": "f6f2939753ef5347ad2d0689c7aeabe8e1691bfdf462b16f7fc87ec45bdb59d5"
+  },
+  {
+    "name": "965-airoha-vlan-host-order.patch",
+    "sha256": "aa6647dd1653fc33e63c2acd13f56beb9774245cfc54c559da8509ade5d7a822"
   }
 ]

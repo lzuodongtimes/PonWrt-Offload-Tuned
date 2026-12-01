@@ -9,6 +9,9 @@ on:
       run_id:
         description: '要发布的构建 run id'
         required: true
+  workflow_run:
+    workflows: ["PonWrt Offload Tuned"]
+    types: [completed]
 
 permissions:
   contents: write
@@ -20,6 +23,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
@@ -32,6 +36,9 @@ jobs:
         id: src
         run: |
           RID="${{ github.event.inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID="${{ github.event.workflow_run.id }}"
+          fi
           if [ -z "$RID" ]; then
             RID=$(tr -d '[:space:]' < .github/publish-source.txt)
           fi

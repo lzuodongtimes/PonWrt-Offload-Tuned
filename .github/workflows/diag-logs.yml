@@ -23,19 +23,24 @@ jobs:
           set -u
           mkdir -p out
           : > diag.txt
+          REPO="${{ github.repository }}"
+          echo "gh: $(gh --version 2>&1 | head -1)" >> diag.txt
           for j in 142820384294 142820385241; do
-            echo "==== job $j : fetch" >> diag.txt
-            gh api --allow-escape-sequences "repos/${{ github.repository }}/actions/jobs/$j/logs" > "out/$j.zip" 2> "out/$j.err" || true
-            echo "zip bytes: $(stat -c%s out/$j.zip 2>/dev/null || echo 0)" >> diag.txt
-            head -c 400 "out/$j.err" >> diag.txt; echo >> diag.txt
-            if [ -s "out/$j.zip" ]; then
+            echo "==== job $j" >> diag.txt
+            loc=$(curl -s -o /dev/null -D - -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/actions/jobs/$j/logs" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
+            echo "loc_prefix: $(printf %s "$loc" | cut -c1-40)" >> diag.txt
+            if [ -n "$loc" ]; then
+              curl -s -o "out/$j.zip" "$loc" || true
+            fi
+            echo "bytes=$(stat -c%s "out/$j.zip" 2>/dev/null || echo 0) type=$(file -b "out/$j.zip" 2>/dev/null)" >> diag.txt
+            if [ -s "out/$j.zip" ] && file "out/$j.zip" | grep -qi zip; then
               unzip -o -q "out/$j.zip" -d "out/$j" 2>>diag.txt || true
-              cat "out"/$j/* 2>/dev/null > "out/$j.log" || true
+              cat "out"/$j/* > "out/$j.log" 2>/dev/null || true
             fi
             L="out/$j.log"
             if [ -s "$L" ]; then
-              echo "==== job $j : total lines $(wc -l < "$L")" >> diag.txt
-              grep -n -i -E "error|fail|no space|cannot|undefined|not found|killed|denied|checksum" "$L" | tail -120 >> diag.txt
+              echo "==== job $j : lines $(wc -l < "$L")" >> diag.txt
+              grep -n -i -E "error|fail|no space|checksum|cannot|undefined|not found|killed|denied" "$L" | tail -100 >> diag.txt
               echo "---- job $j tail 60 ----" >> diag.txt
               tail -60 "$L" >> diag.txt
             else
@@ -47,5 +52,5 @@ jobs:
           git config user.email "diag-bot@users.noreply.github.com"
           git fetch origin diag-logs 2>/dev/null && git checkout -B diag-logs origin/diag-logs || git checkout -B diag-logs
           git add -f diag.txt
-          git commit -m "diag: run #53 failed job logs" --no-verify || echo nothing-to-commit
+          git commit -m "diag: run #53 logs via api redirect" --no-verify || echo nothing-to-commit
           git push -f origin HEAD:diag-logs

@@ -287,7 +287,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -la rel | head -60
-          gh release create "offload-tuned-v${{ github.run_number }}" $(find rel -maxdepth 1 -type f) \
+          echo "== layout =="
+          find rel -maxdepth 3 -type d | head -20
+          n=$(find rel -type f | wc -l)
+          echo "files under rel: $n"
+          find rel -type f | head -40
+          [ "$n" -ge 1 ] || { echo "::error::nothing downloaded"; exit 1; }
+          LIST=$(find rel -type f | awk -F/ '{name=$NF; if (!(name in seen)) {seen[name]=1; print}}')
+          echo "unique files: $(printf "%s\n" $LIST | wc -l)"
+          gh release create "offload-tuned-v${{ github.run_number }}" $LIST \
             --title "PonWrt Offload Tuned #${{ github.run_number }}" \
             --notes-file .github/release-notes.md

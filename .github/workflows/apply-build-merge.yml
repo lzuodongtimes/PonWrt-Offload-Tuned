@@ -1,0 +1,26 @@
+name: Apply build.yml release fix
+
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-build-merge.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch build.yml release job
+        run: |
+          python3 .github/scripts/fix_build_release_order.py .github/workflows/build.yml
+          git config user.name "offload-ci"
+          git config user.email "offload-ci@users.noreply.github.com"
+          git add .github/workflows/build.yml
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "ci: release job 先 checkout 再 download-artifact（修复 nothing downloaded）"
+          git push origin HEAD:main

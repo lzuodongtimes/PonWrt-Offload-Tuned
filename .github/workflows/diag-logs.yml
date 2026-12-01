@@ -24,33 +24,29 @@ jobs:
           mkdir -p out
           : > diag.txt
           REPO="${{ github.repository }}"
-          echo "gh: $(gh --version 2>&1 | head -1)" >> diag.txt
           for j in 142820384294 142820385241; do
             echo "==== job $j" >> diag.txt
             loc=$(curl -s -o /dev/null -D - -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/actions/jobs/$j/logs" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
-            echo "loc_prefix: $(printf %s "$loc" | cut -c1-40)" >> diag.txt
-            if [ -n "$loc" ]; then
-              curl -s -o "out/$j.zip" "$loc" || true
-            fi
-            echo "bytes=$(stat -c%s "out/$j.zip" 2>/dev/null || echo 0) type=$(file -b "out/$j.zip" 2>/dev/null)" >> diag.txt
-            if [ -s "out/$j.zip" ] && file "out/$j.zip" | grep -qi zip; then
-              unzip -o -q "out/$j.zip" -d "out/$j" 2>>diag.txt || true
-              cat "out"/$j/* > "out/$j.log" 2>/dev/null || true
-            fi
-            L="out/$j.log"
-            if [ -s "$L" ]; then
-              echo "==== job $j : lines $(wc -l < "$L")" >> diag.txt
-              grep -n -i -E "error|fail|no space|checksum|cannot|undefined|not found|killed|denied" "$L" | tail -100 >> diag.txt
-              echo "---- job $j tail 60 ----" >> diag.txt
-              tail -60 "$L" >> diag.txt
+            curl -s -o "out/$j.raw" "$loc" || true
+            file -b "out/$j.raw" >> diag.txt
+            if file "out/$j.raw" | grep -qi zip; then
+              unzip -o -q "out/$j.raw" -d "out/d$j" 2>/dev/null || true
+              cat "out"/d$j/* > "out/$j.log" 2>/dev/null || true
             else
-              echo "==== job $j : no log captured" >> diag.txt
+              cp "out/$j.raw" "out/$j.log"
             fi
+            sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\r$//' "out/$j.log" > "out/$j.clean" 2>/dev/null || cp "out/$j.log" "out/$j.clean"
+            L="out/$j.clean"
+            echo "lines: $(wc -l < "$L") bytes: $(wc -c < "$L")" >> diag.txt
+            echo "---- grep ----" >> diag.txt
+            grep -n -i -E "error|fail|checksum|no space|cannot|undefined|not found|killed|denied|monkey|missing" "$L" | tail -60 >> diag.txt || true
+            echo "---- tail 120 ----" >> diag.txt
+            tail -120 "$L" >> diag.txt
           done
           wc -c diag.txt
           git config user.name "diag-bot"
           git config user.email "diag-bot@users.noreply.github.com"
           git fetch origin diag-logs 2>/dev/null && git checkout -B diag-logs origin/diag-logs || git checkout -B diag-logs
           git add -f diag.txt
-          git commit -m "diag: run #53 logs via api redirect" --no-verify || echo nothing-to-commit
+          git commit -m "diag: run #53 logs (plain text)" --no-verify || echo nothing-to-commit
           git push -f origin HEAD:diag-logs

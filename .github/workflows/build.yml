@@ -296,7 +296,10 @@ jobs:
           [ "$n" -ge 1 ] || { echo "::error::nothing downloaded"; exit 1; }
           LIST=$(find rel -type f | awk -F/ '{name=$NF; if (!(name in seen)) {seen[name]=1; print}}')
           echo "unique files: $(printf "%s\n" $LIST | wc -l)"
-          gh release create "offload-tuned-v${{ github.run_number }}" $LIST \
+          TAG="offload-tuned-v${{ github.run_number }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag || true
+          fi
+          gh release create "$TAG" $LIST \
             --title "PonWrt Offload Tuned #${{ github.run_number }}" \
-            --notes-file .github/release-notes.md \
-            --clobber
+            --notes-file .github/release-notes.md

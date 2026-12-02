@@ -1,0 +1,44 @@
+name: publish54
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish54.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  pub:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: pull artifacts of run 54
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p rel
+          gh run download 46772112607 -n fw-an7581 -D rel
+          gh run download 46772112607 -n fw-an7583 -D rel
+          n=$(find rel -type f | wc -l)
+          echo "files: $n"
+          find rel -type f -name '*sysupgrade*' | wc -l
+      - name: publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="offload-tuned-v54"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag || true
+          fi
+          LIST=$(find rel -type f | awk -F/ '!seen[$NF]++')
+          echo "unique: $(printf '%s\n' $LIST | wc -l)"
+          gh release create "$TAG" $LIST \
+            --title "PonWrt Offload Tuned #54" \
+            --notes-file .github/release-notes.md
+          gh release view "$TAG" --json tagName,assets --jq '.tagName, (.assets|length)'

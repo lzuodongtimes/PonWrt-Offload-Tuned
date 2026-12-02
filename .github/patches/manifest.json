@@ -28,7 +28,11 @@
     "sha256": "77bbb0d161ae718221b540290b0ad374a86dfa34566b058dc7088d9d6409e774"
   },
   {
-    "name": "971-bridge-l2-learn.patch",
-    "sha256": "0d248357cbe985d753965d44000823a322a85e6ad0924b46d010cca609952ee8"
+    "name": "972-bridge-l2-learn-counters.patch",
+    "sha256": "da7f517c98dec3304e77879b7467803b2b1d76eff709e91d023668720b534765"
+  },
+  {
+    "name": "973-bridge-l2-learn.patch",
+    "sha256": "441446a2f6d1045f4335eab1faf2c1a8cb1f925f9e23c334304780eac3e5dd61"
   }
 ]

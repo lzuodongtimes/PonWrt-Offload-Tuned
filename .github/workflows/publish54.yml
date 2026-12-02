@@ -21,11 +21,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          mkdir -p rel
-          gh run download 46772112607 -n fw-an7581 -D rel
-          gh run download 46772112607 -n fw-an7583 -D rel
-          n=$(find rel -type f | wc -l)
-          echo "files: $n"
+          mkdir -p rel/a rel/b
+          gh run download 46772112607 -n fw-an7581 -D rel/a
+          gh run download 46772112607 -n fw-an7583 -D rel/b
+          find rel -type f | wc -l
           find rel -type f -name '*sysupgrade*' | wc -l
       - name: publish release
         env:

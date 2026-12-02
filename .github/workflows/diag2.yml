@@ -1,0 +1,37 @@
+name: diag2
+
+on:
+  push:
+    paths:
+      - '.github/workflows/diag2.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: dump release job log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          mkdir -p out
+          REPO="${{ github.repository }}"
+          loc=$(curl -s -o /dev/null -D - -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/actions/jobs/143153477681/logs" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
+          curl -s -o out/rel.raw "$loc" || true
+          file -b out/rel.raw
+          sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\r$//' out/rel.raw > out/rel.log
+          wc -l out/rel.log
+          { echo "==== release job tail 80 ===="; tail -80 out/rel.log; echo "==== grep ===="; grep -n -i -E "error|fail|not found|could not|denied|403|404|422|422 Unprocessable" out/rel.log | tail -40; } > diag.txt
+          git config user.name diag-bot
+          git config user.email diag-bot@users.noreply.github.com
+          git fetch origin diag-logs 2>/dev/null && git checkout -B diag-logs origin/diag-logs || git checkout -B diag-logs
+          git add -f diag.txt
+          git commit -m "diag: release job log" --no-verify || echo nothing
+          git push -f origin HEAD:diag-logs

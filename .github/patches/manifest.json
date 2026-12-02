@@ -18,5 +18,9 @@
   {
     "name": "965-airoha-vlan-host-order.patch",
     "sha256": "73b2715e797e3b4032f9a7a5f40743f977432f01000c217a8a5728fa947f0014"
+  },
+  {
+    "name": "966-default-bridge-offload.patch",
+    "sha256": "213cf9eb3ecc7e53b63cf7a950a580fed8141539239edada0ec32a2f296dc380"
   }
 ]

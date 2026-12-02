@@ -26,5 +26,9 @@
   {
     "name": "969-fdb-trace.patch",
     "sha256": "77bbb0d161ae718221b540290b0ad374a86dfa34566b058dc7088d9d6409e774"
+  },
+  {
+    "name": "971-bridge-l2-learn.patch",
+    "sha256": "166cf95bdd214d9eabcd2130a4928d59461e073b0198aad179da38f14c0041c6"
   }
 ]

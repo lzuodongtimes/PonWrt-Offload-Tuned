@@ -34,5 +34,9 @@
   {
     "name": "973-bridge-l2-learn.patch",
     "sha256": "441446a2f6d1045f4335eab1faf2c1a8cb1f925f9e23c334304780eac3e5dd61"
+  },
+  {
+    "name": "974-bridge-l2-key.patch",
+    "sha256": "7055318f472bbea3efb312cfb3a2aaefe7acd9a5a361b7ddbe886d9c5bfda014"
   }
 ]

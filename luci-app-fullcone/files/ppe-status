@@ -1,0 +1,34 @@
+#!/bin/sh
+# 读内核 debugfs 输出 PPE/NPU 真实卸载状态，供 LuCI 页面展示。
+D=/sys/kernel/debug/ppe
+[ -d /sys/kernel/debug ] || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
+
+if [ ! -d "$D" ]; then
+	echo "未挂载 /sys/kernel/debug/ppe —— airoha_ppe 没初始化或 debugfs 不可用"
+	exit 0
+fi
+
+echo "== PPE / NPU 配置 =="
+cat "$D/config" 2>/dev/null
+
+echo ""
+echo "== bind_rate（驱动算出的绑定速率）=="
+cat "$D/bind_rate" 2>/dev/null
+
+echo ""
+echo "== 已使用的 PPE 表项 =="
+if [ -s "$D/entries" ]; then
+	awk 'NF{n++} END{print n+0 " 行"}' "$D/entries"
+else
+	echo "0 行"
+fi
+
+echo ""
+echo "== 驱动参数 =="
+for p in /sys/module/airoha_eth/parameters/*; do
+	[ -e "$p" ] && printf '%s=%s\n' "$(basename "$p")" "$(cat "$p" 2>/dev/null)"
+done
+
+echo ""
+echo "== conntrack =="
+printf 'count=%s max=%s\n' "$(cat /proc/sys/net/netfilter/nf_conntrack_count 2>/dev/null)" "$(cat /proc/sys/net/netfilter/nf_conntrack_max 2>/dev/null)"

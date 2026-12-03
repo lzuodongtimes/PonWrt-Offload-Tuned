@@ -1,34 +1,32 @@
-基线：项目 1 的 v24 固件（含 947-951 桥接 / nft 卸载补丁、952-954 桥接 VLAN）。本仓在其之上做六项调整，v43 再撤掉 v24 的桥接 ct zone（v42 lan 侧断网的根因）。
+基线：v24（947-951 桥接诊断 + 952-954 桥接 VLAN）。本版只保留 5 条自建补丁，全部指向“开箱即用卸载”。
 
-## v43 关键修复：lan 侧完全不通
+## 与 v89 的差别（v89 已废弃）
 
-v24 配方在 firewall4 的 bridge 表里插了一条无条件规则：`iifname {lan1,lan2,lan3,pon0} ct zone set 23`。v42 实测症状是路由器本机能拨号能上网、lan 侧设备全部超时。
+v89 挂了 11 条实验补丁（962/964 改 bridge 核心走自制 br_fdb_find_port_rcu、969-977 L2 键打包……），实机 npu_attached=0、ppe/entries 空。本版全撤：v24 实机已经证明“开关对了就能卸载”，不需要动 bridge 核心。
 
-原因：lan 侧普通 IPv4 包在 bridge prerouting（priority -300）就被标成 conntrack zone 23 建连、NAT 也在 zone 23 做；回程包从 `pppoe-wan` 进来（不是桥接口）落在 zone 0，conntrack 查不到，当成新连接，wan⇒lan 又没有放行新连接，于是直接丢。v42 另加的 `table inet fw4 { chain ct_zone_wg … }` 同样只标入方向、本身也不对称。
+## 本版实际改动
 
-v43 的处理：`.github/fc/setup.py` 新增 `fix_ct_zone()`，在 firewall4 编译前把这两段从 001 补丁模板里删干净，conntrack 回到全局 zone 0（OpenWrt 默认），并断言 srс 里不再有 `ct zone`。代价只是透明桥里的 PPPoE / 双 VLAN 帧不再被 bridge conntrack 解析；本机是 PPPoE 路由模式，走 inet flowtable，不受影响。
+1. **963 FOE 表 64K**：an7581 / an7583 统一 `PPE_DRAM_NUM_ENTRIES = 64 * 1024`（shift=6，寄存器 3 位字段范围内）。80B 条目 → DRAM 表 5MB + SRAM 表 1.25MB，约 6.25MB CMA。
+2. **964 回落保护**：64K 表要 6.25MB 连续 CMA；分配不到自动退回 16K，dmesg 打一行 `airoha: 64K PPE table alloc failed`，保证 npu_attached 不会变 0。
+3. **960 bind_rate 联动**：表真到 64K 才把 L2B/L3 bind 阈值降到 2，否则保持 30；同一 hunk 内把 `bridge_tag_ingress` 置 0（开源默认 1，与 release 口径相反，是“开关看着关了”的元凶之一）。
+4. **966 `nft_bridge_offload` 默认 1**：刷机、清配置、重启都不再退回 0。
+5. **980 conntrack 桶数 32768**：6.18.60 内核按 428MB 内存自动只算出 ~3.4K 桶，65536 条上限下平均每桶 19 条；补丁把下限抬到 32768（每桶 2 条）。
 
-## 内核卸载
+## 并发与 fullcone
 
-- **960 bind_rate**：驱动默认值由 0x1e 改为 0x2，开机由 `/etc/init.d/offload-tune` 再写一次 `/sys/kernel/debug/ppe/bind_rate`。
-- **961 / 963 FOE 表扩容**：7581 = SRAM 16K（8K × 2 个 PPE）+ DRAM 32K = **48K 条 / 3.84MB**；7583 = SRAM 8K + DRAM 64K = **72K 条 / 5.76MB**。表走 CMA，CMA 一并开到 16MB。
-- **962 + 964 下行 WAN→LAN 桥接卸载**：964 在 net/bridge 新增纯 RCU 的 `br_fdb_find_port_rcu()`（返回带引用，调用方 `dev_put`）；962 在 `airoha_ppe_flow_offload_replace()` 入表前按目的 MAC/VLAN 查桥 FDB，把 `br-lan` 换成真实 GDM 出端口再交给 `prepare()`，查不到回 `-EOPNOTSUPP` 走软件转发，不会断网。
+sysctl：`nf_conntrack_max=65536`、`nf_conntrack_udp_timeout=180`、`netdev_max_backlog=8192`、TCP established 7440。
+fullcone：ponwrt 自带 fullconenat-nft + dying-tuple 128 条批处理补丁；开关仍在 网络→防火墙→区域设置→启用 FullCone NAT。
+桥接 conntrack：撤掉 v24 那条无条件 `ct zone 23`（v42 lan 全超时的根因），`nft list ruleset | grep -c "ct zone"` 应为 0。
 
-## nftables fullcone
+## 刷机后按顺序验证
 
-复用 ponwrt 自带的 `fullconenat-nft` 包（上游 commit 07d93b62），只投一个 dying-tuple 128 条批处理的 020 补丁（排在自带 010 之后）。fw4 侧 ponwrt 本就支持 fullcone（`/etc/config/firewall` 的 `defaults.fullcone`），模块在时就取代 masq。
+1. `cat /sys/kernel/debug/ppe/config` —— 64K 生效时 shift 字段为 6，回退时为 4
+2. `wc -l /sys/kernel/debug/ppe/entries` —— 有 L2B 条目；`cat /sys/module/airoha_eth/parameters/nft_bridge_offload` 应为 1
+3. `dmesg | grep -i "airoha:"` —— 无 attach 失败、无 `alloc failed`
+4. `sysctl net.netfilter.nf_conntrack_buckets` —— 32768；`nf_conntrack_max` —— 65536
+5. `cat /sys/kernel/debug/ppe/bind_rate` —— `2 2`（64K 成）或 `30 30`（回退）
+6. `nft list ruleset | grep -c "ct zone"` —— 0；开启 FullCone 后 `nft list ruleset | grep -c fullcone` > 0
 
-开关用固件自带的那一个：**网络 → 防火墙 → 区域设置 → 启用 FullCone NAT**（也有 NAT6 的独立勾选）。本仓不再另装 LuCI 应用，避免两个入口写同一个配置项。
+## 已知未做
 
-## 参数持久化
-
-`/etc/sysctl.d/99-offload.conf`：`nf_conntrack_max=65536`、`netdev_max_backlog=8192`、UDP 老化 180s、`hashsize=16384`（`/etc/modprobe.d/nf_conntrack.conf`）、TCP established 保持 7440s。`/etc/rc.d/S95offload-tune` 开机写 bind_rate 并 `sysctl -p`。
-
-## 刷机与验收
-
-只升 sysupgrade，别整包擦写；刷前把上一版 itb 留好回滚。刷完按顺序看这四项：
-
-1. `nft list ruleset | grep -c "ct zone"` 必须为 **0**（这是 v43 的核心改动，非 0 说明装的是旧固件）；
-2. lan 侧主机 `ping 223.5.5.5` 能通、能开网页；
-3. `sysctl net.netfilter.nf_conntrack_max`（应为 65536）、`cat /sys/kernel/debug/ppe/bind_rate`（2 2）；
-4. `nft list ruleset | grep -c fullcone`（开启 FullCone 后应大于 0）。
+- LuCI 没有加 PPE 卸载状态面板，看真实命中仍需 root shell 读 debugfs。

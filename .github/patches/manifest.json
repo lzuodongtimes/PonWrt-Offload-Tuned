@@ -10,5 +10,5 @@
   {"name": "973-bridge-l2-learn.patch", "sha256": "441446a2f6d1045f4335eab1faf2c1a8cb1f925f9e23c334304780eac3e5dd61"},
   {"name": "974-bridge-l2-key.patch", "sha256": "7055318f472bbea3efb312cfb3a2aaefe7acd9a5a361b7ddbe886d9c5bfda014"},
   {"name": "975-bridge-l2-etype.patch", "sha256": "8c6f33e4e33eec9bc5c063b642cb72e144e80c91e7f1ea7c227ea41d04c97f8e"},
-  {"name": "976-bridge-l2-knobs.patch", "sha256": "5d50b5ba2767e922b4225b388504cfa2d95c3c58ea6a9cf88e9e5e7d23128f56"}
+  {"name": "976-bridge-l2-knobs.patch", "sha256": "a57e1743e99ae6c9d84e20cc15bd539835b1cee65b3fc3a98c667bccad7a2bae"}
 ]

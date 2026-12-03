@@ -2,11 +2,12 @@
 #
 # LuCI 开关：控制 ponwrt firewall4 自带的 fullcone NAT（firewall.@defaults[0].fullcone）
 # 不引入任何新内核代码，只写 UCI + 触发 fw4 reload。
+# 附带一个 PPE/NPU 卸载状态页，直接读 /sys/kernel/debug/ppe。
 
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-fullcone
-PKG_VERSION:=1.0.0
+PKG_VERSION:=1.0.1
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 
@@ -25,8 +26,8 @@ endef
 
 define Package/luci-app-fullcone/description
   Adds a LuCI page under Network to toggle the fullcone NAT option
-  that the ponwrt firewall4 package provides. Toggling rewrites
-  firewall.@defaults[0].fullcone and reloads fw4.
+  that the ponwrt firewall4 package provides, plus a status page that
+  shows the real PPE/NPU hardware-offload counters from debugfs.
 endef
 
 # 纯文件包：没有源码，默认的 Build/Compile 会去 PKG_BUILD_DIR 里跑 make（那里没有 Makefile），
@@ -41,8 +42,10 @@ endef
 define Package/luci-app-fullcone/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/fullcone $(1)/usr/sbin/fullcone
+	$(INSTALL_BIN) ./files/ppe-status $(1)/usr/sbin/ppe-status
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/view
 	$(INSTALL_DATA) ./files/fullcone.js $(1)/www/luci-static/resources/view/fullcone.js
+	$(INSTALL_DATA) ./files/ppe-status.js $(1)/www/luci-static/resources/view/ppe-status.js
 	$(INSTALL_DIR) $(1)/usr/share/luci/menu.d
 	$(INSTALL_DATA) ./files/luci-app-fullcone.menu.json $(1)/usr/share/luci/menu.d/luci-app-fullcone.json
 	$(INSTALL_DIR) $(1)/usr/share/rpcd/acl.d

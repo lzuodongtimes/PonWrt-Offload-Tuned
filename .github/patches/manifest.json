@@ -1,42 +1,13 @@
 [
-  {
-    "name": "960-ppe-bind-rate-2.patch",
-    "sha256": "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"
-  },
-  {
-    "name": "962-bridge-egress-fdb.patch",
-    "sha256": "4fcda31bddaf52852e1c953bf64e356124df15f14a9d8931e3d8b5981b40f374"
-  },
-  {
-    "name": "963-foe-dram-64k-7583.patch",
-    "sha256": "d8a282cb1a6740acb83cf762af37095b0cc701ad411f900527267b598803602b"
-  },
-  {
-    "name": "964-bridge-rcu-fdb.patch",
-    "sha256": "f6f2939753ef5347ad2d0689c7aeabe8e1691bfdf462b16f7fc87ec45bdb59d5"
-  },
-  {
-    "name": "965-airoha-vlan-host-order.patch",
-    "sha256": "73b2715e797e3b4032f9a7a5f40743f977432f01000c217a8a5728fa947f0014"
-  },
-  {
-    "name": "966-default-bridge-offload.patch",
-    "sha256": "213cf9eb3ecc7e53b63cf7a950a580fed8141539239edada0ec32a2f296dc380"
-  },
-  {
-    "name": "969-fdb-trace.patch",
-    "sha256": "77bbb0d161ae718221b540290b0ad374a86dfa34566b058dc7088d9d6409e774"
-  },
-  {
-    "name": "972-bridge-l2-learn-counters.patch",
-    "sha256": "da7f517c98dec3304e77879b7467803b2b1d76eff709e91d023668720b534765"
-  },
-  {
-    "name": "973-bridge-l2-learn.patch",
-    "sha256": "441446a2f6d1045f4335eab1faf2c1a8cb1f925f9e23c334304780eac3e5dd61"
-  },
-  {
-    "name": "974-bridge-l2-key.patch",
-    "sha256": "7055318f472bbea3efb312cfb3a2aaefe7acd9a5a361b7ddbe886d9c5bfda014"
-  }
+  {"name": "960-ppe-bind-rate-2.patch", "sha256": "e659d405856fc04d280822da01f287d83dc39d056fcf4322b700206f22774abe"},
+  {"name": "962-bridge-egress-fdb.patch", "sha256": "4fcda31bddaf52852e1c953bf64e356124df15f14a9d8931e3d8b5981b40f374"},
+  {"name": "963-foe-dram-64k-7583.patch", "sha256": "d8a282cb1a6740acb83cf762af37095b0cc701ad411f900527267b598803602b"},
+  {"name": "964-bridge-rcu-fdb.patch", "sha256": "f6f2939753ef5347ad2d0689c7aeabe8e1691bfdf462b16f7fc87ec45bdb59d5"},
+  {"name": "965-airoha-vlan-host-order.patch", "sha256": "73b2715e797e3b4032f9a7a5f40743f977432f01000c217a8a5728fa947f0014"},
+  {"name": "966-default-bridge-offload.patch", "sha256": "213cf9eb3ecc7e53b63cf7a950a580fed8141539239edada0ec32a2f296dc380"},
+  {"name": "969-fdb-trace.patch", "sha256": "77bbb0d161ae718221b540290b0ad374a86dfa34566b058dc7088d9d6409e774"},
+  {"name": "972-bridge-l2-learn-counters.patch", "sha256": "da7f517c98dec3304e77879b7467803b2b1d76eff709e91d023668720b534765"},
+  {"name": "973-bridge-l2-learn.patch", "sha256": "441446a2f6d1045f4335eab1faf2c1a8cb1f925f9e23c334304780eac3e5dd61"},
+  {"name": "974-bridge-l2-key.patch", "sha256": "7055318f472bbea3efb312cfb3a2aaefe7acd9a5a361b7ddbe886d9c5bfda014"},
+  {"name": "975-bridge-l2-etype.patch", "sha256": "8c6f33e4e33eec9bc5c063b642cb72e144e80c91e7f1ea7c227ea41d04c97f8e"}
 ]

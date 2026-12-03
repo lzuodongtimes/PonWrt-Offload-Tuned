@@ -9,5 +9,16 @@
 		"depends": {
 			"acl": [ "luci-app-fullcone" ]
 		}
+	},
+	"admin/status/ppe": {
+		"title": "PPE 硬件卸载",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "ppe-status"
+		},
+		"depends": {
+			"acl": [ "luci-app-fullcone" ]
+		}
 	}
 }

@@ -8,7 +8,6 @@ on:
       - '.github/patches/**'
       - '.github/fullcone/**'
       - '.github/fc/**'
-      - 'luci-app-fullcone/**'
 
 permissions:
   contents: write
@@ -168,7 +167,7 @@ jobs:
                   os.remove(lnk)
               os.symlink("../init.d/offload-tune", lnk)
               io.open(root + "/etc/modprobe.d/nf_conntrack.conf", "w").write(
-                  "options nf_conntrack hashsize=16384\n")
+                  "options nf_conntrack hashsize=32768\n")
               print("files overlay installed", flush=True)
 
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）

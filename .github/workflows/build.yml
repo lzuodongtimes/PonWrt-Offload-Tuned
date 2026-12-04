@@ -207,25 +207,10 @@ jobs:
                       "grep -q '^CONFIG_PACKAGE_kmod-nft-fullcone=y' .config || "
                       "echo 'CONFIG_PACKAGE_kmod-nft-fullcone=y' >> .config\n"
                       "make defconfig", 1)
-              p = "/tmp/step%02d.sh" % i
-              io.open(p, "w").write(txt)
-              print("== step %d: %s" % (i, name[:60]), flush=True)
-              if DRY:
-                  continue
-              rc = subprocess.call(["bash", "-eo", "pipefail", p], cwd=WS, env=env)
-              if rc:
-                  print("step %d FAILED rc=%d" % (i, rc), flush=True)
-                  sys.exit(rc)
-              if i == 7:
-                  drop_patches()
-                  install_fullcone()
-              if name.startswith("Apply ") and ".config" in name:
-                  add_kconfig()
-                  install_files()
-                  check_pkg_config()
               # v24 修好的 WireGuard/桥接 conntrack zone 问题，保持同一套补丁链
               if "Download sources" in name:
-                  # 这一步末尾会清掉全部中间产物，校验必须插在清理行之前
+                  # 这一步末尾会清掉全部中间产物，校验必须插在清理行之前。
+                  # 注意：注入必须在下面写 /tmp/stepNN.sh 之前完成，否则改的是已经跑过的文本。
                   clean = "rm -rf build_dir/ staging_dir/ logs/ bin/ dl/ tmp/ .config.old"
                   assert txt.count(clean) == 1, "step13 的清理行变了，校验点要重新定位"
                   txt = txt.replace(clean, CHK + "\n" + clean, 1)
@@ -242,6 +227,22 @@ jobs:
                   src = src.replace("@@ -469,4 +469,36 @@", "@@ -469,4 +469,43 @@", 1)
                   io.open(p1, "w", encoding="utf-8").write(src)
                   print("wireguard ct zone 23 patched", flush=True)
+              p = "/tmp/step%02d.sh" % i
+              io.open(p, "w").write(txt)
+              print("== step %d: %s" % (i, name[:60]), flush=True)
+              if DRY:
+                  continue
+              rc = subprocess.call(["bash", "-eo", "pipefail", p], cwd=WS, env=env)
+              if rc:
+                  print("step %d FAILED rc=%d" % (i, rc), flush=True)
+                  sys.exit(rc)
+              if i == 7:
+                  drop_patches()
+                  install_fullcone()
+              if name.startswith("Apply ") and ".config" in name:
+                  add_kconfig()
+                  install_files()
+                  check_pkg_config()
 
           # 收尾：产物级校验已在 step 13 内部（清理前）做过，这里只确认固件确实被那一步搬到了 workspace
           if not DRY:

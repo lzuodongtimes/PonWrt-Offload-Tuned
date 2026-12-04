@@ -154,7 +154,7 @@ jobs:
               n = "984-ppe-foe-reserved.patch"
               raww = urllib.request.urlopen(KPB + n, timeout=40).read()
               got = hashlib.sha256(raww).hexdigest()
-              if got != "3a4439c287b4b15c926887bada2b8266d9037de9df9871aadd6a05623ff559f3":
+              if got != "839a7fd8770fab1764f45d75d6dbb1abda9349262ce8ac2fa058129a1dca434d":
                   sys.exit("984 补丁校验失败: " + got)
               if not raww.endswith(b"\n"):
                   sys.exit("984 补丁尾部缺换行")

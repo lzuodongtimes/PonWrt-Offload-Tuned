@@ -4,4 +4,4 @@
 {"name":"980-netfilter-conntrack-buckets-32768.patch","sha256":"b7e16b90356573702851be966995263f45300caa19558b03b370d002e68b14f9"},
 {"name":"981-ppe-attach-diag.patch","sha256":"3f0ea9e4387bcb8b61b514c2220abb2f0fd9bf0ee19dbd59921139ac4cc1667f"},
 {"name":"982-bind-rate-derived.patch","sha256":"4d79f1d6192ac77c93fc7b15220d2fe08dd059f82e2978b96f1d6d9deae4c246"},
-{"name":"983-ppe-hw-baseline.patch","sha256":"a56ca04bec7543d66d4f47a8a11c5a4e1478fbd35fa89f1e4157f5b1698be85a"}]
+{"name":"983-ppe-hw-baseline.patch","sha256":"65d8b38ce92a4fb185bfb8f9b5d2bafecab0f33a9942640e6a827c20119d1839"}]

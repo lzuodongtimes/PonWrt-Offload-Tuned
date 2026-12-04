@@ -1,10 +1,12 @@
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -1526,6 +1528,44 @@
+@@ -1526,6 +1528,46 @@
  }
  EXPORT_SYMBOL_GPL(airoha_ppe_put_dev);
  
 +#include <linux/io.h>
++#include <linux/of.h>
++#include <linux/ioport.h>
 +#include <linux/of_address.h>
 +/* 原厂把 PPE 表放在启动期保留的连续物理区（memblock_alloc(0x500000, 0x10000)，
 + * 64KB 对齐、no-map）。这里从板级 dts 的 /reserved-memory/ppe-foe@84a00000 取同口径区：
@@ -45,7 +47,7 @@
  int airoha_ppe_init(struct airoha_eth *eth)
  {
  	int foe_size, err, ppe_num_stats_entries;
-@@ -1544,8 +1582,10 @@
+@@ -1544,8 +1584,10 @@
  
  	ppe_num_entries = airoha_ppe_get_total_num_entries(ppe);
  	foe_size = ppe_num_entries * sizeof(struct airoha_foe_entry);

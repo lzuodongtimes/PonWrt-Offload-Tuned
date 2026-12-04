@@ -1,0 +1,71 @@
+--- a/drivers/net/ethernet/airoha/airoha_ppe.c
++++ b/drivers/net/ethernet/airoha/airoha_ppe.c
+@@ -4,10 +4,12 @@
+  * Author: Lorenzo Bianconi <lorenzo@kernel.org>
+  */
+ 
++#include <linux/io.h>
+ #include <linux/ip.h>
+ #include <linux/ipv6.h>
+ #include <linux/of_platform.h>
+ #include <linux/platform_device.h>
++#include <linux/of_address.h>
+ #include <linux/rhashtable.h>
+ #include <net/ipv6.h>
+ #include <net/pkt_cls.h>
+@@ -1526,6 +1528,42 @@
+ }
+ EXPORT_SYMBOL_GPL(airoha_ppe_put_dev);
+ 
++/* 原厂把 PPE 表放在启动期保留的连续物理区（memblock_alloc(0x500000, 0x10000)，
++ * 64KB 对齐、no-map）。这里从板级 dts 的 /reserved-memory/ppe-foe@84a00000 取同口径区：
++ * no-map 区不在内核线性映射内，用 WC 映射保证 CPU 写入的表项对 NPU 立即可见，
++ * 与原厂写非缓存表缓冲的行为一致，无需额外 cache 维护。
++ * 节点不存在或容量不足时返回 NULL，由调用方回退到 dmam_alloc_coherent。
++ */
++static void *airoha_ppe_foe_map_reserved(size_t size, dma_addr_t *dma)
++{
++	struct device_node *np;
++	struct resource res;
++	void __iomem *va;
++
++	np = of_find_node_by_path("/reserved-memory/ppe-foe@84a00000");
++	if (!np)
++		np = of_find_node_by_path("/reserved-memory/ppe-foe");
++	if (!np)
++		return NULL;
++
++	if (of_address_to_resource(np, 0, &res) ||
++	    resource_size(&res) < size) {
++		of_node_put(np);
++		return NULL;
++	}
++	of_node_put(np);
++
++	va = ioremap_wc(res.start, size);
++	if (!va)
++		return NULL;
++
++	*dma = res.start;
++	pr_info("airoha: ppe foe reserved region phys=%pa size=%zu (vendor-style)\n",
++		&res.start, size);
++
++	return (void __force *)va;
++}
++
+ int airoha_ppe_init(struct airoha_eth *eth)
+ {
+ 	int foe_size, err, ppe_num_stats_entries;
+@@ -1544,8 +1582,10 @@
+ 
+ 	ppe_num_entries = airoha_ppe_get_total_num_entries(ppe);
+ 	foe_size = ppe_num_entries * sizeof(struct airoha_foe_entry);
+-	ppe->foe = dmam_alloc_coherent(eth->dev, foe_size, &ppe->foe_dma,
+-				       GFP_KERNEL);
++	ppe->foe = airoha_ppe_foe_map_reserved(foe_size, &ppe->foe_dma);
++	if (!ppe->foe)
++		ppe->foe = dmam_alloc_coherent(eth->dev, foe_size,
++					       &ppe->foe_dma, GFP_KERNEL);
+ 	if (ppe->foe && ((u32)ppe->foe_dma & 0xffff))
+ 		pr_warn("airoha: foe_dma %llx not 64K aligned (vendor aligns 0x10000)\n",
+ 			(unsigned long long)ppe->foe_dma);

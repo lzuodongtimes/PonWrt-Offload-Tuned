@@ -170,123 +170,6 @@ jobs:
                   "options nf_conntrack hashsize=32768\n")
               print("files overlay installed", flush=True)
 
-          # PPE 表保留区：原厂用 memblock_alloc(0x500000, 0x10000) 在启动期固定 5MB，
-          # 本项目表缓冲是 64K 条 DRAM + 16K 条 SRAM 影子 = 81920 × 80B = 0x640000。
-          # 这里按同口径写进板级 dts（no-map、64KB 对齐），驱动侧拿不到节点会自动回退。
-          def add_ppe_reserved():
-              p = "/tmp/pw/target/linux/airoha/dts/an7581.dtsi"
-              assert os.path.isfile(p), "找不到板级 dts: " + p
-              s = io.open(p, encoding="utf-8").read()
-              if "ppe-foe@" in s:
-                  print("dts: ppe-foe 已存在，跳过", flush=True)
-                  return
-              a = "\t\tqdma0_buf: qdma0-buf@87000000 {"
-              if a not in s:
-                  sys.exit("::error::dts 里找不到 qdma0-buf 锚点，无法插入 ppe-foe 保留区")
-              node = ("\t\t/* PPE 表：64K 条 DRAM + 16K 条 SRAM 影子 = 81920 x 80B = 0x640000，\n"
-                      "\t\t * 按原厂口径上电固定、64KB 对齐、no-map 不进线性映射。\n"
-                      "\t\t */\n"
-                      "\t\tppe_foe: ppe-foe@84a00000 {\n"
-                      "\t\t\tno-map;\n"
-                      "\t\t\treg = <0x0 0x84a00000 0x0 0x640000>;\n"
-                      "\t\t};\n\n")
-              s = s.replace(a, node + a, 1)
-              io.open(p, "w", encoding="utf-8").write(s)
-              print("dts: ppe-foe 保留区已插入", flush=True)
-
-          # 984（PPE 表保留区）补丁正文直接内嵌：走 manifest+b64 时 base64 太长，
-          # 一旦字符漂移 gzip 解压就报 invalid distances，而且要到构建期才发现。
-          # 这里明文写入 patches-6.18，紧跟在 983 之后应用（按文件名排序）。
-          # 内嵌文本整体缩进 10 空格以适配 YAML 块标量，落地前按列宽拆掉。
-          P984_RAW = r"""
-          --- a/drivers/net/ethernet/airoha/airoha_ppe.c
-          +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-          @@ -4,10 +4,12 @@
-           * Author: Lorenzo Bianconi <lorenzo@kernel.org>
-           */
-          
-          +#include <linux/io.h>
-           #include <linux/ip.h>
-           #include <linux/ipv6.h>
-           #include <linux/of_platform.h>
-           #include <linux/platform_device.h>
-          +#include <linux/of_address.h>
-           #include <linux/rhashtable.h>
-           #include <net/ipv6.h>
-           #include <net/pkt_cls.h>
-          @@ -1526,6 +1528,42 @@
-           }
-           EXPORT_SYMBOL_GPL(airoha_ppe_put_dev);
-          
-          +/* 原厂把 PPE 表放在启动期保留的连续物理区（memblock_alloc(0x500000, 0x10000)，
-          + * 64KB 对齐、no-map）。这里从板级 dts 的 /reserved-memory/ppe-foe@84a00000 取同口径区：
-          + * no-map 区不在内核线性映射内，用 WC 映射保证 CPU 写入的表项对 NPU 立即可见，
-          + * 与原厂写非缓存表缓冲的行为一致，无需额外 cache 维护。
-          + * 节点不存在或容量不足时返回 NULL，由调用方回退到 dmam_alloc_coherent。
-          + */
-          +static void *airoha_ppe_foe_map_reserved(size_t size, dma_addr_t *dma)
-          +{
-          +	struct device_node *np;
-          +	struct resource res;
-          +	void __iomem *va;
-          +
-          +	np = of_find_node_by_path("/reserved-memory/ppe-foe@84a00000");
-          +	if (!np)
-          +		np = of_find_node_by_path("/reserved-memory/ppe-foe");
-          +	if (!np)
-          +		return NULL;
-          +
-          +	if (of_address_to_resource(np, 0, &res) ||
-          +	    resource_size(&res) < size) {
-          +		of_node_put(np);
-          +		return NULL;
-          +	}
-          +	of_node_put(np);
-          +
-          +	va = ioremap_wc(res.start, size);
-          +	if (!va)
-          +		return NULL;
-          +
-          +	*dma = res.start;
-          +	pr_info("airoha: ppe foe reserved region phys=%pa size=%zu (vendor-style)\n",
-          +		&res.start, size);
-          +
-          +	return (void __force *)va;
-          +}
-          +
-           int airoha_ppe_init(struct airoha_eth *eth)
-           {
-           	int foe_size, err, ppe_num_stats_entries;
-          @@ -1544,8 +1582,10 @@
-          
-          	ppe_num_entries = airoha_ppe_get_total_num_entries(ppe);
-          	foe_size = ppe_num_entries * sizeof(struct airoha_foe_entry);
-          -	ppe->foe = dmam_alloc_coherent(eth->dev, foe_size, &ppe->foe_dma,
-          -				       GFP_KERNEL);
-          +	ppe->foe = airoha_ppe_foe_map_reserved(foe_size, &ppe->foe_dma);
-          +	if (!ppe->foe)
-          +		ppe->foe = dmam_alloc_coherent(eth->dev, foe_size,
-          +					       &ppe->foe_dma, GFP_KERNEL);
-          	if (ppe->foe && ((u32)ppe->foe_dma & 0xffff))
-          		pr_warn("airoha: foe_dma %llx not 64K aligned (vendor aligns 0x10000)\n",
-          			(unsigned long long)ppe->foe_dma);
-          """
-          P984 = P984_RAW[1:] if P984_RAW.startswith("\n") else P984_RAW
-
-          def add_ppe_patch():
-              d = "/tmp/pw/target/linux/airoha/patches-6.18"
-              p = os.path.join(d, "984-ppe-foe-reserved.patch")
-              if os.path.isfile(p):
-                  print("984 patch already present", flush=True)
-                  return
-              if hashlib.sha256(P984.encode("utf-8")).hexdigest() != "3a4439c287b4b15c926887bada2b8266d9037de9df9871aadd6a05623ff559f3":
-                  sys.exit("984 补丁正文校验失败：内嵌文本已漂移，停止构建")
-              io.open(p, "w", encoding="utf-8").write(P984)
-              n = os.path.getsize(p)
-              if n < 1000:
-                  sys.exit("984 patch 写入异常，只有 %d 字节" % n)
-              print("984 patch written: %d bytes" % n, flush=True)
-
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
           # 这条会拼进 step 13 的 bash -eo pipefail 脚本：先关掉 pipefail，
           # 否则 `find | grep -q` / `ls | head -1` 早退会让上游命令吃 SIGPIPE，
@@ -305,7 +188,6 @@ jobs:
               'D=$(ls -d build_dir/target-*/linux-*/target-dir-* 2>/dev/null | head -1)',
               '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',
               'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
-              'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts ppe-foe missing"; exit 1; }',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件
@@ -350,8 +232,6 @@ jobs:
                   sys.exit(rc)
               if i == 7:
                   drop_patches()
-                  add_ppe_reserved()
-                  add_ppe_patch()
                   install_fullcone()
               if name.startswith("Apply ") and ".config" in name:
                   add_kconfig()

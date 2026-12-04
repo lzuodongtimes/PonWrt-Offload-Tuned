@@ -25,7 +25,7 @@
 
 ### ② 为什么是「调用点解析」而不是「驱动内部解析」
 
-`airoha_ppe_foe_entry_prepare()` 里只要传入 `netdev`，就 `netdev_priv(netdev)` 再 `airoha_is_valid_gdm_dev()`，而 `br-lan` 是桥主设备，必然返回 `-EINVAL`，下行 WAN→LAN 流根本进不了 PPE。桥主设备必须换成 FDB 查到的真实出端口；而 `br_fdb_find_port()` 内部带 `ASSERT_RTNL()`，这条路径跑在软中断上下文，拿 RTNL 是 sleeping-in-atomic。
+`airoha_ppe_foe_entry_prepare()` 里只要传入 `netdev`，就会 `netdev_priv(netdev)` 再 `airoha_is_valid_gdm_dev()`，而 `br-lan` 是桥主设备，必然返回 `-EINVAL`，下行 WAN→LAN 流根本进不了 PPE。桥主设备必须换成 FDB 查到的真实出端口；而 `br_fdb_find_port()` 内部带 `ASSERT_RTNL()`，这条路径跑在软中断上下文，拿 RTNL 是 sleeping-in-atomic。
 
 因此 `964` 在 bridge 层加一个**不要求 RTNL** 的纯 RCU 查表（返回带 `dev_hold()` 引用），`962` 在 `flow_offload_replace()` 里（此处仍在进程上下文、`odev` 已解析）判桥、查 FDB、把 `br_out` 作为 `odev` 参数传下去，调用返回后立即 `dev_put()`。查不到 FDB 时返回 `-EOPNOTSUPP`（不是硬错误），流量退回软件转发，不会断网。
 
@@ -89,5 +89,5 @@ cat /proc/sys/net/netfilter/nf_conntrack_count       # 连接数
 
 ## 仍需真机确认的两点
 
-1. 7583 的 80K FOE 表、7581 的 40K 表在 2–3 万连接下的内存与丢包表现（CMA 6.4MB/3.2MB 是否够）；
+1. 7581（8K SRAM + 64K DRAM = 72K）与 7583（16K SRAM + 64K DRAM = 80K）在 2–3 万连接下的内存与丢包表现，DRAM 表 6.4MB 由 16MB CMA 兜底是否够；
 2. 桥接下行在真实局域网设备组合下是否真的进 PPE（FDB 命中率、`vlan_filtering` 开启时不命中会回软件转发，属预期而非故障）。

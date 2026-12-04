@@ -171,7 +171,11 @@ jobs:
               print("files overlay installed", flush=True)
 
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
+          # 这条会拼进 step 13 的 bash -eo pipefail 脚本：先关掉 pipefail，
+          # 否则 `find | grep -q` / `ls | head -1` 早退会让上游命令吃 SIGPIPE，
+          # 管道整体返回 141，把“校验通过”误判成失败。
           CHK = "; ".join([
+              'set +o pipefail',
               'K=$(ls -d build_dir/target-*/linux-*/linux-* 2>/dev/null | head -1)',
               '[ -n "$K" ] || { echo "::error::kdir"; exit 1; }',
               'grep -qx "CONFIG_CMA_SIZE_MBYTES=16" "$K/.config" || { echo "::error::no CMA 16MB"; exit 1; }',
@@ -207,26 +211,12 @@ jobs:
                       "grep -q '^CONFIG_PACKAGE_kmod-nft-fullcone=y' .config || "
                       "echo 'CONFIG_PACKAGE_kmod-nft-fullcone=y' >> .config\n"
                       "make defconfig", 1)
-              # v24 修好的 WireGuard/桥接 conntrack zone 问题，保持同一套补丁链
               if "Download sources" in name:
                   # 这一步末尾会清掉全部中间产物，校验必须插在清理行之前。
-                  # 注意：注入必须在下面写 /tmp/stepNN.sh 之前完成，否则改的是已经跑过的文本。
+                  # 注入必须在下面写 /tmp/stepNN.sh 之前完成，否则改的是已经跑过的文本。
                   clean = "rm -rf build_dir/ staging_dir/ logs/ bin/ dl/ tmp/ .config.old"
                   assert txt.count(clean) == 1, "step13 的清理行变了，校验点要重新定位"
                   txt = txt.replace(clean, CHK + "\n" + clean, 1)
-              if "Enable PPPoE bridge conntrack" in name:
-                  p1 = "/tmp/pw/package/network/config/firewall4/patches/001-add-bridge-flowtable-support.patch"
-                  src = io.open(p1, encoding="utf-8").read()
-                  tail = "+\t\tct state established flow add @fb;\n+\t}\n+}\n+{% endif %}\n"
-                  wg = ("+\n+table inet fw4 {\n+\tchain ct_zone_wg {\n"
-                        "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
-                        "+\t\tmeta iifkind \"wireguard\" ct zone set 23\n+\t}\n+}\n")
-                  assert src.count(tail) == 1, "001 bridge tail changed"
-                  assert src.count("@@ -469,4 +469,36 @@") == 1, "001 hunk header changed"
-                  src = src.replace(tail, tail[:-len("+{% endif %}\n")] + wg + "+{% endif %}\n", 1)
-                  src = src.replace("@@ -469,4 +469,36 @@", "@@ -469,4 +469,43 @@", 1)
-                  io.open(p1, "w", encoding="utf-8").write(src)
-                  print("wireguard ct zone 23 patched", flush=True)
               p = "/tmp/step%02d.sh" % i
               io.open(p, "w").write(txt)
               print("== step %d: %s" % (i, name[:60]), flush=True)
@@ -243,6 +233,20 @@ jobs:
                   add_kconfig()
                   install_files()
                   check_pkg_config()
+              # v24 修好的 WireGuard/桥接 conntrack zone 问题，保持同一套补丁链
+              if "Enable PPPoE bridge conntrack" in name:
+                  p1 = "/tmp/pw/package/network/config/firewall4/patches/001-add-bridge-flowtable-support.patch"
+                  src = io.open(p1, encoding="utf-8").read()
+                  tail = "+\t\tct state established flow add @fb;\n+\t}\n+}\n+{% endif %}\n"
+                  wg = ("+\n+table inet fw4 {\n+\tchain ct_zone_wg {\n"
+                        "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
+                        "+\t\tmeta iifkind \"wireguard\" ct zone set 23\n+\t}\n+}\n")
+                  assert src.count(tail) == 1, "001 bridge tail changed"
+                  assert src.count("@@ -469,4 +469,36 @@") == 1, "001 hunk header changed"
+                  src = src.replace(tail, tail[:-len("+{% endif %}\n")] + wg + "+{% endif %}\n", 1)
+                  src = src.replace("@@ -469,4 +469,36 @@", "@@ -469,4 +469,43 @@", 1)
+                  io.open(p1, "w", encoding="utf-8").write(src)
+                  print("wireguard ct zone 23 patched", flush=True)
 
           # 收尾：产物级校验已在 step 13 内部（清理前）做过，这里只确认固件确实被那一步搬到了 workspace
           if not DRY:

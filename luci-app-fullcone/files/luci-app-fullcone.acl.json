@@ -1,11 +1,10 @@
 {
 	"luci-app-fullcone": {
-		"description": "Grant access to the fullcone NAT toggle and the PPE offload status page",
+		"description": "Grant access to the fullcone NAT toggle",
 		"read": {
 			"file": {
 				"/usr/sbin/fullcone": [ "exec" ],
-				"/usr/sbin/fullcone status": [ "exec" ],
-				"/usr/sbin/ppe-status": [ "exec" ]
+				"/usr/sbin/fullcone status": [ "exec" ]
 			},
 			"ubus": {
 				"file": [ "exec" ]

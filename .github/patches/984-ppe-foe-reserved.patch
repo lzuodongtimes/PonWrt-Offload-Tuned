@@ -1,18 +1,17 @@
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -4,10 +4,12 @@
-  * Author: Lorenzo Bianconi <lorenzo@kernel.org>
-  */
- 
-+#include <linux/io.h>
+@@ -7,9 +7,11 @@
+ #include <linux/airoha-eth.h>
  #include <linux/ip.h>
  #include <linux/ipv6.h>
  #include <linux/of_platform.h>
++#include <linux/io.h>
  #include <linux/platform_device.h>
-+#include <linux/of_address.h>
  #include <linux/rhashtable.h>
++#include <linux/of_address.h>
  #include <net/ipv6.h>
  #include <net/pkt_cls.h>
+ #include <net/route.h>
 @@ -1526,6 +1528,42 @@
  }
  EXPORT_SYMBOL_GPL(airoha_ppe_put_dev);

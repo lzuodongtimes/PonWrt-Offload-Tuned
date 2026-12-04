@@ -174,6 +174,9 @@ jobs:
           # 这条会拼进 step 13 的 bash -eo pipefail 脚本：先关掉 pipefail，
           # 否则 `find | grep -q` / `ls | head -1` 早退会让上游命令吃 SIGPIPE，
           # 管道整体返回 141，把“校验通过”误判成失败。
+          # rootfs 文件只能在 target-dir-<pkg> 里查：顶层 files/ 目录是 prepare_rootfs()
+          # 在打包镜像时才叠加的（include/image.mk: $(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files)），
+          # staging_dir/target-*/root-* 只有各软件包 install 出来的内容，永远不含叠加文件。
           CHK = "; ".join([
               'set +o pipefail',
               'K=$(ls -d build_dir/target-*/linux-*/linux-* 2>/dev/null | head -1)',
@@ -182,8 +185,9 @@ jobs:
               'grep -qx "CONFIG_BRIDGE=y" "$K/.config" || { echo "::error::no CONFIG_BRIDGE=y"; exit 1; }',
               'find build_dir -name nft_fullcone.ko | grep -q . || { echo "::error::no nft_fullcone.ko"; exit 1; }',
               'find bin -name "kmod-nft-fullcone*" | grep -q . || { echo "::error::no kmod-nft-fullcone pkg"; exit 1; }',
-              'R=$(ls -d staging_dir/target-*/root-* 2>/dev/null | head -1)',
-              'for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$R$f" ] || { echo "::error::rootfs missing $f"; exit 1; }; done',
+              'D=$(ls -d build_dir/target-*/linux-*/target-dir-* 2>/dev/null | head -1)',
+              '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',
+              'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件

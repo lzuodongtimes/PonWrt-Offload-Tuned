@@ -133,6 +133,34 @@ jobs:
                   assert n in files, "补丁没落下: " + n
               print("dropped patches: %d" % (len(br) + len(kp)), flush=True)
 
+          def add_ppe_reserved():
+              p = "/tmp/pw/target/linux/airoha/dts/an7581.dtsi"
+              txt = io.open(p, encoding="utf-8").read()
+              if "ppe-foe@84a00000" in txt:
+                  print("dts already has ppe-foe", flush=True)
+                  return
+              anch = "\t\tqdma0_buf: qdma0-buf@87000000 {"
+              assert txt.count(anch) == 1, "dts qdma0 anchor changed"
+              node = ("\t\tppe_foe: ppe-foe@84a00000 {\n"
+                      "\t\t\tno-map;\n"
+                      "\t\t\treg = <0x0 0x84a00000 0x0 0x640000>;\n"
+                      "\t\t};\n\n")
+              txt = txt.replace(anch, node + anch, 1)
+              io.open(p, "w", encoding="utf-8").write(txt)
+              print("dts reserved ppe-foe inserted", flush=True)
+
+          def add_ppe_patch():
+              d = "/tmp/pw/target/linux/airoha/patches-6.18"
+              n = "984-ppe-foe-reserved.patch"
+              raww = urllib.request.urlopen(KPB + n, timeout=40).read()
+              got = hashlib.sha256(raww).hexdigest()
+              if got != "3a4439c287b4b15c926887bada2b8266d9037de9df9871aadd6a05623ff559f3":
+                  sys.exit("984 补丁校验失败: " + got)
+              if not raww.endswith(b"\n"):
+                  sys.exit("984 补丁尾部缺换行")
+              io.open(os.path.join(d, n), "wb").write(raww)
+              print("984 dropped: %d bytes" % len(raww), flush=True)
+
           def add_kconfig():
               p = "/tmp/pw/target/linux/airoha/%s/config-6.18" % CFG
               assert os.path.isfile(p), "找不到内核配置: " + p
@@ -188,6 +216,8 @@ jobs:
               'D=$(ls -d build_dir/target-*/linux-*/target-dir-* 2>/dev/null | head -1)',
               '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',
               'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
+              'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts no ppe-foe"; exit 1; }',
+              '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件
@@ -232,6 +262,8 @@ jobs:
                   sys.exit(rc)
               if i == 7:
                   drop_patches()
+                  add_ppe_reserved()
+                  add_ppe_patch()
                   install_fullcone()
               if name.startswith("Apply ") and ".config" in name:
                   add_kconfig()

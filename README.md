@@ -47,10 +47,10 @@
 
 - `960-ppe-bind-rate-2.patch`：bind_rate 30→2
 - `963-foe-dram-64k-7583.patch`：DRAM FOE 表 64K，7581/7583 通用（按原厂 5MB/64KB 对齐口径）
-- `966-default-bridge-offload.patch`：默认打开桥接口卸载
+- `966-default-bridge-offload.patch`：默认打开桥接口卸载（把 `946` 引入的 `nft_bridge_offload` 默认值改为 1）
 - `980-netfilter-conntrack-buckets-32768.patch`：conntrack hashsize 32768
 - `981-ppe-attach-diag.patch`：attach 各阶段日志（`ppe offload setup begin, dram=<N> total=<M>`）
-- `982-bind-rate-derived.patch`：bind_rate 按表容量推导
+- `982-bind-rate-derived.patch`：撤掉 `928` 引入的 debugfs `bind_rate` 写入口（改为只记日志）
 - `983-ppe-hw-baseline.patch`：打印分配到的表 DMA 是否 64KB 对齐，并读回上电默认 `TB_CFG/TB_BASE/TB_HASH_CFG/GLO_CFG`（对照原厂「只交基址」的基线）
 
 fullcone 侧只有一个包补丁 `.github/fullcone/002-batch-dying-tuples.patch`，投放时改名为 `020-`，保证排在 ponwrt 自带的 `010-fix-build-with-kernel-6.12.patch` 之后（`010` 已按内核版本处理了 `nft_expr_ops.validate` 的 6.12+ 两参签名）。
@@ -64,9 +64,9 @@ fullcone 侧只有一个包补丁 `.github/fullcone/002-batch-dying-tuples.patch
 - `config-6.18` 必须含 `CONFIG_CMA=y` / `CONFIG_DMA_CMA=y` / `CONFIG_CMA_SIZE_MBYTES=16` / `CONFIG_BRIDGE=y`；出现 `CONFIG_BRIDGE=m` 直接失败
 - fullcone：断言 ponwrt 自带包存在且仍是 `KernelPackage/nft-fullcone`、上游 commit 仍为 `07d93b62`、补丁落到 `patches/020-` 且排序在 `010` 之后
 
-产物级：
+产物级（注入在 step 13 的脚本落盘前完成，与编译同一次执行，不是事后比对）：
 
-- 内核最终 `.config` 必须含 `CONFIG_CMA_SIZE_MBYTES=16` / `CONFIG_BRIDGE=y` / `CONFIG_NFT_FULLCONE=y` / `CONFIG_NF_CONNTRACK_EVENTS=y`
+- 内核最终 `.config` 必须含 `CONFIG_CMA_SIZE_MBYTES=16` / `CONFIG_BRIDGE=y`（fullcone 是模块，按 `nft_fullcone.ko` 判定，不看 `=y`）
 - 必须存在 `nft_fullcone.ko`、`kmod-nft-fullcone_*`（本树用 apk 打包，断言同时接受 `.apk` 与 `.ipk`）
 - rootfs 暂存目录必须含 `99-offload.conf`、`offload-tune`、`S95offload-tune`、`nf_conntrack.conf`
 - 每个目标至少 1 个 `*sysupgrade*`

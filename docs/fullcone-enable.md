@@ -10,19 +10,11 @@ ponwrt 的 `package/network/config/firewall4` 自带补丁 `001-firewall4-add-su
 
 所以**能影响开关的只有一个 UCI 项**：`firewall.@defaults[0].fullcone`（以及 `fullcone6`）。我们不再往 `srcnat_wan` 手写规则，也不需要 `option masq 0`。
 
-## 2. 三种控制方式（等价）
+## 2. 两种控制方式（等价）
 
-网页：**网络 → 全锥 NAT**（`luci-app-fullcone`），一个按钮，旁边显示当前值。
+网页：**防火墙 → 区域设置/常规设置**里的「启用 FullCone NAT」，与 pbs05 的页面一致（ponwrt 的 firewall4 LuCI 自带），勾上即开、取消即关。
 
 命令行：
-
-```sh
-fullcone status
-fullcone on
-fullcone off
-```
-
-手工（不装 LuCI 应用也行）：
 
 ```sh
 uci set firewall.@defaults[0].fullcone='1'
@@ -31,7 +23,7 @@ uci commit firewall
 /etc/init.d/firewall reload
 ```
 
-三者背后完全一样：改 UCI → commit → fw4 reload；`fullcone on` 还会回头 `nft list ruleset | grep fullcone` 确认规则真的进了 ruleset，没进就在 stderr 报 warning。
+两者背后完全一样：改 UCI → commit → fw4 reload。本仓不提供额外 LuCI 页面，也没有 `fullcone on/off` 脚本。
 
 ## 3. 默认值到底是什么
 
@@ -39,17 +31,11 @@ uci commit firewall
 - 从旧固件 sysupgrade 且保留了原 `/etc/config/firewall`：里面没有该项时按 `0` 处理 → **默认关**，需点一下打开；
 - `fullcone6` 恒为 `0`，IPv6 继续走 masq（大多数 IPv6 场景不需要全锥，也不希望对外开端口）。
 
-## 4. LuCI 开关的实现与权限
-
-- 页面：`/www/luci-static/resources/view/fullcone.js`（JS view，`load` 调 `fullcone status`，按钮调 `fullcone on|off`）；
-- 菜单：`/usr/share/luci/menu.d/luci-app-fullcone.json`（`admin/network/fullcone`）；
-- 权限：`/usr/share/rpcd/acl.d/luci-app-fullcone.json`，给 rpcd 的 `file.exec` 授权三条**完整命令行**：`/usr/sbin/fullcone status`、`/usr/sbin/fullcone on`、`/usr/sbin/fullcone off`。rpcd 是按命令行字符串精确（支持通配）匹配的，少一条就会 Permission denied；所以以后给脚本加子命令必须同步改 ACL。
-
-## 5. dying-tuple 批处理（020 补丁）不改变连接语义
+## 4. dying-tuple 批处理（020 补丁）不改变连接语义
 
 它只改回收节奏：`nf_nat_fullcone_handle_dying_tuples()` 每轮最多持锁 `list_move_tail` 128 条，锁外逐条清理，剩余交给 20ms 后的 delayed work。万级连接时的好处是锁内工作量变成常数；功能上与原来的 fullcone 表达式完全等价。
 
-## 6. 实机上怎么确认
+## 5. 实机上怎么确认
 
 ```sh
 lsmod | grep nft_fullcone

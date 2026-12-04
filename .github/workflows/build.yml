@@ -170,6 +170,30 @@ jobs:
                   "options nf_conntrack hashsize=32768\n")
               print("files overlay installed", flush=True)
 
+          # PPE 表保留区：原厂用 memblock_alloc(0x500000, 0x10000) 在启动期固定 5MB，
+          # 本项目表缓冲是 64K 条 DRAM + 16K 条 SRAM 影子 = 81920 × 80B = 0x640000。
+          # 这里按同口径写进板级 dts（no-map、64KB 对齐），驱动侧拿不到节点会自动回退。
+          def add_ppe_reserved():
+              p = "/tmp/pw/target/linux/airoha/dts/an7581.dtsi"
+              assert os.path.isfile(p), "找不到板级 dts: " + p
+              s = io.open(p, encoding="utf-8").read()
+              if "ppe-foe@" in s:
+                  print("dts: ppe-foe 已存在，跳过", flush=True)
+                  return
+              a = "\t\tqdma0_buf: qdma0-buf@87000000 {"
+              if a not in s:
+                  sys.exit("::error::dts 里找不到 qdma0-buf 锚点，无法插入 ppe-foe 保留区")
+              node = ("\t\t/* PPE 表：64K 条 DRAM + 16K 条 SRAM 影子 = 81920 x 80B = 0x640000，\n"
+                      "\t\t * 按原厂口径上电固定、64KB 对齐、no-map 不进线性映射。\n"
+                      "\t\t */\n"
+                      "\t\tppe_foe: ppe-foe@84a00000 {\n"
+                      "\t\t\tno-map;\n"
+                      "\t\t\treg = <0x0 0x84a00000 0x0 0x640000>;\n"
+                      "\t\t};\n\n")
+              s = s.replace(a, node + a, 1)
+              io.open(p, "w", encoding="utf-8").write(s)
+              print("dts: ppe-foe 保留区已插入", flush=True)
+
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
           # 这条会拼进 step 13 的 bash -eo pipefail 脚本：先关掉 pipefail，
           # 否则 `find | grep -q` / `ls | head -1` 早退会让上游命令吃 SIGPIPE，
@@ -188,6 +212,7 @@ jobs:
               'D=$(ls -d build_dir/target-*/linux-*/target-dir-* 2>/dev/null | head -1)',
               '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',
               'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
+              'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts ppe-foe missing"; exit 1; }',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件
@@ -232,6 +257,7 @@ jobs:
                   sys.exit(rc)
               if i == 7:
                   drop_patches()
+                  add_ppe_reserved()
                   install_fullcone()
               if name.startswith("Apply ") and ".config" in name:
                   add_kconfig()

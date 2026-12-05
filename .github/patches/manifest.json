@@ -44,10 +44,6 @@
     "sha256": "c3f6bb772ff75394c1320f06bb72af9aeef9fb6f0b5d0342cb4f10330aa4f066"
   },
   {
-    "name": "990-ppe-bind-rate-align-vendor.patch",
-    "sha256": "0e88844d20ff2da45b821be1124b5cfd27326a2b1fb93ffbe360cbced784550d"
-  },
-  {
     "name": "994-ppe-l2-pppoe-session.patch",
     "sha256": "12e3b57dd1c97ae01a6fbc86e3c1352901d989d46603ee3f7ee240c7840f77a6"
   },
@@ -66,5 +62,9 @@
   {
     "name": "998-bridge-egress-vlan.patch",
     "sha256": "3ac49db7a6ee0432e7ebbbd0cabc300ae4ac62942b089cc727ff81e4998314a5"
+  },
+  {
+    "name": "999-bridge-selflearn-default-off.patch",
+    "sha256": "b6631c37d10315cff0899bc765bb92e47f8710124d900c6862458e4e18b5009e"
   }
 ]

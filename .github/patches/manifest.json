@@ -68,11 +68,7 @@
     "sha256": "b6631c37d10315cff0899bc765bb92e47f8710124d900c6862458e4e18b5009e"
   },
   {
-    "name": "1000-bridge-egress-tag-kind.patch",
-    "sha256": "17fa78cc83aa87e397656b87ecff30bcbb3ec2da68195e0ef4cbaf90702d34e6"
-  },
-  {
-    "name": "1001-bridge-vlan-direction.patch",
+    "name": "999b-bridge-vlan-direction.patch",
     "sha256": "20ffd1616045b6371de05956a2cb95ec691330646964bf2553882ff75f3875de"
   }
 ]

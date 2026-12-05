@@ -13,5 +13,5 @@
   {"name": "990-ppe-bind-rate-align-vendor.patch", "sha256": "0e88844d20ff2da45b821be1124b5cfd27326a2b1fb93ffbe360cbced784550d"},
   {"name": "991-ppe-bridge-tag-ingress-restore.patch", "sha256": "7c42d305443b9f0f8b3f003e75ebe48aea838d0e73b16999af76b82c7e36967c"},
   {"name": "994-ppe-l2-pppoe-session.patch", "sha256": "12e3b57dd1c97ae01a6fbc86e3c1352901d989d46603ee3f7ee240c7840f77a6"},
-  {"name": "995-ppe-l2-selflearn.patch", "sha256": "cadfe5c55ca8091b719ebfbb3666ac00d0ed2fa158d89a2e2e4c87a40ab8a1b8"}
+  {"name": "995-ppe-l2-selflearn.patch", "sha256": "c9f68ecb2f8f05a17302cbaa2fddaac47f54f944a652c56fa813da9b781ff853"}
 ]

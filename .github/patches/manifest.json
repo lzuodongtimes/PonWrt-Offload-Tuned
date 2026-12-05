@@ -62,5 +62,9 @@
  {
   "name": "996-bridge-egress-encode.patch",
   "sha256": "70b08a0a07eb7299d58d2e181c6d1e63b5564e4d4f57220f622df75712f44752"
+ },
+ {
+  "name": "997-bridge-selflearn-fdb-vlan.patch",
+  "sha256": "9ef2268de92454327d6231206908acb646631a3c89b08ce8b371ed56b1fe7c50"
  }
 ]

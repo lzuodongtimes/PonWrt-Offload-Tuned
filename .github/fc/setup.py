@@ -77,38 +77,52 @@ def install_fullcone():
 
 
 def fix_ct_zone():
-    """撤掉 v24 在 bridge prerouting 里插的 ct zone 23 —— v42 断网（lan 侧全超时）的根因。
+    """v42 断网的根因是 ct zone 23 无差别作用到 bridge_devices 全集合（含 br-lan 的
+    lan2/lan3）：lan 侧普通 IPv4 在 zone 23 建连、NAT 也在 23 做，回程包从 pppoe-wan
+    （非桥接口）进来却是 zone 0，conntrack 查不到 -> 当新连接 -> wan->lan 没放行 -> 丢。
 
-    那条规则是无条件 `iifname {lan1,lan2,lan3,pon0} ct zone set 23`：lan 侧普通 IPv4 包
-    在 zone 23 建连、NAT 也在 23 做，回程包从 pppoe-wan（非桥接口）进来却是 zone 0，
-    conntrack 查不到 -> 当新连接 -> wan->lan 没放行 -> 丢。整段撤掉，conntrack 回到
-    全局 zone 0（OpenWrt 默认）。v42 另加的 `table inet fw4 { chain ct_zone_wg …
-    iifkind wireguard ct zone 23 }` 同样只标入方向、本身也不对称，一并撤掉。
+    现在不再整段撤掉，改为把 iifname 收窄到 br-wan 的两个口 {lan1,pon0}：
+    - br-lan(lan2/lan3) 的三层流量留在 zone 0，v42 的不对称在这里复现不出来；
+    - lan1/pon0 只承载 PPPoE（本机是纯 L2 桥，没有 pppoe-wan、没有 NAT），
+      zone 23 在这两口上是对称的；
+    - 675-02 的 PPPoE/双 VLAN 解析“只在非默认 zone 生效”，收窄后桥接 PPPoE 才能被
+      conntrack 跟踪，`ct state established flow add @fb` 才真能建流，
+      nft 才会走 ndo_setup_tc，PPE 才会 attach。
+    wireguard 那条（iifkind wireguard ct zone 23）同样只标入方向、不对称，继续撤掉。
 
-    时机：必须在 v24 的 "Enable PPPoE bridge conntrack" 那步之后、firewall4 编译之前，
-    所以挂在 install_files 之后的 check_pkg_config 里（build.yml 的 i==12 那步）。
+    时机：v24 的 "Enable PPPoE bridge conntrack" 那步之后、firewall4 编译之前，
+    挂在 install_files 之后的 check_pkg_config 里（build.yml 的 i==12 那步）。
     预期文本找不到就直接 assert 报错，不静默放过。
     """
     p = "/tmp/pw/package/network/config/firewall4/patches/001-add-bridge-flowtable-support.patch"
     if not os.path.isfile(p):
         return
     src = io.open(p, encoding="utf-8").read()
-    zone_chain = ("+\tchain prerouting {\n"
-                  "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
-                  "+\t\tiifname {{ fw4.set(bridge_devices, true) }} ct zone set 23\n"
-                  "+\t}\n+\n")
+    zone_chain_old = ("+\tchain prerouting {\n"
+                      "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
+                      "+\t\tiifname {{ fw4.set(bridge_devices, true) }} ct zone set 23\n"
+                      "+\t}\n+\n")
+    zone_chain_new = ("+\tchain prerouting {\n"
+                      "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
+                      "+\t\tiifname { \"lan1\", \"pon0\" } ct zone set 23\n"
+                      "+\t}\n+\n")
     wg_tbl = ("+\n+table inet fw4 {\n+\tchain ct_zone_wg {\n"
               "+\t\ttype filter hook prerouting priority -300; policy accept;\n"
               "+\t\tmeta iifkind \"wireguard\" ct zone set 23\n+\t}\n+}\n")
-    assert src.count(zone_chain) == 1, "桥接 ct zone chain 没找到：v24 那步的文本变了"
+    assert src.count(zone_chain_old) == 1, "桥接 ct zone chain 没找到：v24 那步的文本变了"
     assert src.count(wg_tbl) == 1, "wireguard ct_zone_wg 表没找到"
     assert src.count("@@ -469,4 +469,43 @@") == 1, "001 hunk header 不是 +43"
-    src = src.replace(zone_chain, "", 1).replace(wg_tbl, "", 1)
-    src = src.replace("@@ -469,4 +469,43 @@", "@@ -469,4 +469,31 @@", 1)
-    assert "ct zone" not in src, "ct zone 没撤干净"
-    assert src.count("ct state established flow add @fb;") == 1, "bridge flow 规则被误删"
+    src = src.replace(zone_chain_old, zone_chain_new, 1)
+    src = src.replace(wg_tbl, "", 1)
+    src = src.replace("@@ -469,4 +469,43 @@", "@@ -469,4 +469,36 @@", 1)
+    assert 'iifname {{ fw4.set(bridge_devices, true) }} ct zone set 23' not in src, "收窄没落地"
+    if src.count('iifname { "lan1", "pon0" } ct zone set 23') != 1:
+        sys.exit("收窄文本异常：没有恰好一条 lan1/pon0 规则")
+    assert "table inet fw4" not in src, "wireguard 组合表没撤干净"
+    if src.count("ct state established flow add @fb;") != 1:
+        sys.exit("bridge flow 规则被误删")
     io.open(p, "w", encoding="utf-8").write(src)
-    print("ct zone 23 removed: conntrack back to zone 0", flush=True)
+    print("ct zone 23 narrowed to {lan1,pon0}; wireguard zone removed", flush=True)
 
 
 def check_pkg_config():

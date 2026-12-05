@@ -46,5 +46,9 @@
   {
     "name": "990-ppe-bind-rate-align-vendor.patch",
     "sha256": "0e88844d20ff2da45b821be1124b5cfd27326a2b1fb93ffbe360cbced784550d"
+  },
+  {
+    "name": "991-ppe-bridge-tag-ingress-restore.patch",
+    "sha256": "7c42d305443b9f0f8b3f003e75ebe48aea838d0e73b16999af76b82c7e36967c"
   }
 ]

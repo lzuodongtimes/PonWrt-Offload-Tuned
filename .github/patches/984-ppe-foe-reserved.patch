@@ -1,6 +1,6 @@
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -1526,6 +1528,46 @@
+@@ -1526,6 +1528,50 @@
  }
  EXPORT_SYMBOL_GPL(airoha_ppe_put_dev);
  
@@ -37,6 +37,10 @@
 +	if (!va)
 +		return NULL;
 +
++	/* no-map 保留区里是上电残留数据，不清零会把残留当成有效表项下发到硬件 */
++	memset_io(va, 0, size);
++	wmb();
++
 +	*dma = res.start;
 +	pr_info("airoha: ppe foe reserved region phys=%pa size=%zu (vendor-style)\n",
 +		&res.start, size);
@@ -47,7 +51,7 @@
  int airoha_ppe_init(struct airoha_eth *eth)
  {
  	int foe_size, err, ppe_num_stats_entries;
-@@ -1544,8 +1584,10 @@
+@@ -1544,8 +1588,10 @@
  
  	ppe_num_entries = airoha_ppe_get_total_num_entries(ppe);
  	foe_size = ppe_num_entries * sizeof(struct airoha_foe_entry);

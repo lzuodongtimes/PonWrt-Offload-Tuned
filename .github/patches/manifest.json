@@ -54,5 +54,9 @@
   {
     "name": "992-ppe-l2-reg-diag.patch",
     "sha256": "03dc66415806736975dd82096422a42ae28ce77edd23605039876acd8bf0e1ac"
+  },
+  {
+    "name": "993-ppe-l2-force-params.patch",
+    "sha256": "d36503888f71024a57015871e1feb0bf82c4727eb0e2b5944401ed62713d90ab"
   }
 ]

@@ -50,5 +50,9 @@
   {
     "name": "991-ppe-bridge-tag-ingress-restore.patch",
     "sha256": "7c42d305443b9f0f8b3f003e75ebe48aea838d0e73b16999af76b82c7e36967c"
+  },
+  {
+    "name": "992-ppe-l2-reg-diag.patch",
+    "sha256": "03dc66415806736975dd82096422a42ae28ce77edd23605039876acd8bf0e1ac"
   }
 ]

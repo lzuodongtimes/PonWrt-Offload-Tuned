@@ -34,5 +34,9 @@
   {
     "name": "987-ppe-pse-rsv-probe.patch",
     "sha256": "b298d473e15fe0c7d235dd53c931143de2d9d7fdc0fa40e80860b64cf79d3767"
+  },
+  {
+    "name": "988-ppe-nft-bridge-offload-default.patch",
+    "sha256": "695e5dd2cbe6bcb9cb0014777f75944aad334771ba0d94a42e0649d0f5e83903"
   }
 ]

@@ -2,7 +2,7 @@
 
 Nokia XG-040G-MD（Airoha AN7581 / `nokia,xg-040g-md-ubiairoha,an7581airoha,en7581`）的自建固件，目标是**开箱即用的 PPE 硬件卸载**与**万级连接下的稳定转发**，产出 an7581 / an7583 两套可刷镜像。
 
-基线已含 947-951 桥接/nft 卸载、952-954 桥接 VLAN、WireGuard ct zone 修复）。配方与其依赖的 676/942-951 补丁现在内置在本仓，见「构建方式」。
+基线已含 947-951 桥接/nft 卸载、952-954 桥接 VLAN、WireGuard ct zone 修复。配方与其依赖的 676/942-951 补丁现在内置在本仓，见「构建方式」。
 
 当前固件对应 18 条内核补丁 + 2 份运行期注入补丁 + 1 条 fullcone 包补丁，清单以 `.github/patches/manifest.json` 为唯一口径。
 

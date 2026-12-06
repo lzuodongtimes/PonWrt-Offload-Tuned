@@ -88,7 +88,8 @@ jobs:
               out = []
               for n, fn, gz, sha in BR:
                   raww = PATCH18[fn]
-                  out.append((n, dec(base64.b64decode(raww.strip()), gz, sha, n)))
+                  # 952-954 是明文补丁（sha256 就是文件本身），不能再 base64 解一次
+                  out.append((n, dec(raww, gz, sha, n)))
               return out
 
           SYSCTL = "\n".join([

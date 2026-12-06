@@ -48,10 +48,21 @@ jobs:
           # 补丁一起打进 .github/fc/vendor.tar.xz.b64，字节与那次能编译的版本一致。
           import tarfile
           VEND = "/tmp/fcvend"
-          vb = base64.b64decode(io.open(os.path.join(WS, ".github/fc/vendor.tar.xz.b64"), "rb").read())
-          os.makedirs(VEND, exist_ok=True)
-          tarfile.open(fileobj=io.BytesIO(lzma.decompress(vb))).extractall(VEND)
+          VB = base64.b64decode(io.open(os.path.join(WS, ".github/fc/vendor.tar.xz.b64"), "rb").read())
+
+          # 配方第 1 步就 `sudo rm -rf /tmp/* /var/tmp/*`，会把刚解出来的内置副本一起删掉
+          # （run #183 就是死在 step06 的 cp: cannot stat），所以解包做成可重入函数，
+          # 每个步骤开跑前重新铺一遍；25 KB，代价可忽略。
+          def ensure_vend():
+              shutil.rmtree(VEND, ignore_errors=True)
+              os.makedirs(VEND, exist_ok=True)
+              tarfile.open(fileobj=io.BytesIO(lzma.decompress(VB))).extractall(VEND, filter="data")
+
+          ensure_vend()
           steps = yaml.safe_load(io.open(os.path.join(VEND, "recipe.yml"), encoding="utf-8").read())["jobs"]["build"]["steps"]
+          # 桥接补丁的字节在这里一次性读进内存，后面 load_bridge() 不再碰 /tmp
+          PATCH18 = {fn: io.open(os.path.join(VEND, "patches18", fn), "rb").read()
+                     for fn in os.listdir(os.path.join(VEND, "patches18"))}
           SUBS = {"matrix.config_name": CFG, "github.workspace": WS}
 
           BR = [
@@ -76,7 +87,7 @@ jobs:
           def load_bridge():
               out = []
               for n, fn, gz, sha in BR:
-                  raww = io.open(os.path.join(VEND, "patches18", fn), "rb").read()
+                  raww = PATCH18[fn]
                   out.append((n, dec(base64.b64decode(raww.strip()), gz, sha, n)))
               return out
 
@@ -264,6 +275,7 @@ jobs:
               print("== step %d: %s" % (i, name[:60]), flush=True)
               if DRY:
                   continue
+              ensure_vend()
               rc = subprocess.call(["bash", "-eo", "pipefail", p], cwd=WS, env=env)
               if rc:
                   print("step %d FAILED rc=%d" % (i, rc), flush=True)

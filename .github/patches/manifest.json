@@ -8,6 +8,10 @@
     "sha256": "74ac0f2f9ea0016035c618b8a9dc6015b329a2983ec15d7338fbc88dbfee813a"
   },
   {
+    "name": "964-bridge-rcu-fdb.patch",
+    "sha256": "f6f2939753ef5347ad2d0689c7aeabe8e1691bfdf462b16f7fc87ec45bdb59d5"
+  },
+  {
     "name": "980-netfilter-conntrack-buckets-32768.patch",
     "sha256": "b7e16b90356573702851be966995263f45300caa19558b03b370d002e68b14f9"
   },
@@ -49,7 +53,7 @@
   },
   {
     "name": "995-ppe-l2-selflearn.patch",
-    "sha256": "c9f68ecb2f8f05a17302cbaa2fddaac47f54f944a652c56fa813da9b781ff853"
+    "sha256": "acf5de0d40c1741ae924ad2ad0408fa549abee8167b2ee4ce9dab72e4c8b2abd"
   },
   {
     "name": "996-bridge-egress-encode.patch",
@@ -57,7 +61,7 @@
   },
   {
     "name": "997-bridge-selflearn-fdb-vlan.patch",
-    "sha256": "9ef2268de92454327d6231206908acb646631a3c89b08ce8b371ed56b1fe7c50"
+    "sha256": "67045d712265914ea2b8db543b84807837afe1dd3bb9967423af8a207e49f459"
   },
   {
     "name": "998-bridge-egress-vlan.patch",

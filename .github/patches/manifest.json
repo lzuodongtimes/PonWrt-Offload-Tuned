@@ -70,5 +70,9 @@
   {
     "name": "999b-bridge-vlan-direction.patch",
     "sha256": "20ffd1616045b6371de05956a2cb95ec691330646964bf2553882ff75f3875de"
+  },
+  {
+    "name": "999c-bridge-ttl-nondecrement.patch",
+    "sha256": "5cd86b4a12544b3f9a5e3eb38350ee66d8e58df5cce5ba1abb7e837fe93ef4d3"
   }
 ]

@@ -49,7 +49,7 @@
   },
   {
     "name": "995-ppe-l2-selflearn.patch",
-    "sha256": "c9f68ecb2f8f05a17302cbaa2fddaac47f54f944a652c56fa813da9b781ff853"
+    "sha256": "5713426361ec2b695ad25d4f9da82f782d3d9dc2aace86abfaa09e6ea14dc8ec"
   },
   {
     "name": "996-bridge-egress-encode.patch",
@@ -62,10 +62,6 @@
   {
     "name": "998-bridge-egress-vlan.patch",
     "sha256": "3ac49db7a6ee0432e7ebbbd0cabc300ae4ac62942b089cc727ff81e4998314a5"
-  },
-  {
-    "name": "999-bridge-selflearn-default-off.patch",
-    "sha256": "b6631c37d10315cff0899bc765bb92e47f8710124d900c6862458e4e18b5009e"
   },
   {
     "name": "999b-bridge-vlan-direction.patch",

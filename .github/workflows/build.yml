@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pyyaml
           python3 - <<'PY'
-          import base64, gzip, hashlib, io, json, os, re, shutil, subprocess, sys, urllib.request, yaml
+          import base64, gzip, hashlib, io, json, lzma, os, re, shutil, subprocess, sys, urllib.request, yaml
 
           CFG = os.environ["CFG"]
           WS = os.environ["GITHUB_WORKSPACE"]
@@ -43,18 +43,21 @@ jobs:
           TOK = os.environ.get("GH_TOKEN", "")
           SHA = os.environ.get("GITHUB_SHA", "")
           DRY = os.environ.get("DRY") == "1"
-          PIN = "62d580b1ad83a0cf6c1ce22a6c937e9e0186823e"
-          RECIPE = ("https://raw.githubusercontent.com/lzuodongtimes/Actions-PonWrt-AI-Offload-Fix/%s/.github/workflows/build.yml" % PIN)
-
-          # 直接复用项目 1 v24 配方的 build job 步骤（跳过 checkout 与 upload）
-          steps = yaml.safe_load(urllib.request.urlopen(RECIPE, timeout=60).read())["jobs"]["build"]["steps"]
+          # 配方与桥接补丁改为内置：上游配方仓库 Actions-PonWrt-AI-Offload-Fix 已被删除
+          # （raw 404，构建第一步就挂），所以把配方 build job 的 steps 与 676/942-951
+          # 补丁一起打进 .github/fc/vendor.tar.xz.b64，字节与那次能编译的版本一致。
+          import tarfile
+          VEND = "/tmp/fcvend"
+          vb = base64.b64decode(io.open(os.path.join(WS, ".github/fc/vendor.tar.xz.b64"), "rb").read())
+          os.makedirs(VEND, exist_ok=True)
+          tarfile.open(fileobj=io.BytesIO(lzma.decompress(vb))).extractall(VEND)
+          steps = yaml.safe_load(io.open(os.path.join(VEND, "recipe.yml"), encoding="utf-8").read())["jobs"]["build"]["steps"]
           SUBS = {"matrix.config_name": CFG, "github.workspace": WS}
 
-          BASE = ("https://raw.githubusercontent.com/lzuodongtimes/Actions-PonWrt-AI-Offload-Fix/0f1af45724233927e8f71b9e97d9f38851d8c084/patches/")
           BR = [
-              ("952-net-airoha-bridge-zero-vlan.patch", "952.b64.txt", False, "01e3c099f8a2c89188e9a869c0ab92fe440ffab090157a9173f6d075247392c5"),
-              ("953-net-airoha-nft-vlan-host-order.patch", "953.b64.txt", True, "d1eec287569b8456eb2b2e82f0ba9cd1d5d69f8a9b574925403c2c3181a64480"),
-              ("954-net-airoha-bridge-lan-no-tag.patch", "954.b64.txt", True, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),
+              ("952-net-airoha-bridge-zero-vlan.patch", "952-net-airoha-bridge-zero-vlan.patch", False, "01e3c099f8a2c89188e9a869c0ab92fe440ffab090157a9173f6d075247392c5"),
+              ("953-net-airoha-nft-vlan-host-order.patch", "953-net-airoha-nft-vlan-host-order.patch", False, "d1eec287569b8456eb2b2e82f0ba9cd1d5d69f8a9b574925403c2c3181a64480"),
+              ("954-net-airoha-bridge-lan-no-tag.patch", "954-net-airoha-bridge-lan-no-tag.patch", False, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),
           ]
 
           # 本仓新增内核补丁：清单放在 manifest.json，增删补丁只改清单；按本次提交 SHA 拉取以防 CDN 旧内容
@@ -73,7 +76,7 @@ jobs:
           def load_bridge():
               out = []
               for n, fn, gz, sha in BR:
-                  raww = urllib.request.urlopen(BASE + fn, timeout=40).read()
+                  raww = io.open(os.path.join(VEND, "patches18", fn), "rb").read()
                   out.append((n, dec(base64.b64decode(raww.strip()), gz, sha, n)))
               return out
 
@@ -230,7 +233,7 @@ jobs:
           exec(compile(io.open(FCSET, encoding="utf-8").read(), FCSET, "exec"))
 
           for i, s in enumerate(steps):
-              if i in (0, len(steps) - 1) or "run" not in s:
+              if i == 0 or i == len(steps) - 1 or "run" not in s:
                   print("-- skip step %d (%s)" % (i, s.get("name", "uses")), flush=True)
                   continue
               txt = s["run"]

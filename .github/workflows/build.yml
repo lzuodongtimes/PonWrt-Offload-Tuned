@@ -92,6 +92,10 @@ jobs:
               "start() {",
               "\t[ -e /sys/kernel/debug ] || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null",
               "\tmodprobe nf_conntrack 2>/dev/null",
+              # AN7581 的 GDM1 长帧门限在启动早期被写成 1700，驱动 probe 只统一写 GDM2/3/4，
+              # 结果只有 GDM1 收不下 1700 以上的帧。实机验证不是持续覆盖，这里开机补一次。
+              "\tgrep -q an7581 /proc/device-tree/compatible 2>/dev/null && "
+              "devmem 0x1fb50514 32 0x3F00003C >/dev/null 2>&1",
               "\tif [ -e /sys/kernel/debug/ppe/bind_rate ]; then",
               "\t\techo \"2 2\" > /sys/kernel/debug/ppe/bind_rate",
               "\tfi",

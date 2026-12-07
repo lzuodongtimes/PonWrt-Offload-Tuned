@@ -1,0 +1,352 @@
+=== TAIL 250 ===
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2194460Z  make[2] -C feeds/luci/modules/luci-mod-status download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2195105Z  make[2] -C feeds/luci/modules/luci-mod-system download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2195948Z  make[2] -C feeds/luci/protocols/luci-proto-ipv6 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2196606Z  make[2] -C feeds/luci/protocols/luci-proto-ppp download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2197265Z  make[2] -C feeds/luci/themes/luci-theme-bootstrap download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2197913Z  make[2] -C feeds/luci/contrib/package/lucihttp download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2198517Z  make[2] -C feeds/luci/libs/rpcd-mod-rrdns download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2199106Z  make[2] -C feeds/luci/libs/rpcd-mod-luci download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2199750Z  make[2] -C feeds/luci/contrib/package/ucode-mod-html download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2200381Z  make[2] -C feeds/packages/net/cgi-io download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2200999Z  make[2] -C feeds/packages/net/conntrack-tools download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2201724Z  make[2] -C feeds/packages/utils/i2c-tools download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2202353Z  make[2] -C feeds/packages/net/iperf3 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2203000Z  make[2] -C feeds/packages/libs/libnetfilter-cthelper download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2203739Z  make[2] -C feeds/packages/libs/libnetfilter-cttimeout download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2204434Z  make[2] -C feeds/packages/libs/libnetfilter-queue download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2205055Z  make[2] -C feeds/packages/kernel/ovpn-dco download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2205849Z  make[2] -C feeds/packages/net/wget download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2206467Z  make[2] -C feeds/pon_drivers/airoha-pon-frontends download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2207099Z  make[2] -C feeds/pon_drivers/airoha-xpon download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2207958Z  make[2] -C feeds/pon_userspace/airoha-pon-daemons download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2208621Z  make[2] -C feeds/pon_userspace/airoha-pon-debug download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2209262Z  make[2] -C feeds/pon_userspace/airoha-ponctl download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2209867Z  make[2] -C feeds/pon_userspace/luci-app-pon download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2210469Z  make[2] -C package/firmware/linux-firmware download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2211078Z  make[2] -C package/firmware/wireless-regdb download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2211914Z  make[2] -C package/firmware/znxt-zn515-mt7916-eeprom download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2212604Z  make[2] -C package/kernel/gpio-button-hotplug download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2213171Z  make[2] -C package/kernel/linux download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2213687Z  make[2] -C package/kernel/mac80211 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2214195Z  make[2] -C package/kernel/mt76 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2214636Z  make[2] -C package/libs/elfutils download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2214937Z  make[2] -C package/libs/gmp download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2215229Z  make[2] -C package/libs/jansson download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2215781Z  make[2] -C package/libs/libbpf download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2216133Z  make[2] -C package/libs/libjson-c download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2216420Z  make[2] -C package/libs/libmnl download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2216838Z  make[2] -C package/libs/libnetfilter-conntrack download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2217453Z  make[2] -C package/libs/libnfnetlink download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2217997Z  make[2] -C package/libs/libnftnl download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2218526Z  make[2] -C package/libs/libnl-tiny download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2219039Z  make[2] -C package/libs/libpcap download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2219530Z  make[2] -C package/libs/libubox download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2220022Z  make[2] -C package/libs/nettle download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2220501Z  make[2] -C package/libs/openssl download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2221000Z  make[2] -C package/libs/pcre2 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2221501Z  make[2] -C package/libs/toolchain download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2222034Z  make[2] -C package/libs/uclient download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2222327Z  make[2] -C package/libs/udebug download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2222611Z  make[2] -C package/libs/ustream-ssl download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2222909Z  make[2] -C package/libs/zlib download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2223368Z  make[2] -C package/luci-theme-aurora download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2223941Z  make[2] -C package/network/config/firewall4 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2224534Z  make[2] -C package/network/config/netifd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2225139Z  make[2] -C package/network/config/wifi-scripts download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2225930Z  make[2] -C package/network/ipv6/odhcp6c download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2226510Z  make[2] -C package/network/services/dnsmasq download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2226871Z  make[2] -C package/network/services/dropbear download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2227344Z  make[2] -C package/network/services/odhcpd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2227727Z  make[2] -C package/network/services/hostapd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2228308Z  make[2] -C package/network/services/ppp download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2228919Z  make[2] -C package/network/services/shellsync download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2229520Z  make[2] -C package/network/services/uhttpd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2230102Z  make[2] -C package/network/utils/ethtool download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2230657Z  make[2] -C package/network/utils/fullconenat-nft download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2231020Z  make[2] -C package/network/utils/iproute2 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2231359Z  make[2] -C package/network/utils/iptables download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2231729Z  make[2] -C package/boot/arm-trusted-firmware-airoha download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2232088Z  make[2] -C package/network/utils/iw download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2232401Z  make[2] -C package/network/utils/iwinfo download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2232717Z  make[2] -C package/network/utils/nftables download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2233041Z  make[2] -C package/network/utils/tcpdump download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2233940Z  make[2] -C package/system/apk download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2234446Z  make[2] -C package/system/ca-certificates download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2235069Z  make[2] -C package/system/fstools download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2235767Z  make[2] -C package/system/fwtool download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2236350Z  make[2] -C package/system/mtd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2236920Z  make[2] -C package/system/openwrt-keyring download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2237496Z  make[2] -C package/system/procd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2238203Z  make[2] -C package/system/rpcd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2238712Z  make[2] -C package/system/ubox download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2239208Z  make[2] -C package/system/ubus download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2239685Z  make[2] -C package/system/uci download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2240175Z  make[2] -C package/system/urandom-seed download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2240715Z  make[2] -C package/system/urngd download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2241215Z  make[2] -C package/system/usign download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2241749Z  make[2] -C package/utils/busybox download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2242248Z  make[2] -C package/utils/fitblk download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2242875Z  make[2] -C package/utils/jsonfilter download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2243447Z  make[2] -C package/network/utils/iproute2 download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2244019Z  make[2] -C package/utils/mtd-utils download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2244540Z  make[2] -C package/utils/ucode download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2245014Z  make[1] target/download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2245410Z  make[2] -C target/linux download
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2246121Z make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2246678Z make[2]: 'conf' is up to date.
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2247160Z make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2247668Z  make[1] world
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2248004Z  make[2] tools/compile
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2248453Z  make[2] package/cleanup
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2248852Z  make[3] -C tools/libdeflate compile
+build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2249297Z  make[3] -C tools/flock compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0424790Z  make[3] -C tools/zstd compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0425346Z  make[3] -C tools/sed compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0425998Z  make[3] -C tools/patch compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0426450Z  make[3] -C tools/tar compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0426904Z  make[3] -C tools/autoconf-archive compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0427410Z  make[3] -C tools/m4 compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0427834Z  make[3] -C tools/ninja compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0428241Z  make[3] -C tools/xz compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0428675Z  make[3] -C tools/gnulib compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0429095Z  make[3] -C tools/expat compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0429500Z  make[3] -C tools/zlib compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0429903Z  make[3] -C tools/cpio compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0430343Z  make[3] -C tools/lzma compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0430791Z  make[3] -C tools/make-ext4fs compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0431270Z  make[3] -C tools/mtools compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0431736Z  make[3] -C tools/patch-image compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0432250Z  make[3] -C tools/squashfs4 compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0432712Z  make[3] -C tools/sstrip compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0433093Z  make[3] -C tools/zip compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0433473Z  make[3] -C tools/autoconf compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0433867Z  make[3] -C tools/meson compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0434251Z  make[3] -C tools/pkgconf compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0434638Z  make[3] -C tools/lz4 compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0435032Z  make[3] -C tools/missing-macros compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0435707Z  make[3] -C tools/automake compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0436123Z  make[3] -C tools/libressl compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0436515Z  make[3] -C tools/libtool compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0436901Z  make[3] -C tools/dosfstools compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0437304Z  make[3] -C tools/fakeroot compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0437685Z  make[3] -C tools/flex compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0438057Z  make[3] -C tools/gengetopt compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0438452Z  make[3] -C tools/mklibs compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0439137Z  make[3] -C tools/patchelf compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0439529Z  make[3] -C tools/gmp compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0439892Z  make[3] -C tools/cmake compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0440254Z  make[3] -C tools/bison compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0440617Z  make[3] -C tools/bc compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0440984Z  make[3] -C tools/util-linux compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0441379Z  make[3] -C tools/elfutils compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0441777Z  make[3] -C tools/findutils compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0442164Z  make[3] -C tools/mkimage compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0442762Z  make[3] -C tools/mtd-utils compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0443172Z  make[3] -C tools/mpfr compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0443573Z  make[3] -C tools/e2fsprogs compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0444012Z  make[3] -C tools/erofs-utils compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0444428Z  make[3] -C tools/padjffs2 compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0444822Z  make[3] -C tools/quilt compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0445174Z  make[3] -C tools/mpc compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0445771Z  make[3] -C tools/firmware-utils compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0446237Z  make[2] toolchain/compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0446592Z  make[3] -C toolchain/gdb compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0446978Z  make[3] -C toolchain/binutils compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0447450Z  make[3] -C toolchain/fortify-headers compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0447956Z  make[3] -C toolchain/gcc/initial compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0448447Z  make[3] -C toolchain/kernel-headers compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0448921Z  make[3] -C toolchain/musl compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0460687Z  make[3] -C toolchain/gcc/final compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0461217Z  make[2] target/compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0461589Z  make[3] -C target/linux compile
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0461981Z     ERROR: target/linux failed to build.
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0462780Z make -r world: build failed. Please re-run make with -j1 V=s or V=sc for a higher verbosity level to see what's going on
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0463642Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0464181Z make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0464682Z make[2]: 'conf' is up to date.
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0465139Z make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0465841Z make[1]: Entering directory '/tmp/pw'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0466293Z make[2]: Entering directory '/tmp/pw'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0466851Z + mkdir -p /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0467494Z + cd /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0468060Z + mkdir -p bin lib stamp usr/include usr/lib
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0468667Z mkdir -p /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/stamp
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0469364Z touch /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/.prepared
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0469950Z make[3]: Entering directory '/tmp/pw/target/linux'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0470481Z make[4]: Entering directory '/tmp/pw/target/linux/airoha'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0485746Z { stamp=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.kbuild_modules; key="$(printf '%s' 'make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging_dir/host/include -Wall -Wmissing-prototypes -Wstrict-prototypes" CROSS_COMPILE="aarch64-openwrt-linux-musl-" ARCH="arm64" KBUILD_HAVE_NLS=no KBUILD_BUILD_USER="" KBUILD_BUILD_HOST="" KBUILD_BUILD_TIMESTAMP="Mon Nov 16 12:20:54 2026" KBUILD_BUILD_VERSION="0" KBUILD_HOSTLDFLAGS="-L/tmp/pw/staging_dir/host/lib" CONFIG_SHELL="bash" V='\'''\''  cmd_syscalls=  CC="aarch64-openwrt-linux-musl-gcc" KERNELRELEASE=6.18.60 Image dtbs modules' | /tmp/pw/staging_dir/host/bin/mkhash md5)"; [ "$(cat $stamp 2>/dev/null)" = "$key" ] && [ -z "$(find /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 /tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/bin  \( -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.*' ! -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.config' \) -prune -o ! -type d -newer $stamp -print -quit)" ] || { rm -f $stamp;  rm -f /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/vmlinux /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/System.map; make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging_dir/host/include -Wall -Wmissing-prototypes -Wstrict-prototypes" CROSS_COMPILE="aarch64-openwrt-linux-musl-" ARCH="arm64" KBUILD_HAVE_NLS=no KBUILD_BUILD_USER="" KBUILD_BUILD_HOST="" KBUILD_BUILD_TIMESTAMP="Mon Nov 16 12:20:54 2026" KBUILD_BUILD_VERSION="0" KBUILD_HOSTLDFLAGS="-L/tmp/pw/staging_dir/host/lib" CONFIG_SHELL="bash" V=''  cmd_syscalls=  CC="aarch64-openwrt-linux-musl-gcc" KERNELRELEASE=6.18.60 Image dtbs modules && echo "$key" > $stamp; }; }
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0498503Z make[5]: Entering directory '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0499065Z   CC      drivers/net/ethernet/airoha/airoha_ppe.o
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0499508Z drivers/net/ethernet/airoha/airoha_ppe.c: In function '__airoha_ppe_l2_selflearn':
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0500228Z drivers/net/ethernet/airoha/airoha_ppe.c:1718:21: error: 'struct airoha_foe_entry' has no member named 'ib2'; did you mean 'ib1'?
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0500834Z  1718 |                 hwe.ib2 &= ~AIROHA_FOE_IB2_PORT_AG;
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0501136Z       |                     ^~~
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0501357Z       |                     ib1
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0501906Z drivers/net/ethernet/airoha/airoha_ppe.c:1719:21: error: 'struct airoha_foe_entry' has no member named 'ib2'; did you mean 'ib1'?
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0502523Z  1719 |                 hwe.ib2 |= FIELD_PREP(AIROHA_FOE_IB2_PORT_AG,
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0502850Z       |                     ^~~
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0503068Z       |                     ib1
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0503450Z make[11]: *** [scripts/Makefile.build:287: drivers/net/ethernet/airoha/airoha_ppe.o] Error 1
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0503987Z make[10]: *** [scripts/Makefile.build:544: drivers/net/ethernet/airoha] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0504450Z make[9]: *** [scripts/Makefile.build:544: drivers/net/ethernet] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0504850Z make[8]: *** [scripts/Makefile.build:544: drivers/net] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0505208Z make[7]: *** [scripts/Makefile.build:544: drivers] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0506044Z make[6]: *** [/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/Makefile:2055: .] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0506746Z make[5]: *** [Makefile:248: __sub-make] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0507261Z make[5]: Leaving directory '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0508025Z make[4]: *** [Makefile:16: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.modules] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0508609Z make[4]: Leaving directory '/tmp/pw/target/linux/airoha'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0509067Z make[3]: *** [Makefile:12: compile] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0509381Z make[3]: Leaving directory '/tmp/pw/target/linux'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0509689Z time: target/linux/compile#1.34#0.49#1.80
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0509975Z     ERROR: target/linux failed to build.
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0510297Z make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0510621Z make[2]: Leaving directory '/tmp/pw'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0523288Z make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0524093Z make[1]: Leaving directory '/tmp/pw'
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0524424Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0580513Z ##[error]step step13 rc=2 ::  make[3] -C toolchain/gdb compile
+build (an7583)	UNKNOWN STEP	 make[3] -C toolchain/binutils compile
+build (an7583)	UNKNOWN STEP	 make[3] -C toolchain/fortify-headers compile
+build (an7583)	UNKNOWN STEP	 make[3] -C toolchain/gcc/initial compile
+build (an7583)	UNKNOWN STEP	 make[3] -C toolchain/kernel-headers compile
+build (an7583)	UNKNOWN STEP	 make[3] -C toolchain/musl compile
+build (an7583)	UNKNOWN STEP	 make[3] -C toolchain/gcc/final compile
+build (an7583)	UNKNOWN STEP	 make[2] target/compile
+build (an7583)	UNKNOWN STEP	 make[3] -C target/linux compile
+build (an7583)	UNKNOWN STEP	    ERROR: target/linux failed to build.
+build (an7583)	UNKNOWN STEP	make -r world: build failed. Please re-run make with -j1 V=s or V=sc for a higher verbosity level to see what's going on
+build (an7583)	UNKNOWN STEP	make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+build (an7583)	UNKNOWN STEP	make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	UNKNOWN STEP	make[2]: 'conf' is up to date.
+build (an7583)	UNKNOWN STEP	make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	UNKNOWN STEP	make[1]: Entering directory '/tmp/pw'
+build (an7583)	UNKNOWN STEP	make[2]: Entering directory '/tmp/pw'
+build (an7583)	UNKNOWN STEP	+ mkdir -p /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	UNKNOWN STEP	+ cd /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	UNKNOWN STEP	+ mkdir -p bin lib stamp usr/include usr/lib
+build (an7583)	UNKNOWN STEP	mkdir -p /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/stamp
+build (an7583)	UNKNOWN STEP	touch /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/.prepared
+build (an7583)	UNKNOWN STEP	make[3]: Entering directory '/tmp/pw/target/linux'
+build (an7583)	UNKNOWN STEP	make[4]: Entering directory '/tmp/pw/target/linux/airoha'
+build (an7583)	UNKNOWN STEP	{ stamp=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.kbuild_modules; key="$(printf '%s' 'make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging_dir/host/include -Wall -Wmissing-prototypes -Wstrict-prototypes" CROSS_COMPILE="aarch64-openwrt-linux-musl-" ARCH="arm64" KBUILD_HAVE_NLS=no KBUILD_BUILD_USER="" KBUILD_BUILD_HOST="" KBUILD_BUILD_TIMESTAMP="Mon Nov 16 12:20:54 2026" KBUILD_BUILD_VERSION="0" KBUILD_HOSTLDFLAGS="-L/tmp/pw/staging_dir/host/lib" CONFIG_SHELL="bash" V='\'''\''  cmd_syscalls=  CC="aarch64-openwrt-linux-musl-gcc" KERNELRELEASE=6.18.60 Image dtbs modules' | /tmp/pw/staging_dir/host/bin/mkhash md5)"; [ "$(cat $stamp 2>/dev/null)" = "$key" ] && [ -z "$(find /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 /tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/bin  \( -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.*' ! -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.config' \) -prune -o ! -type d -newer $stamp -print -quit)" ] || { rm -f $stamp;  rm -f /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/vmlinux /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/System.map; make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0601417Z step 13 FAILED rc=2
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0646708Z ##[error]Process completed with exit code 2.
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0786138Z Post job cleanup.
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1685233Z [command]/usr/bin/git version
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1730337Z git version 2.56.1
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1804461Z Temporarily overriding HOME='/home/runner/work/_temp/ce1afe41-0143-4948-9950-6b66d581479a' before making global git config changes
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1806185Z Adding repository directory to the temporary git global config as a safe directory
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1810766Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PonWrt-Offload-Tuned/PonWrt-Offload-Tuned
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1857368Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.1896651Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.2167837Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.2214597Z http.https://github.com/.extraheader
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.2236590Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.2275428Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.2588652Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.2664166Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.3167138Z Cleaning up orphan processes
+build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.3647356Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+=== GREP ===
+414:build (an7581)	UNKNOWN STEP	2026-12-07T05:41:30.3700319Z ^[[36;1m        print("wireguard ct zone 23 patched", flush=True)^[[0m
+923:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:43.7056429Z 已移除 target/linux/airoha/patches-6.18/980-revert-fraglist-gro-by-default.patch
+924:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:43.7057526Z 保留 target/linux/generic/hack-6.18/600-net-enable-fraglist-GRO-by-default.patch
+931:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:43.7321329Z == step 6: Write offload patches from vendored copies
+933:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:43.7432987Z == step 7: Write bridge hardware diagnostics patch (951)
+935:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:48.3783281Z dropped patches: 28
+938:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:49.0847327Z fullcone: userspace patches + 1 kernel patch(es) dropped
+946:build (an7581)	UNKNOWN STEP	2026-12-07T05:43:49.1156326Z wireguard ct zone 23 patched
+988:build (an7581)	UNKNOWN STEP	2026-12-07T05:44:01.3889780Z Checking 'patch'... updated.
+1061:build (an7581)	UNKNOWN STEP	2026-12-07T05:44:01.3916841Z Collecting package info: feeds/packages/devel/patch^[[M
+4391:build (an7581)	UNKNOWN STEP	2026-12-07T05:44:35.8410682Z Installing package 'patch' from packages
+5220:build (an7581)	UNKNOWN STEP	2026-12-07T05:44:38.8307272Z LuCI dispatcher 已打补丁
+5236:build (an7581)	UNKNOWN STEP	2026-12-07T05:45:01.2225792Z feeds/video/frameworks/qt5/qt5base/Config.in:18:error: recursive dependency detected!
+5243:build (an7581)	UNKNOWN STEP	2026-12-07T05:45:01.2229190Z tmp/.config-package.in:117620:error: recursive dependency detected!
+5328:build (an7581)	UNKNOWN STEP	2026-12-07T05:47:50.1266480Z  make[2] -C tools/patch-image download
+5329:build (an7581)	UNKNOWN STEP	2026-12-07T05:47:50.1266728Z  make[2] -C tools/patchelf download
+5342:build (an7581)	UNKNOWN STEP	2026-12-07T05:47:50.1269877Z  make[2] -C tools/patch download
+5474:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.8995027Z  make[3] -C tools/patch compile
+5487:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.8999007Z  make[3] -C tools/patch-image compile
+5504:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9004338Z  make[3] -C tools/patchelf compile
+5533:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9013705Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+5550:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9058099Z drivers/net/ethernet/airoha/airoha_ppe.c:1718:21: error: 'struct airoha_foe_entry' has no member named 'ib2'; did you mean 'ib1'?
+5554:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9060270Z drivers/net/ethernet/airoha/airoha_ppe.c:1719:21: error: 'struct airoha_foe_entry' has no member named 'ib2'; did you mean 'ib1'?
+5558:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9062719Z make[11]: *** [scripts/Makefile.build:287: drivers/net/ethernet/airoha/airoha_ppe.o] Error 1
+5559:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9063343Z make[10]: *** [scripts/Makefile.build:544: drivers/net/ethernet/airoha] Error 2
+5560:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9063873Z make[9]: *** [scripts/Makefile.build:544: drivers/net/ethernet] Error 2
+5561:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9064339Z make[8]: *** [scripts/Makefile.build:544: drivers/net] Error 2
+5562:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9064757Z make[7]: *** [scripts/Makefile.build:544: drivers] Error 2
+5563:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9065416Z make[6]: *** [/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7581/linux-6.18.60/Makefile:2055: .] Error 2
+5564:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9066058Z make[5]: *** [Makefile:248: __sub-make] Error 2
+5566:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9067535Z make[4]: *** [Makefile:16: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7581/linux-6.18.60/.modules] Error 2
+5568:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9068577Z make[3]: *** [Makefile:12: compile] Error 2
+5572:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9069953Z make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
+5574:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9070821Z make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
+5576:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9071593Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
+5588:build (an7581)	UNKNOWN STEP	make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+5602:build (an7581)	UNKNOWN STEP	2026-12-07T06:39:20.9160630Z step 13 FAILED rc=2
+5765:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5068918Z ^[[36;1mPATCH18 = {fn: io.open(os.path.join(VEND, "patches18", fn), "rb").read()^[[0m
+5766:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5071038Z ^[[36;1m           for fn in os.listdir(os.path.join(VEND, "patches18"))}^[[0m
+5770:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5078552Z ^[[36;1m    ("952-net-airoha-bridge-zero-vlan.patch", "952-net-airoha-bridge-zero-vlan.patch", False, "01e3c099f8a2c89188e9a869c0ab92fe440ffab090157a9173f6d075247392c5"),^[[0m
+5771:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5083999Z ^[[36;1m    ("953-net-airoha-nft-vlan-host-order.patch", "953-net-airoha-nft-vlan-host-order.patch", False, "d1eec287569b8456eb2b2e82f0ba9cd1d5d69f8a9b574925403c2c3181a64480"),^[[0m
+5772:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5089593Z ^[[36;1m    ("954-net-airoha-bridge-lan-no-tag.patch", "954-net-airoha-bridge-lan-no-tag.patch", False, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),^[[0m
+5776:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5097961Z ^[[36;1mKPB = ("https://raw.githubusercontent.com/lzuodongtimes/PonWrt-Offload-Tuned/" + SHA + "/.github/patches/")^[[0m
+5861:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5294491Z ^[[36;1mdef drop_patches():^[[0m
+5862:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5296989Z ^[[36;1m    d = "/tmp/pw/target/linux/airoha/patches-6.18"^[[0m
+5876:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5320737Z ^[[36;1m    print("dropped patches: %d" % (len(br) + len(kp)), flush=True)^[[0m
+5894:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5348029Z ^[[36;1mdef add_ppe_patch():^[[0m
+5895:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5349378Z ^[[36;1m    d = "/tmp/pw/target/linux/airoha/patches-6.18"^[[0m
+5896:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5350959Z ^[[36;1m    n = "984-ppe-foe-reserved.patch"^[[0m
+5957:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5450985Z ^[[36;1m    '[ -n "$K" ] || { echo "::error::kdir"; exit 1; }',^[[0m
+5958:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5453061Z ^[[36;1m    'grep -qx "CONFIG_CMA_SIZE_MBYTES=16" "$K/.config" || { echo "::error::no CMA 16MB"; exit 1; }',^[[0m
+5959:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5455783Z ^[[36;1m    'grep -qx "CONFIG_BRIDGE=y" "$K/.config" || { echo "::error::no CONFIG_BRIDGE=y"; exit 1; }',^[[0m
+5960:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5458471Z ^[[36;1m    'find build_dir -name nft_fullcone.ko | grep -q . || { echo "::error::no nft_fullcone.ko"; exit 1; }',^[[0m
+5961:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5461355Z ^[[36;1m    'find bin -name "kmod-nft-fullcone*" | grep -q . || { echo "::error::no kmod-nft-fullcone pkg"; exit 1; }',^[[0m
+5963:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5466261Z ^[[36;1m    '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',^[[0m
+5964:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5470900Z ^[[36;1m    'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',^[[0m
+5965:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5476525Z ^[[36;1m    'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts no ppe-foe"; exit 1; }',^[[0m
+5966:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5480005Z ^[[36;1m    '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',^[[0m
+5967:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5483271Z ^[[36;1m    '[ -f /tmp/pw/files/etc/hotplug.d/net/30-pon-mcast ] || { echo "::error::no pon-mcast hotplug"; exit 1; }',^[[0m
+6009:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5545560Z ^[[36;1m        print("step %d FAILED rc=%d" % (i, rc), flush=True)^[[0m
+6012:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5549139Z ^[[36;1m        drop_patches()^[[0m
+6014:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5551398Z ^[[36;1m        add_ppe_patch()^[[0m
+6022:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5562567Z ^[[36;1m        p1 = "/tmp/pw/package/network/config/firewall4/patches/001-add-bridge-flowtable-support.patch"^[[0m
+6033:build (an7583)	UNKNOWN STEP	2026-12-07T05:41:29.5583750Z ^[[36;1m        print("wireguard ct zone 23 patched", flush=True)^[[0m
+6542:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:16.4435248Z 已移除 target/linux/airoha/patches-6.18/980-revert-fraglist-gro-by-default.patch
+6543:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:16.4436722Z 保留 target/linux/generic/hack-6.18/600-net-enable-fraglist-GRO-by-default.patch
+6550:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:16.4694132Z == step 6: Write offload patches from vendored copies
+6552:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:16.4802161Z == step 7: Write bridge hardware diagnostics patch (951)
+6554:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:19.7228218Z dropped patches: 28
+6557:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:20.2020108Z fullcone: userspace patches + 1 kernel patch(es) dropped
+6565:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:20.2320565Z wireguard ct zone 23 patched
+6607:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:31.5079312Z Checking 'patch'... updated.
+6680:build (an7583)	UNKNOWN STEP	2026-12-07T05:43:31.5113816Z Collecting package info: feeds/packages/devel/patch^[[M
+10010:build (an7583)	UNKNOWN STEP	2026-12-07T05:44:12.7761166Z Installing package 'patch' from packages
+10839:build (an7583)	UNKNOWN STEP	2026-12-07T05:44:17.4639748Z LuCI dispatcher 已打补丁
+10855:build (an7583)	UNKNOWN STEP	2026-12-07T05:44:42.7207598Z feeds/video/frameworks/qt5/qt5base/Config.in:18:error: recursive dependency detected!
+10862:build (an7583)	UNKNOWN STEP	2026-12-07T05:44:42.7211262Z tmp/.config-package.in:117620:error: recursive dependency detected!
+10936:build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2169732Z  make[2] -C tools/patch-image download
+10937:build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2170198Z  make[2] -C tools/patchelf download
+10950:build (an7583)	UNKNOWN STEP	2026-12-07T05:50:15.2179575Z  make[2] -C tools/patch download
+11081:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0425998Z  make[3] -C tools/patch compile
+11094:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0431736Z  make[3] -C tools/patch-image compile
+11111:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0439137Z  make[3] -C tools/patchelf compile
+11140:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0463642Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+11157:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0500228Z drivers/net/ethernet/airoha/airoha_ppe.c:1718:21: error: 'struct airoha_foe_entry' has no member named 'ib2'; did you mean 'ib1'?
+11161:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0501906Z drivers/net/ethernet/airoha/airoha_ppe.c:1719:21: error: 'struct airoha_foe_entry' has no member named 'ib2'; did you mean 'ib1'?
+11165:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0503450Z make[11]: *** [scripts/Makefile.build:287: drivers/net/ethernet/airoha/airoha_ppe.o] Error 1
+11166:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0503987Z make[10]: *** [scripts/Makefile.build:544: drivers/net/ethernet/airoha] Error 2
+11167:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0504450Z make[9]: *** [scripts/Makefile.build:544: drivers/net/ethernet] Error 2
+11168:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0504850Z make[8]: *** [scripts/Makefile.build:544: drivers/net] Error 2
+11169:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0505208Z make[7]: *** [scripts/Makefile.build:544: drivers] Error 2
+11170:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0506044Z make[6]: *** [/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/Makefile:2055: .] Error 2
+11171:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0506746Z make[5]: *** [Makefile:248: __sub-make] Error 2
+11173:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0508025Z make[4]: *** [Makefile:16: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.modules] Error 2
+11175:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0509067Z make[3]: *** [Makefile:12: compile] Error 2
+11179:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0510297Z make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
+11181:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0523288Z make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
+11183:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0524424Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
+11195:build (an7583)	UNKNOWN STEP	make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+11209:build (an7583)	UNKNOWN STEP	2026-12-07T06:42:53.0601417Z step 13 FAILED rc=2

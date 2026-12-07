@@ -1,0 +1,23 @@
+name: Path Guard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: 禁止写死模块参数路径
+        run: |
+          hits=$(grep -rn 'sys/module/[A-Za-z0-9_]*/parameters' .github/workflows/build.yml || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::写死了模块参数路径；驱动是 builtin，参数目录随构建名变化，必须用 /sys/module/*/parameters"
+            exit 1
+          fi
+          echo "ok: 无写死模块参数路径"

@@ -4,37 +4,31 @@ on:
   push:
     paths:
       - '.github/workflows/grab-log.yml'
+  workflow_dispatch: {}
 
 permissions:
-  actions: read
   contents: write
+  actions: read
 
 jobs:
   grab:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: dump failed log
+      - name: fetch log
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run view 47795876032 --log-failed > /tmp/f.log 2>&1 || true
-          wc -c /tmp/f.log
-          if [ $(wc -c < /tmp/f.log) -lt 1000 ]; then
-            gh run view 47795876032 --log > /tmp/f.log 2>&1 || true
+          gh run view 47802427201 --log-failed > /tmp/f.log 2>&1 || true
+          if [ ! -s /tmp/f.log ]; then
+            gh run view 47802427201 --log > /tmp/f.log 2>&1 || true
           fi
-          wc -c /tmp/f.log
-          {
-            echo "=== TAIL 250 ==="
-            tail -n 250 /tmp/f.log
-            echo "=== GREP ==="
-            grep -nE "error:|Error [0-9]|FAILED|Hunk|Applying|patch|No rule" /tmp/f.log | tail -n 100 || true
-          } > ci-last-failure.txt
+          tail -c 120000 /tmp/f.log > ci-last-failure.txt || true
           wc -c ci-last-failure.txt
-          git config user.name "ci-bot"
-          git config user.email "ci-bot@example.com"
-          git add ci-last-failure.txt
-          git commit -m "ci: capture failure log of run 47795876032" || exit 0
-          git push
+      - name: commit
+        run: |
+          git config user.name bot
+          git config user.email bot@example.com
+          git add ci-last-failure.txt || exit 0
+          git commit -m "ci: capture failure log of run 47802427201" || exit 0
+          git push || true

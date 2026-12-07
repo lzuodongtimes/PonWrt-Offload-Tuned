@@ -20,7 +20,7 @@
  {"name": "999d-bridge-selflearn-skb-meta.patch", "sha256": "272ac7079489d8e489bfabf5c71d72f625ce2a4e8882d34e619bf40b2dfc76dd"},
  {"name": "999e-bridge-selflearn-trace.patch", "sha256": "43be1b7b66b8715d46ab29ad2049bfaef114f038cbec496d5ff1f46d0fabb087"},
  {"name": "999f-bridge-selflearn-proto.patch", "sha256": "de39e24e352e542c8485da266e49b920fb14205091cb3ff13882e7a2271481c8"},
- {"name": "999g-bridge-mcast-portag.patch", "sha256": "14a7fc4dad65da894ad4cad6265a716ac25ac1c9155ba7793e06950996a97db2"},
+ {"name": "999g-bridge-mcast-portag.patch", "sha256": "2231d6f0bc3b743d216cb642337e55610636179b0805fa3cac7b8995c8e0c2a6"},
  {"name": "999h-bridge-mcast-portag-only.patch", "sha256": "2af6ea219468a2ef458b4f3bca2b4c14441c748ddeb43608d589053f93e878c2"},
  {"name": "999j-bridge-mcast-pon-gate.patch", "sha256": "9a1233b4be0aa4fd5ecb9deaf0ee712580f5bfdf264988ddb6a4ad97dc3964b1"}
 ]

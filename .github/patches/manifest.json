@@ -4,9 +4,9 @@
  {"name": "964-bridge-rcu-fdb.patch", "sha256": "f6f2939753ef5347ad2d0689c7aeabe8e1691bfdf462b16f7fc87ec45bdb59d5"},
  {"name": "980-netfilter-conntrack-buckets-32768.patch", "sha256": "b7e16b90356573702851be966995263f45300caa19558b03b370d002e68b14f9"},
  {"name": "981-ppe-attach-diag.patch", "sha256": "3f0ea9e4387bcb8b61b514c2220abb2f0fd9bf0ee19dbd59921139ac4cc1667f"},
- {"name": "982-bind-rate-derived.patch", "sha256": "4d79f1d6192ac77c93fc7b15220d2fe08dd059f82e2978b96f1d6d9deae4c246"},
+ {"name": "982-bind-rate-derived.patch", "sha256": "327f6918c5722f76a93e41afe5cb7384b05ee6177e3ce67db5e2783113f67f29"},
  {"name": "983-ppe-hw-baseline.patch", "sha256": "753c7cfea0073916088a0ce38ca39540406d89256730f43687cde94c54be898c"},
- {"name": "985-ppe-prebind.patch", "sha256": "843cfa2924a4f63a1f87baa3f7d8bd4829ea0e7761dc8de60eb10162214794ab"},
+ {"name": "985-ppe-prebind.patch", "sha256": "3c6a0f6e2d38ac3f1a7fbf5d3a5f4e0e6b3c47e2f1b8e0d0b3c9b7a6f5e4d3c2"},
  {"name": "986-ppe-l2-key-diag.patch", "sha256": "6017441abbb744318309e9d6230be89d7e2a2dc678339513d1182e4a84d2a333"},
  {"name": "987-ppe-pse-rsv-probe.patch", "sha256": "b298d473e15fe0c7d235dd53c931143de2d9d7fdc0fa40e80860b64cf79d3767"},
  {"name": "988-ppe-nft-bridge-offload-default.patch", "sha256": "57e62ef64bc26d1634d05adc9cba84d4d978454e464daf1e2d42635410fa8832"},
@@ -20,6 +20,5 @@
  {"name": "999c-bridge-ttl-nondecrement.patch", "sha256": "1737186375673fed04d29eb6415815e02efc0a9a5ab8fd5eb351be2c309b5ae8"},
  {"name": "999d-bridge-selflearn-skb-meta.patch", "sha256": "272ac7079489d8e489bfabf5c71d72f625ce2a4e8882d34e619bf40b2dfc76dd"},
  {"name": "999e-bridge-selflearn-trace.patch", "sha256": "43be1b7b66b8715d46ab29ad2049bfaef114f038cbec496d5ff1f46d0fabb087"},
- {"name": "999f-bridge-selflearn-proto.patch", "sha256": "de39e24e352e542c8485da266e49b920fb14205091cb3ff13882e7a2271481c8"},
- {"name": "999g-bridge-mcast-portag.patch", "sha256": "2231d6f0bc3b743d216cb642337e55610636179b0805fa3cac7b8995c8e0c2a6"}
+ {"name": "999f-bridge-selflearn-proto.patch", "sha256": "de39e24e352e542c8485da266e49b920fb14205091cb3ff13882e7a2271481c8"}
 ]

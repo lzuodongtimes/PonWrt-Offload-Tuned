@@ -9,7 +9,7 @@
  {"name": "985-ppe-prebind.patch", "sha256": "843cfa2924a4f63a1f87baa3f7d8bd4829ea0e7761dc8de60eb10162214794ab"},
  {"name": "986-ppe-l2-key-diag.patch", "sha256": "6017441abbb744318309e9d6230be89d7e2a2dc678339513d1182e4a84d2a333"},
  {"name": "987-ppe-pse-rsv-probe.patch", "sha256": "b298d473e15fe0c7d235dd53c931143de2d9d7fdc0fa40e80860b64cf79d3767"},
- {"name": "988-ppe-nft-bridge-offload-default.patch", "sha256": "4bf2a8769c1ec24c815845a7b8cdd11f31f62dcf8b9c2f83066f63faf9f89b64"},
+ {"name": "988-ppe-nft-bridge-offload-default.patch", "sha256": "57e62ef64bc26d1634d05adc9cba84d4d978454e464daf1e2d42635410fa8832"},
  {"name": "989-ppe-nft-bridge-only-eth-mangle.patch", "sha256": "c3f6bb772ff75394c1320f06bb72af9aeef9fb6f0b5d0342cb4f10330aa4f066"},
  {"name": "994-ppe-l2-pppoe-session.patch", "sha256": "12e3b57dd1c97ae01a6fbc86e3c1352901d989d46603ee3f7ee240c7840f77a6"},
  {"name": "995-ppe-l2-selflearn.patch", "sha256": "acf5de0d40c1741ae924ad2ad0408fa549abee8167b2ee4ce9dab72e4c8b2abd"},

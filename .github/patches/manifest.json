@@ -23,5 +23,5 @@
  {"name": "999f-bridge-selflearn-proto.patch", "sha256": "de39e24e352e542c8485da266e49b920fb14205091cb3ff13882e7a2271481c8"},
  {"name": "999g-bridge-mcast-portag.patch", "sha256": "241b468c73be7fa74861f474edceddf54829cb608ed4ba482366a04f32729561"},
  {"name": "999h-bridge-mcast-portag-only.patch", "sha256": "2af6ea219468a2ef458b4f3bca2b4c14441c748ddeb43608d589053f93e878c2"},
- {"name": "999j-bridge-mcast-pon-gate.patch", "sha256": "a098cff4c38354b0cb733857f46242a3c134010399854fea7ed6a1d304100271"}
+ {"name": "999j-bridge-mcast-pon-gate.patch", "sha256": "9a1233b4be0aa4fd5ecb9deaf0ee712580f5bfdf264988ddb6a4ad97dc3964b1"}
 ]

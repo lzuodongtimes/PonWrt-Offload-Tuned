@@ -14,7 +14,6 @@
  {"name": "994-ppe-l2-pppoe-session.patch", "sha256": "12e3b57dd1c97ae01a6fbc86e3c1352901d989d46603ee3f7ee240c7840f77a6"},
  {"name": "995-ppe-l2-selflearn.patch", "sha256": "acf5de0d40c1741ae924ad2ad0408fa549abee8167b2ee4ce9dab72e4c8b2abd"},
  {"name": "996-bridge-egress-encode.patch", "sha256": "70b08a0a07eb7299d58d2e181c6d1e63b5564e4d4f57220f622df75712f44752"},
- {"name": "997-bridge-selflearn-fdb-vlan.patch", "sha256": "cbcc239550dfbf99452d41d7a1f61b3dfda4be4ad4fbc8d5d74ca9e6ba6da59f"},
  {"name": "998-bridge-egress-vlan.patch", "sha256": "3ac49db7a6ee0432e7ebbbd0cabc300ae4ac62942b089cc727ff81e4998314a5"},
  {"name": "999b-bridge-vlan-direction.patch", "sha256": "20ffd1616045b6371de05956a2cb95ec691330646964bf2553882ff75f3875de"},
  {"name": "999c-bridge-ttl-nondecrement.patch", "sha256": "1737186375673fed04d29eb6415815e02efc0a9a5ab8fd5eb351be2c309b5ae8"},

@@ -19,16 +19,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run view 47802427201 --log-failed > /tmp/f.log 2>&1 || true
+          gh run view 47856645862 --log-failed > /tmp/f.log 2>&1 || true
           if [ ! -s /tmp/f.log ]; then
-            gh run view 47802427201 --log > /tmp/f.log 2>&1 || true
+            gh run view 47856645862 --log > /tmp/f.log 2>&1 || true
           fi
-          tail -c 120000 /tmp/f.log > ci-last-failure.txt || true
+          tail -c 200000 /tmp/f.log > ci-last-failure.txt || true
           wc -c ci-last-failure.txt
       - name: commit
         run: |
           git config user.name bot
           git config user.email bot@example.com
           git add ci-last-failure.txt || exit 0
-          git commit -m "ci: capture failure log of run 47802427201" || exit 0
+          git commit -m "ci: capture failure log of run 47856645862" || exit 0
           git push || true

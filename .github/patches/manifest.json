@@ -82,5 +82,9 @@
   {
     "name": "999e-bridge-selflearn-trace.patch",
     "sha256": "43be1b7b66b8715d46ab29ad2049bfaef114f038cbec496d5ff1f46d0fabb087"
+  },
+  {
+    "name": "999f-bridge-selflearn-proto.patch",
+    "sha256": "de39e24e352e542c8485da266e49b920fb14205091cb3ff13882e7a2271481c8"
   }
 ]

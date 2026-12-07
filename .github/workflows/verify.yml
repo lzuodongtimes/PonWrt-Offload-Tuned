@@ -27,6 +27,10 @@ jobs:
           E=[]
           man=json.load(open(D+"/manifest.json"))
           names=[m["name"] for m in man]
+          # 补丁按文件名字符串序应用，4 位编号（如 1004）会排到 "158" 之前，
+          # 于是落在自学习等后置补丁之前把 hunk 打空（#216 就是这么挂的）。
+          for n in names:
+              if re.match(r"^\d{4}", n): E.append(n+": 编号必须 3 位，否则会排到 1xx 段之前")
           if len(set(names))!=len(names): E.append("manifest 重复条目")
           for m in man:
               n=m["name"]

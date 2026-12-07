@@ -89,6 +89,10 @@
   },
   {
     "name": "999g-bridge-mcast-portag.patch",
-    "sha256": "ffafa751b4c0babccd1d691263b5239ba6d17b60d9bc1c26f7f1b116f433f2cd"
+    "sha256": "241b468c73be7fa74861f474edceddf54829cb608ed4ba482366a04f32729561"
+  },
+  {
+    "name": "999h-bridge-mcast-portag-only.patch",
+    "sha256": "a82bbd609345acd7fe6f0a8475fe2c9db859504c2cd013a2f64bc9b4188d7c4f"
   }
 ]

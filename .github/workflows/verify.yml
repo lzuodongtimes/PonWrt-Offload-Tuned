@@ -1,0 +1,68 @@
+name: Patch Verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/patches/**'
+      - '.github/workflows/verify.yml'
+  pull_request:
+    paths:
+      - '.github/patches/**'
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: 补丁集不变量校验
+        run: |
+          cat > /tmp/v.py <<'PY'
+          import sys,os,re,json,base64,gzip,hashlib
+          D=sys.argv[1] if len(sys.argv)>1 else ".github/patches"
+          ALLOW=("drivers/net/ethernet/airoha/","net/bridge/","net/netfilter/","include/linux/")
+          SW=("nft_bridge_offload","bridge_selflearn")
+          SITE=re.compile(r"\b3130\b|0x08\b|\b1480\b|\b1238\b")
+          E=[]
+          man=json.load(open(D+"/manifest.json"))
+          names=[m["name"] for m in man]
+          if len(set(names))!=len(names): E.append("manifest 重复条目")
+          for m in man:
+              n=m["name"]
+              p=D+"/"+n+".b64"
+              if not os.path.exists(p): E.append(n+": 缺 b64"); continue
+              try:
+                  t=gzip.decompress(base64.b64decode(re.sub(rb"\s+",b"",open(p,"rb").read()),validate=True)).decode()
+              except Exception as e:
+                  E.append(n+": 解码失败 "+str(e)); continue
+              if hashlib.sha256(t.encode()).hexdigest()!=m["sha256"]: E.append(n+": sha256 不符")
+              L=t.split("\n")
+              if not L or not L[0].startswith("--- a/"): E.append(n+": 缺 --- a/ 头")
+              for f in [x[6:].split("\t")[0] for x in L if x.startswith("+++ b/")]:
+                  if not any(f.startswith(a) for a in ALLOW): E.append(n+": 越界文件 "+f)
+              i=0
+              while i<len(L):
+                  mm=re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@",L[i])
+                  if not mm: i+=1; continue
+                  ol=int(mm.group(2) or 1); nl=int(mm.group(4) or 1); i+=1; o=nn=0
+                  while i<len(L) and not L[i].startswith(("@@","--- ")):
+                      c=L[i][:1]
+                      if c==" ": o+=1; nn+=1
+                      elif c=="+": nn+=1
+                      elif c=="-": o+=1
+                      elif c=="\\": pass
+                      else: break
+                      i+=1
+                  if (o,nn)!=(ol,nl): E.append(f"{n}: hunk 计数 实际 -{o} +{nn} 声明 -{ol} +{nl}")
+              for l in L:
+                  if not l.startswith("+") or l.startswith("+++") or re.match(r"^\+\s*(/\*|\*|//)",l): continue
+                  if SITE.search(l): E.append(n+": 站点字面量 "+l.strip()[:60])
+                  for s in SW:
+                      if re.search(r"static\s+int\s+"+s+r"\s*=\s*1\s*;",l): E.append(n+": 建表开关默认 1 ("+s+")")
+          print("patches",len(man),"errors",len(E))
+          for e in E: print("  X",e)
+          print("OK" if not E else "FAIL")
+          sys.exit(1 if E else 0)
+          PY
+          python3 /tmp/v.py .github/patches

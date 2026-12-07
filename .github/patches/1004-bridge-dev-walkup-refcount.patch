@@ -1,0 +1,79 @@
+--- a/drivers/net/ethernet/airoha/airoha_ppe.c
++++ b/drivers/net/ethernet/airoha/airoha_ppe.c
+@@ -1512,6 +1512,24 @@
+ 	return e;
+ }
+ 
++/* 1004: 桥设备解析。skb->dev 不一定直接是桥端口——纯桥带 vlan_filtering 时
++ * 报文常落在 pon0.3451 / bond0.100 这类 VLAN 子接口上，子接口本身不是桥端口，
++ * 但它的上层 real_dev 可能是。逐层向上找 4 层，找到 bridge master 为止。
++ * 调用者必须持有 rcu 读锁。
++ */
++static struct net_device *airoha_ppe_sl_bridge(struct net_device *dev)
++{
++	int i;
++
++	for (i = 0; i < 4 && dev; i++) {
++		if (netif_is_bridge_master(dev))
++			return dev;
++		dev = netdev_master_upper_dev_get_rcu(dev);
++	}
++
++	return NULL;
++}
++
+ static struct airoha_flow_table_entry *
+ __airoha_ppe_l2_selflearn(struct airoha_ppe *ppe, struct sk_buff *skb)
+ {
+@@ -1548,17 +1566,17 @@
+ 		return NULL;
+ 	}
+ 
+-	/* skb->dev 可能是桥端口（pon0），也可能已被改成桥本身；
+-	 * 两种都接受，统一拿到 master 再查 FDB。
+-	 */
+-	if (netif_is_bridge_master(skb->dev))
+-		brdev = skb->dev;
+-	else if (netif_is_bridge_port(skb->dev))
+-		brdev = netdev_master_upper_dev_get_rcu(skb->dev);
+-	else
+-		brdev = NULL;
+-	if (!brdev || !netif_is_bridge_master(brdev)) {
++	/* 1004: 逐层向上找桥 master，兼容 VLAN 子接口 / bond 落在桥里的形态。 */
++	brdev = airoha_ppe_sl_bridge(skb->dev);
++	if (!brdev) {
+ 		bridge_dbg_sl_noport++;
++		/* 只在前若干次把设备名打出来，便于判定是"真没桥"还是"桥没找对"。
++		 */
++		if (bridge_sl_trace && bridge_dbg_sl_noport <= 8)
++			pr_info("airoha: sl noport dev=%s port=%d master=%d proto=%04x\n",
++				skb->dev->name, netif_is_bridge_port(skb->dev),
++				netif_is_bridge_master(skb->dev),
++				ntohs(skb->protocol));
+ 		return NULL;
+ 	}
+ 
+@@ -1597,11 +1615,10 @@
+ 		bridge_dbg_sl_have++;
+ 		return NULL;
+ 	}
+-	/* 997 在两条退出路径上各有一次 dev_put()，但 FDB 查到的设备不带引用，
+-	 * 必须在这里补 dev_hold()，否则引用计数会被减去一次。
++	/* 1003: br_fdb_find_port_rcu() 内部已经 dev_hold()，这里不能再 hold 一次。
++	 * 之前多 hold 的那一份没有任何 dev_put 配对，每条学成的流都会泄露一个
++	 * netdev 引用，网桥/端口就永远删不掉。引用由本函数在用完后自行释放。
+ 	 */
+-	dev_hold(out);
+-
+ 	memcpy(&data.eth, eh, ETH_HLEN);
+ 	if (vid) {
+ 		struct airoha_gdm_dev *og = netdev_priv(out);
+@@ -1626,6 +1643,8 @@
+ 	err = airoha_ppe_foe_entry_prepare(eth, &hwe, out,
+ 					   PPE_PKT_TYPE_BRIDGE, &data, 0, 0,
+ 					   &egress);
++	/* 1003: out 的引用来自 br_fdb_find_port_rcu()，用完即还，成功失败都还。 */
++	dev_put(out);
+ 	if (err) {
+ 		bridge_dbg_sl_fail++;
+ 		return NULL;

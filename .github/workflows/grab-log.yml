@@ -20,10 +20,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run view 47758122033 --log-failed > /tmp/f.log 2>&1 || true
+          gh run view 47795876032 --log-failed > /tmp/f.log 2>&1 || true
           wc -c /tmp/f.log
           if [ $(wc -c < /tmp/f.log) -lt 1000 ]; then
-            gh run view 47758122033 --log > /tmp/f.log 2>&1 || true
+            gh run view 47795876032 --log > /tmp/f.log 2>&1 || true
           fi
           wc -c /tmp/f.log
           {
@@ -36,5 +36,5 @@ jobs:
           git config user.name "ci-bot"
           git config user.email "ci-bot@example.com"
           git add ci-last-failure.txt
-          git commit -m "ci: capture failure log of run 47758122033" || exit 0
+          git commit -m "ci: capture failure log of run 47795876032" || exit 0
           git push

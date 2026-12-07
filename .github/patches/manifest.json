@@ -86,5 +86,9 @@
   {
     "name": "999f-bridge-selflearn-proto.patch",
     "sha256": "de39e24e352e542c8485da266e49b920fb14205091cb3ff13882e7a2271481c8"
+  },
+  {
+    "name": "999g-bridge-mcast-portag.patch",
+    "sha256": "ffafa751b4c0babccd1d691263b5239ba6d17b60d9bc1c26f7f1b116f433f2cd"
   }
 ]

@@ -1,352 +1,1096 @@
-=== TAIL 250 ===
-build (an7583)	Build an7583	2026-12-07T10:36:20.6420654Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6420885Z Applying /tmp/pw/target/linux/airoha/patches-6.18/942-net-airoha-allow-l2-bridge-offload.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6420985Z patching file drivers/net/ethernet/airoha/airoha_eth.h
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421076Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421156Z Hunk #1 succeeded at 588 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421227Z Hunk #2 succeeded at 1277 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421362Z Hunk #3 succeeded at 1294 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421365Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421598Z Applying /tmp/pw/target/linux/airoha/patches-6.18/943-net-airoha-napi-complete-done.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421731Z patching file drivers/net/ethernet/airoha/airoha_eth.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421735Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6421958Z Applying /tmp/pw/target/linux/airoha/patches-6.18/944-net-airoha-bridge-ingress-vlan.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422053Z patching file drivers/net/ethernet/airoha/airoha_eth.h
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422198Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422279Z Hunk #3 succeeded at 448 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422349Z Hunk #4 succeeded at 1335 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422352Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422584Z Applying /tmp/pw/target/linux/airoha/patches-6.18/946-net-airoha-accept-nft-bridge-flows.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422676Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422758Z Hunk #2 succeeded at 1291 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422828Z Hunk #3 succeeded at 1321 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422904Z Hunk #4 succeeded at 1364 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6422979Z Hunk #5 succeeded at 1395 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423048Z Hunk #6 succeeded at 1419 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423126Z Hunk #7 succeeded at 1446 (offset 5 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423129Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423355Z Applying /tmp/pw/target/linux/airoha/patches-6.18/947-net-airoha-accept-nft-bridge-ports.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423461Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423464Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423670Z Applying /tmp/pw/target/linux/airoha/patches-6.18/948-net-airoha-bridge-diag.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423765Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423886Z patching file drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423978Z patching file drivers/net/ethernet/airoha/airoha_eth.h
-build (an7583)	Build an7583	2026-12-07T10:36:20.6423982Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6424230Z Applying /tmp/pw/target/linux/airoha/patches-6.18/949-net-airoha-bridge-diag2.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6424368Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6424379Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6424694Z Applying /tmp/pw/target/linux/airoha/patches-6.18/950-net-airoha-nft-bridge-classify.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6424833Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6424841Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6425136Z Applying /tmp/pw/target/linux/airoha/patches-6.18/951-net-airoha-bridge-hw-diag.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6748304Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6748386Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6748834Z Applying /tmp/pw/target/linux/airoha/patches-6.18/952-net-airoha-bridge-zero-vlan.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749008Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749119Z Hunk #1 succeeded at 1503 (offset 63 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749133Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749438Z Applying /tmp/pw/target/linux/airoha/patches-6.18/953-net-airoha-nft-vlan-host-order.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749572Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749578Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6749864Z Applying /tmp/pw/target/linux/airoha/patches-6.18/954-net-airoha-bridge-lan-no-tag.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750001Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750006Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750224Z Applying /tmp/pw/target/linux/airoha/patches-6.18/960-ppe-bind-rate-2.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750318Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750402Z Hunk #1 succeeded at 263 (offset 115 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750406Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750751Z Applying /tmp/pw/target/linux/airoha/patches-6.18/963-foe-dram-64k-7583.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750855Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6750932Z Hunk #1 succeeded at 134 (offset 71 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751016Z Hunk #2 succeeded at 237 (offset 117 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751105Z Hunk #3 succeeded at 2087 (offset 541 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751108Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751283Z Applying /tmp/pw/target/linux/airoha/patches-6.18/964-bridge-rcu-fdb.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751423Z patching file include/linux/if_bridge.h
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751495Z Hunk #1 succeeded at 190 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751575Z Hunk #2 succeeded at 205 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751649Z patching file net/bridge/br_fdb.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751663Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751894Z Applying /tmp/pw/target/linux/airoha/patches-6.18/980-netfilter-conntrack-buckets-32768.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751995Z patching file net/netfilter/nf_conntrack_core.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6751998Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752178Z Applying /tmp/pw/target/linux/airoha/patches-6.18/981-ppe-attach-diag.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752284Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752363Z Hunk #1 succeeded at 1902 (offset 153 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752446Z Hunk #2 succeeded at 1940 (offset 153 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752529Z Hunk #3 succeeded at 1961 (offset 153 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752532Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752721Z Applying /tmp/pw/target/linux/airoha/patches-6.18/982-bind-rate-derived.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752863Z patching file drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6752870Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753113Z Applying /tmp/pw/target/linux/airoha/patches-6.18/983-ppe-hw-baseline.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753240Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753347Z Hunk #1 succeeded at 246 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753444Z Hunk #2 succeeded at 2113 (offset 51 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753449Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753698Z Applying /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753824Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6753930Z Hunk #1 succeeded at 2093 (offset 567 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754026Z Hunk #2 succeeded at 2155 (offset 567 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754039Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754267Z Applying /tmp/pw/target/linux/airoha/patches-6.18/985-ppe-prebind.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754402Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754531Z Hunk #1 succeeded at 228 with fuzz 1 (offset 143 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754620Z Hunk #2 succeeded at 330 (offset 151 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754700Z Hunk #3 succeeded at 2182 (offset 638 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754704Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6754895Z Applying /tmp/pw/target/linux/airoha/patches-6.18/986-ppe-l2-key-diag.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755000Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755076Z Hunk #1 succeeded at 493 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755159Z Hunk #2 succeeded at 1350 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755162Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755346Z Applying /tmp/pw/target/linux/airoha/patches-6.18/987-ppe-pse-rsv-probe.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755449Z patching file drivers/net/ethernet/airoha/airoha_eth.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755527Z Hunk #1 succeeded at 345 (offset 62 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755611Z Hunk #2 succeeded at 398 (offset 62 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755615Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755842Z Applying /tmp/pw/target/linux/airoha/patches-6.18/988-ppe-nft-bridge-offload-default.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755939Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6755942Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756203Z Applying /tmp/pw/target/linux/airoha/patches-6.18/989-ppe-nft-bridge-only-eth-mangle.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756297Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756380Z Hunk #1 succeeded at 1542 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756462Z Hunk #2 succeeded at 1585 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756465Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756658Z Applying /tmp/pw/target/linux/airoha/patches-6.18/994-ppe-l2-pppoe-session.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756759Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756862Z Hunk #2 succeeded at 648 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6756946Z Hunk #3 succeeded at 1288 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757026Z Hunk #4 succeeded at 1388 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757029Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757210Z Applying /tmp/pw/target/linux/airoha/patches-6.18/995-ppe-l2-selflearn.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757310Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757387Z Hunk #5 succeeded at 1251 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757467Z Hunk #6 succeeded at 1275 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757538Z Hunk #7 succeeded at 1339 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757617Z Hunk #8 succeeded at 1534 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757621Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757817Z Applying /tmp/pw/target/linux/airoha/patches-6.18/996-bridge-egress-encode.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757913Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6757998Z Hunk #2 succeeded at 786 (offset 22 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6758002Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6758186Z Applying /tmp/pw/target/linux/airoha/patches-6.18/998-bridge-egress-vlan.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6758287Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6758389Z Hunk #1 succeeded at 77 with fuzz 2 (offset -8 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6758839Z Hunk #2 succeeded at 843 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6758853Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759087Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999-mt7530-trap-frames-to-conduit.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759168Z patching file drivers/net/dsa/mt7530.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759255Z Hunk #1 succeeded at 3275 (offset 1 line).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759258Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759457Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999b-bridge-vlan-direction.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759560Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759660Z Hunk #1 succeeded at 77 with fuzz 2 (offset -8 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759735Z Hunk #2 succeeded at 861 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759820Z Hunk #3 succeeded at 1483 (offset -6 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6759823Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760028Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999c-bridge-ttl-nondecrement.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760131Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760216Z Hunk #1 succeeded at 95 (offset -8 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760288Z Hunk #2 succeeded at 724 (offset 14 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760292Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760509Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999d-bridge-selflearn-skb-meta.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760604Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760695Z Hunk #1 succeeded at 1423 (offset 1346 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760773Z Hunk #2 succeeded at 1499 (offset 1346 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760786Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6760982Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999e-bridge-selflearn-trace.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761082Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761156Z Hunk #1 succeeded at 133 (offset 108 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761241Z Hunk #2 succeeded at 1491 (offset 1346 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761244Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761564Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999f-bridge-selflearn-proto.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761667Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761749Z Hunk #1 succeeded at 106 (offset 88 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761824Z Hunk #2 succeeded at 1489 (offset 1432 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761907Z Hunk #3 succeeded at 1560 (offset 1443 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761981Z Hunk #4 succeeded at 1592 (offset 1433 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6761984Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762181Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999g-bridge-mcast-portag.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762318Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762398Z Hunk #1 succeeded at 115 (offset 88 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762498Z Hunk #2 succeeded at 287 with fuzz 1 (offset 88 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762502Z 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762704Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch using plaintext: 
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762808Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762880Z Hunk #1 succeeded at 124 (offset 88 lines).
-build (an7583)	Build an7583	2026-12-07T10:36:20.6762954Z Hunk #2 FAILED at 152.
-build (an7583)	Build an7583	2026-12-07T10:36:20.6763022Z Hunk #3 FAILED at 189.
-build (an7583)	Build an7583	2026-12-07T10:36:20.6763082Z Hunk #4 FAILED at 213.
-build (an7583)	Build an7583	2026-12-07T10:36:20.6763263Z 3 out of 4 hunks FAILED -- saving rejects to file drivers/net/ethernet/airoha/airoha_ppe.c.rej
-build (an7583)	Build an7583	2026-12-07T10:36:20.6763475Z Patch failed!  Please fix /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch!
-build (an7583)	Build an7583	2026-12-07T10:36:20.6763809Z make[4]: *** [Makefile:26: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.prepared_0cf26c6dd23f1ace0d6ff85dc9966f8a] Error 1
-build (an7583)	Build an7583	2026-12-07T10:36:20.6763916Z make[4]: Leaving directory '/tmp/pw/target/linux/airoha'
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764001Z make[3]: *** [Makefile:12: compile] Error 2
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764099Z make[3]: Leaving directory '/tmp/pw/target/linux'
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764181Z time: target/linux/compile#7.61#3.82#4.72
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764263Z     ERROR: target/linux failed to build.
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764368Z make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764453Z make[2]: Leaving directory '/tmp/pw'
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764664Z make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764741Z make[1]: Leaving directory '/tmp/pw'
-build (an7583)	Build an7583	2026-12-07T10:36:20.6764844Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
-build (an7583)	Build an7583	2026-12-07T10:36:20.6790973Z ##[error]step step13 rc=2 :: patching file drivers/net/dsa/mt7530.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 3275 (offset 1 line).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999b-bridge-vlan-direction.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 77 with fuzz 2 (offset -8 lines).
-build (an7583)	Build an7583	Hunk #2 succeeded at 861 (offset 14 lines).
-build (an7583)	Build an7583	Hunk #3 succeeded at 1483 (offset -6 lines).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999c-bridge-ttl-nondecrement.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 95 (offset -8 lines).
-build (an7583)	Build an7583	Hunk #2 succeeded at 724 (offset 14 lines).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999d-bridge-selflearn-skb-meta.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 1423 (offset 1346 lines).
-build (an7583)	Build an7583	Hunk #2 succeeded at 1499 (offset 1346 lines).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999e-bridge-selflearn-trace.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 133 (offset 108 lines).
-build (an7583)	Build an7583	Hunk #2 succeeded at 1491 (offset 1346 lines).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999f-bridge-selflearn-proto.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 106 (offset 88 lines).
-build (an7583)	Build an7583	Hunk #2 succeeded at 1489 (offset 1432 lines).
-build (an7583)	Build an7583	Hunk #3 succeeded at 1560 (offset 1443 lines).
-build (an7583)	Build an7583	Hunk #4 succeeded at 1592 (offset 1433 lines).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999g-bridge-mcast-portag.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 115 (offset 88 lines).
-build (an7583)	Build an7583	Hunk #2 succeeded at 287 with fuzz 1 (offset 88 lines).
-build (an7583)	Build an7583	
-build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch using plaintext: 
-build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-build (an7583)	Build an7583	Hunk #1 succeeded at 124 (offset 88 lines).
-build (an7583)	Build an7583	Hunk #2 FAILED at 152.
-build (an7583)	Build an7583	Hunk #3 FAILED at 189.
-build (an7583)	Build an7583	Hunk #4 FAILED at 213.
-build (an7583)	Build an7583	3 out of 4 hunks FAILED -- saving rejects to file drivers/net/ethernet/airoha/airoha_ppe.c.rej
-build (an7583)	Build an7583	Patch failed!  Please fix /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch!
-build (an7583)	Build an7583	make[4]: *** [Makefile:26: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.prepared_0cf26c6dd23f1ace0d6ff85dc9966f8a] Error 1
-build (an7583)	Build an7583	make[4]: Leaving directory '/tmp/pw/target/linux/airoha'
-build (an7583)	Build an7583	make[3]: *** [Makefile:12: compile] Error 2
-build (an7583)	Build an7583	make[3]: Leaving directory '/tmp/pw/target/linux'
-build (an7583)	Build an7583	time: target/linux/compile#7.61#3.82#4.72
+m packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4542295Z Installing package 'python-attrs' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4542698Z Installing package 'python-hatch-fancy-pypi-readme' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4543095Z Installing package 'python-augeas' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4543674Z Installing package 'python-automat' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4544046Z Installing package 'python-awesomeversion' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4544397Z Installing package 'python-awscli' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4544735Z Installing package 'python-botocore' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4545077Z Installing package 'python-jmespath' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4545406Z Installing package 'python-docutils' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4545728Z Installing package 'python-rsa' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4546054Z Installing package 'python-pyasn1' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4546393Z Installing package 'python-s3transfer' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4546740Z Installing package 'python-babel' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4547068Z Installing package 'python-bcrypt' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4547394Z Installing package 'python-ble2mqtt' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4547726Z Installing package 'python-bleak' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4548060Z Installing package 'python-dbus-fast' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4548576Z Installing package 'python-boto3' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4548940Z Installing package 'python-cached-property' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4549308Z Installing package 'python-cachelib' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4549670Z Installing package 'python-cachetools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4550018Z Installing package 'python-constantly' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4550356Z Installing package 'python-crcmod' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4550704Z Installing package 'python-cryptodomex' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4551161Z Installing package 'python-curl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4551491Z Installing package 'python-distro' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4551811Z Installing package 'python-docopt' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4552136Z Installing package 'python-dotenv' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4552457Z Installing package 'python-evdev' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4552786Z Installing package 'python-execnet' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4553600Z Installing package 'python-expandvars' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4553980Z Installing package 'python-flask-babel' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4554336Z Installing package 'python-flask-login' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4554701Z Installing package 'python-flask-seasurf' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4555077Z Installing package 'python-flask-session' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4555439Z Installing package 'python-fnv-hash-fast' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4555787Z Installing package 'python-fnvhash' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4556123Z Installing package 'python-gevent' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4556480Z Installing package 'python-zope-interface' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4556834Z Installing package 'python-gmpy2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4557156Z Installing package 'python-gnupg' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:12.4557523Z Installing package 'python-hyperlink' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4136730Z Installing package 'python-ifaddr' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4137544Z Installing package 'python-incremental' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4138183Z Installing package 'python-iniconfig' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4138805Z Installing package 'python-jsonschema' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4139540Z Installing package 'python-jsonschema-specifications' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4140296Z Installing package 'python-referencing' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4140911Z Installing package 'python-rpds-py' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4141525Z Installing package 'python-libmodbus' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4142159Z Installing package 'python-libpass' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4142753Z Installing package 'python-lru-dict' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4143519Z Installing package 'python-maxminddb' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4144116Z Installing package 'python-mutagen' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4144698Z Installing package 'python-networkx' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4145289Z Installing package 'python-orjson' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4145867Z Installing package 'python-outcome' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4146441Z Installing package 'python-pexpect' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4147045Z Installing package 'python-ptyprocess' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4147646Z Installing package 'python-pika' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4148202Z Installing package 'python-pip' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4148772Z Installing package 'python-protobuf' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4149367Z Installing package 'python-psycopg2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4149940Z Installing package 'python-py' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4150549Z Installing package 'python-pyasn1-modules' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4151187Z Installing package 'python-pybind11' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4151810Z Installing package 'python-pycares' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4152166Z Installing package 'python-pycrate' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4152718Z Installing package 'python-pyfuse3' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4153052Z Installing package 'python-trio' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4153737Z Installing package 'python-sniffio' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4154105Z Installing package 'python-sortedcontainers' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4154471Z Installing package 'python-pygments' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4154797Z Installing package 'python-pyodbc' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4155160Z Installing package 'python-pyopenssl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4155678Z Installing package 'python-pyotp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4156013Z Installing package 'python-pypubsub' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4156339Z Installing package 'python-pyroute2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4156687Z Installing package 'python-pyrsistent' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4157021Z Installing package 'python-pytest' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4157375Z Installing package 'python-pytest-forked' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4157755Z Installing package 'python-pytest-xdist' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4158099Z Installing package 'python-pyudev' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4158423Z Installing package 'python-pyusb' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4158752Z Installing package 'python-rtslib-fb' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4159098Z Installing package 'python-ruamel-yaml' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4159460Z Installing package 'python-schedule' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4159791Z Installing package 'python-selinux' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4160125Z Installing package 'python-semanage' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4160461Z Installing package 'python-sentry-sdk' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4160830Z Installing package 'python-service-identity' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4161190Z Installing package 'python-slugify' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4169705Z Installing package 'text-unidecode' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4170240Z Installing package 'python-sqlalchemy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4170635Z Installing package 'python-texttable' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4171022Z Installing package 'python-tornado' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4171357Z Installing package 'python-twisted' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4171680Z Installing package 'python-ubus' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4171997Z Installing package 'python-uci' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4172335Z Installing package 'python-websockets' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4172703Z Installing package 'python-xmltodict' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4173064Z Installing package 'python-zeroconf' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4173636Z Installing package 'python-zope-event' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4173971Z Installing package 'python3-iperf3' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4174299Z Installing package 'python3-packages' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4174627Z Installing package 'q' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4174912Z Installing package 'qbee-agent' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4175226Z Installing package 'qbittorrent' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4175553Z Installing package 'qt6tools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4175861Z Installing package 'qt6base' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4176335Z Installing package 'qBittorrent-Enhanced-Edition' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4177022Z Installing package 'qcsuper' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4177536Z Installing package 'qemu' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4178085Z Installing package 'spice-protocol' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4178651Z Installing package 'spice' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4179164Z Installing package 'quectel-cm' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4179728Z Installing package 'quectel-qmi-wwan' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4180325Z Installing package 'quectel-timesync' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4180878Z Installing package 'quickjs' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4181404Z Installing package 'quickjspp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4182198Z Installing package 'quota' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4182736Z Installing package 'radicale3' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4183493Z Installing package 'vobject' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4184027Z Installing package 'radius-mac' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4184583Z Installing package 'radsecproxy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4185130Z Installing package 'rapidjson' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4185649Z Installing package 'ratched' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4186177Z Installing package 'ratechecker' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4187012Z Installing package 'ratelimit' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4187534Z Installing package 'rclone' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4188043Z Installing package 'rclone-ng' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4188616Z Installing package 'rclone-webui-react' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4189189Z Installing package 'readsb' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4189682Z Installing package 'reaver' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4190188Z Installing package 'redis' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4190698Z Installing package 'redsocks2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4191219Z Installing package 'relayctl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4191743Z Installing package 'remserial' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4192259Z Installing package 'reptyr' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4192785Z Installing package 'respondd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4193477Z Installing package 'restic' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4194045Z Installing package 'restic-rest-server' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4194623Z Installing package 'rhash' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4195141Z Installing package 'ripe-atlas' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4195670Z Installing package 'ripgrep' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4196173Z Installing package 'rlwrap' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4196684Z Installing package 'rng-tools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4197207Z Installing package 'rp-pppoe' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4197753Z Installing package 'rpcd-mod-lxc' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4198301Z Installing package 'RPi.GPIO' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4198801Z Installing package 'rsyslog' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4199312Z Installing package 'rtklib' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4199824Z Installing package 'rtl-ais' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4200120Z Installing package 'rtl_433' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4200416Z Installing package 'rtorrent' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4200709Z Installing package 'xmlrpc-c' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4201011Z Installing package 'rtp2httpd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4201314Z Installing package 'rtpmidid' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4201596Z Installing package 'rtty' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4201866Z Installing package 'ruby' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4202157Z Installing package 'rust-bindgen' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4202496Z Installing package 'rustdesk-server' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4202827Z Installing package 'safe-search' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4203332Z Installing package 'samplicator' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4203705Z Installing package 'scapy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4204015Z Installing package 'schroot' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4204299Z Installing package 'screen' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4204589Z Installing package 'scutclient' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4204883Z Installing package 'sedutil' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4205183Z Installing package 'selinux-python' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4205492Z Installing package 'setools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4205788Z Installing package 'semodule-utils' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4206085Z Installing package 'sendat' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4206366Z Installing package 'ser2net' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4206669Z Installing package 'serialconsole' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4206979Z Installing package 'setserial' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4207438Z Installing package 'sexpect' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4207730Z Installing package 'shadow-tls' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4208050Z Installing package 'shadowsocks-rust' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4208373Z Installing package 'ShadowVPN' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4208681Z Installing package 'shairport-sync' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4208986Z Installing package 'shunt' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4209311Z Installing package 'simple-captive-portal' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4209763Z Installing package 'luci-lib-ip' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:13.4210071Z Installing package 'simple-obfs' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4210372Z Installing package 'sing-box' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4210661Z Installing package 'sipcalc' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4210947Z Installing package 'sispmctl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4211246Z Installing package 'slide-switch' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4211565Z Installing package 'slirp4netns' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4211863Z Installing package 'smartdns' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4212164Z Installing package 'smartmontools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4212468Z Installing package 'smcroute' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4212756Z Installing package 'smstools3' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4213046Z Installing package 'snapcast' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4213545Z Installing package 'snowflake' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4213848Z Installing package 'sockread' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4214163Z Installing package 'softethervpn' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4214485Z Installing package 'softethervpn5' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4214796Z Installing package 'softflowd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4215086Z Installing package 'sox_ng' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4215371Z Installing package 'wavpack' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4215665Z Installing package 'spawn-fcgi' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4215981Z Installing package 'speedtest-go' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4216324Z Installing package 'speedtest-netperf' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4216662Z Installing package 'speedtestcpp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4216965Z Installing package 'speexdsp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4217260Z Installing package 'spi-tools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4217548Z Installing package 'spoofer' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4217834Z Installing package 'spotifyd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4218130Z Installing package 'sqm-scripts' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4218454Z Installing package 'squashfs-tools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4218774Z Installing package 'squeezelite' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4219104Z Installing package 'squid' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:13.4219418Z Installing package 'sscep' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4446350Z Installing package 'ssdeep' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4447047Z Installing package 'sshfs' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4447595Z Installing package 'sshpass' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4448133Z Installing package 'sshtunnel' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4448656Z Installing package 'sslh' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4449172Z Installing package 'sstp-client' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4449802Z Installing package 'static-neighbor-reports' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4450417Z Installing package 'stlink' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4450945Z Installing package 'stm32flash' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4451461Z Installing package 'stress-ng' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4452010Z Installing package 'strongswan' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4452533Z Installing package 'stubby' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4453025Z Installing package 'stunnel' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4453714Z Installing package 'sub-web' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4454239Z Installing package 'subconverter' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4454790Z Installing package 'toml11' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4455602Z Installing package 'subversion' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4456115Z Installing package 'sumo' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4456610Z Installing package 'sunwait' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4457120Z Installing package 'supervisor' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4457633Z Installing package 'swanmon' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4458127Z Installing package 'swgp-go' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4458665Z Installing package 'switchdev-poller' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4459232Z Installing package 'syncthing' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4459968Z Installing package 'syslog-ng' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4460474Z Installing package 'sysstat' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4461030Z Installing package 'sysuh3c' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4461641Z Installing package 'tac_plus' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4461959Z Installing package 'tailscale' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4462249Z Installing package 'tang' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4462570Z Installing package 'taskwarrior' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4462863Z Installing package 'tayga' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4463343Z Installing package 'tcfilter' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4463783Z Installing package 'tcp-in-udp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4464089Z Installing package 'tcping' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4464373Z Installing package 'tcpproxy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4464664Z Installing package 'tcpreplay' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4464950Z Installing package 'tcsh' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4465242Z Installing package 'telegraf' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4465543Z Installing package 'telldus-core' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4465859Z Installing package 'telldus-mqtt' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4466162Z Installing package 'telnet-bsd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4466454Z Installing package 'tessdata' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4466739Z Installing package 'tesseract' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4467035Z Installing package 'tgt' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4467317Z Installing package 'tinyfecvpn' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4467614Z Installing package 'tinyionice' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4467924Z Installing package 'tinymembench' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4468246Z Installing package 'tinyportmapper' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4468561Z Installing package 'tinyproxy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4468847Z Installing package 'tio' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4469114Z Installing package 'tmate' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4469423Z Installing package 'tmate-ssh-server' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4469735Z Installing package 'tmux' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4470007Z Installing package 'tor-hs' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4470287Z Installing package 'torsocks' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4470586Z Installing package 'tracertools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4470907Z Installing package 'trafficshaper' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4471220Z Installing package 'transfer' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4471518Z Installing package 'transmission' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4471877Z Installing package 'transmission-web-control' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4472234Z Installing package 'travelmate' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4472523Z Installing package 'tree' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4472792Z Installing package 'trojan' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4473070Z Installing package 'ts-node' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4473552Z Installing package 'ttyd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4473840Z Installing package 'ttymidi-sysex' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4474162Z Installing package 'tuic-client' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4474465Z Installing package 'tuic-server' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4474767Z Installing package 'tunneldigger' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4475109Z Installing package 'tunneldigger-broker' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4475644Z Installing package 'tvheadend' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4475931Z Installing package 'u2pnpd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4476203Z Installing package 'ua2f' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4476469Z Installing package 'uacme' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4476745Z Installing package 'uanytun' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4477020Z Installing package 'uci2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4477317Z Installing package 'udhcpsnoop' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4477612Z Installing package 'udns' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4478079Z Installing package 'udp-broadcast-relay-redux' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4478427Z Installing package 'udp2raw' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4478723Z Installing package 'udphp-client' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4479029Z Installing package 'udpspeeder' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4479324Z Installing package 'udptunnel' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4479615Z Installing package 'udpxy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4479896Z Installing package 'ufp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4480179Z Installing package 'uhubctl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4480452Z Installing package 'ulogd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4480726Z Installing package 'umurmur' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4481009Z Installing package 'uneighbord' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4481300Z Installing package 'unifdef' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4481582Z Installing package 'unrar' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4481861Z Installing package 'uplinkdns' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4482157Z Installing package 'upmpdcli' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4482443Z Installing package 'upx' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4482712Z Installing package 'uradvd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4482992Z Installing package 'usbip' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4483591Z Installing package 'uspot' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4483877Z Installing package 'usteer' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4484165Z Installing package 'ustreamer' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4484444Z Installing package 'uuid' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4484720Z Installing package 'uvcdynctrl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4485019Z Installing package 'uvol' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4485372Z Installing package 'v2ray-core' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4485924Z Installing package 'v2ray-plugin' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4486460Z Installing package 'v2raya' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4486974Z Installing package 'v4l2camera' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4487524Z Installing package 'v4l2loopback' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4488084Z Installing package 'v4l2rtspserver' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4488634Z Installing package 'v4l2tools' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4489136Z Installing package 'valkey' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4489634Z Installing package 'vallumd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4490124Z Installing package 'vlmcsd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4490632Z Installing package 'vnstat2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4491130Z Installing package 'vpnc' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4491621Z Installing package 'vsftpd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4492116Z Installing package 'vzlogger' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4492628Z Installing package 'wakeonlan' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4493311Z Installing package 'watchcat' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4493818Z Installing package 'wavemon' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4494332Z Installing package 'websocketpp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4494938Z Installing package 'webui-aria2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4495457Z Installing package 'weechat' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4495948Z Installing package 'wfb-ng' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4496473Z Installing package 'wg-installer' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4496991Z Installing package 'wgsd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4497458Z Installing package 'which' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4498163Z Installing package 'whois' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4498725Z Installing package 'wifi-chipset-detect' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4499327Z Installing package 'wifi-presence' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4499866Z Installing package 'wifidog' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4500393Z Installing package 'wifischedule' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4500932Z Installing package 'wifitoggle' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4501433Z Installing package 'wipe' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4501903Z Installing package 'wsdd2' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4502664Z Installing package 'xdg-dbus-proxy' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4503376Z Installing package 'xfrpc' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4503872Z Installing package 'xfsprogs' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4504382Z Installing package 'xkcptun' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4504873Z Installing package 'xl2tpd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4505384Z Installing package 'xray-plugin' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4505953Z Installing package 'xtables-addons' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4506529Z Installing package 'xupnpd' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4507028Z Installing package 'yajl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4507504Z Installing package 'yara' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4507994Z Installing package 'yggdrasil' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4508548Z Installing package 'yggdrasil-jumper' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4509088Z Installing package 'ykdl' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4509566Z Installing package 'you-get' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4510060Z Installing package 'yq' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4510531Z Installing package 'yt-dlp' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4511027Z Installing package 'zabbix' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4511520Z Installing package 'zerotier' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4512083Z Installing package 'zile' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4512551Z Installing package 'zlog' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4513028Z Installing package 'znc' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4513660Z Installing package 'zsh' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4514130Z Installing package 'ztdns' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4514635Z Installing package 'zyxel-reset' from packages
+build (an7583)	Build an7583	2026-12-07T10:43:14.4515140Z Installing package 'luci' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4515597Z Installing all packages from feed luci.
+build (an7583)	Build an7583	2026-12-07T10:43:14.4516085Z Installing package 'luci-light' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4516599Z Installing package 'luci-proto-ipv6' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4517150Z Installing package 'luci-app-firewall' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4517732Z Installing package 'luci-mod-admin-full' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4518297Z Installing package 'luci-mod-status' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4518828Z Installing package 'luci-mod-system' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4519369Z Installing package 'luci-mod-network' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4519900Z Installing package 'luci-lib-uqr' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4520420Z Installing package 'luci-proto-ppp' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4520996Z Installing package 'luci-theme-bootstrap' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4521566Z Installing package 'rpcd-mod-rrdns' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4522161Z Installing package 'luci-app-package-manager' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4522772Z Installing package 'luci-app-3cat' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4523488Z Installing package 'luci-app-3ginfo-lite' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4524217Z Installing package 'luci-app-acl' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4524580Z Installing package 'luci-app-acme' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4524893Z Installing package 'luci-app-adblock' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4525221Z Installing package 'luci-app-adblock-fast' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4525557Z Installing package 'luci-app-adguardhome' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4525905Z Installing package 'luci-app-advanced-reboot' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4526252Z Installing package 'luci-app-airplay2' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4526561Z Installing package 'luci-compat' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:14.4527144Z Installing package 'luci-lua-runtime' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0907744Z Installing package 'luci-lib-base' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0908400Z Installing package 'luci-lib-jsonc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0908953Z Installing package 'ucode-mod-lua' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0909492Z Installing package 'luci-app-amule' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0910051Z Installing package 'luci-app-antiblock' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0910668Z Installing package 'luci-app-apinger' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0911588Z Installing package 'luci-app-appfilter' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0912142Z Installing package 'luci-app-aria2' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0912681Z Installing package 'luci-app-arpbind' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0913483Z Installing package 'luci-app-attendedsysupgrade' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0914139Z Installing package 'luci-app-autoreboot' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0914717Z Installing package 'luci-app-babeld' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0915278Z Installing package 'luci-app-banip' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0915808Z Installing package 'luci-app-bcp38' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0916397Z Installing package 'luci-app-bitsrunlogin-go' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0917006Z Installing package 'luci-app-bmx7' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0917537Z Installing package 'luci-app-cd8021x' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0918080Z Installing package 'luci-app-chrony' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0918643Z Installing package 'luci-app-cifs-mount' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0919216Z Installing package 'luci-app-clamav' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0919776Z Installing package 'luci-app-cloudflared' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0920354Z Installing package 'luci-app-commands' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0920923Z Installing package 'luci-app-coovachilli' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0921496Z Installing package 'luci-app-cpufreq' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0922044Z Installing package 'luci-app-cpulimit' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0922914Z Installing package 'luci-app-crowdsec-firewall-bouncer' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0923647Z Installing package 'luci-app-csshnpd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0923971Z Installing package 'luci-app-dae' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0924270Z Installing package 'luci-app-daed' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0924564Z Installing package 'luci-app-dawn' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0924850Z Installing package 'luci-app-ddns' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0925153Z Installing package 'luci-app-ddns-go' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0925466Z Installing package 'luci-app-diskman' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0925785Z Installing package 'luci-app-docker' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0926105Z Installing package 'luci-app-dockerman' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0926455Z Installing package 'luci-app-dufs' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0926764Z Installing package 'luci-app-dump1090' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0927079Z Installing package 'luci-app-email' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0927387Z Installing package 'luci-app-eoip' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0927688Z Installing package 'luci-app-eqos' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0927985Z Installing package 'luci-app-example' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0928313Z Installing package 'luci-app-fancontrol' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0928651Z Installing package 'luci-app-filebrowser' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0929015Z Installing package 'luci-app-filebrowser-go' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0929376Z Installing package 'luci-app-filemanager' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0929692Z Installing package 'luci-app-frpc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0929990Z Installing package 'luci-app-frps' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0930289Z Installing package 'luci-app-fwknopd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0930593Z Installing package 'luci-app-gost' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0930889Z Installing package 'luci-app-hd-idle' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0931203Z Installing package 'luci-app-homeproxy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0931761Z Installing package 'luci-app-https-dns-proxy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0932115Z Installing package 'luci-app-ipsec-vpnd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0932472Z Installing package 'luci-app-irqbalance' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0932816Z Installing package 'luci-app-k3screenctrl' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0933422Z Installing package 'luci-app-keepalived' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0933762Z Installing package 'luci-app-ksmbd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0934083Z Installing package 'luci-app-ledtrig-rssi' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0934436Z Installing package 'luci-app-ledtrig-switch' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0934945Z Installing package 'luci-app-ledtrig-usbport' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0935289Z Installing package 'luci-app-librespeed' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0935612Z Installing package 'luci-app-libreswan' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0935924Z Installing package 'luci-app-lldpd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0936273Z Installing package 'luci-app-lorawan-basicstation' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0936644Z Installing package 'luci-app-lxc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0936965Z Installing package 'luci-app-microsocks' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0937292Z Installing package 'luci-app-minidlna' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0937621Z Installing package 'luci-app-modemband' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0937940Z Installing package 'luci-app-mosquitto' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0938251Z Installing package 'luci-app-msd_lite' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0938605Z Installing package 'luci-app-music-remote-center' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0938968Z Installing package 'luci-app-mwan3' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0939261Z Installing package 'luci-app-n2n' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0939560Z Installing package 'luci-app-natmap' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0939870Z Installing package 'luci-app-netdata' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0940185Z Installing package 'luci-app-nextdns' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0940487Z Installing package 'luci-app-nfs' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0940795Z Installing package 'luci-app-ngrokc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0941110Z Installing package 'luci-app-njitclient' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0941429Z Installing package 'luci-app-nlbwmon' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0941733Z Installing package 'luci-lib-chartjs' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0942028Z Installing package 'luci-app-nps' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0942309Z Installing package 'luci-app-nut' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0942607Z Installing package 'luci-app-ocserv' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0942906Z Installing package 'luci-app-oled' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0943404Z Installing package 'luci-app-olsr' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0943731Z Installing package 'luci-app-olsr-services' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0944077Z Installing package 'luci-app-olsr-viz' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0944391Z Installing package 'luci-app-omcproxy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0944708Z Installing package 'luci-app-openclash' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0945024Z Installing package 'luci-app-openlist' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0945377Z Installing package 'luci-app-openvpn-server' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0945718Z Installing package 'luci-app-openwisp' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0946025Z Installing package 'luci-app-oscam' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0946327Z Installing package 'luci-app-p910nd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0946636Z Installing package 'luci-app-pagekitec' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0946957Z Installing package 'luci-app-passwall' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0947256Z Installing package 'luci-app-pbr' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0947571Z Installing package 'luci-app-pppoe-relay' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0948042Z Installing package 'luci-app-pppoe-server' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0948643Z Installing package 'luci-app-privoxy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0949215Z Installing package 'luci-app-ps3netsrv' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0949809Z Installing package 'luci-app-qbittorrent' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0950399Z Installing package 'luci-app-qos-legacy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0951172Z Installing package 'luci-app-qosify' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0951733Z Installing package 'luci-app-radicale3' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0952300Z Installing package 'rpcd-mod-rad3-enc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0952849Z Installing package 'luci-app-ramfree' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0953698Z Installing package 'luci-app-rclone' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0954310Z Installing package 'luci-app-rp-pppoe-server' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0954930Z Installing package 'luci-app-rtp2httpd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0955726Z Installing package 'luci-app-rustdesk-server' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0956319Z Installing package 'luci-app-samba4' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0956872Z Installing package 'luci-app-scutclient' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0957457Z Installing package 'luci-app-ser2net' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0958096Z Installing package 'luci-app-sfp-info' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0958649Z Installing package 'luci-app-shunt' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0959207Z Installing package 'luci-app-smartdns' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0959776Z Installing package 'luci-app-sms-tool-js' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0960337Z Installing package 'luci-app-snmpd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0960893Z Installing package 'luci-app-softether' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0961503Z Installing package 'luci-app-softethervpn' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0962099Z Installing package 'luci-app-spotifyd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0962641Z Installing package 'luci-app-sqm' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0963344Z Installing package 'luci-app-squid' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0963912Z Installing package 'luci-app-sshtunnel' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0964485Z Installing package 'luci-app-statistics' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0965135Z Installing package 'luci-app-strongswan-swanctl' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0965771Z Installing package 'luci-app-syncdial' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0966340Z Installing package 'luci-app-syncthing' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0966913Z Installing package 'luci-app-sysuh3c' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0967540Z Installing package 'luci-app-tailscale-community' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0968171Z Installing package 'luci-app-timewol' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0968738Z Installing package 'luci-app-tinyproxy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0969289Z Installing package 'luci-app-tor' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0969847Z Installing package 'luci-app-transmission' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0970448Z Installing package 'luci-app-travelmate' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0971015Z Installing package 'luci-app-ttyd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0971526Z Installing package 'luci-app-ua2f' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0972050Z Installing package 'luci-app-udpxy' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0972588Z Installing package 'luci-app-uhttpd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0973383Z Installing package 'luci-app-unblockneteasemusic' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0974035Z Installing package 'luci-app-unbound' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0974588Z Installing package 'luci-app-upnp' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0975142Z Installing package 'luci-app-usb-printer' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0975727Z Installing package 'luci-app-usteer' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0976294Z Installing package 'luci-app-ustreamer' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0976852Z Installing package 'luci-app-v2raya' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0977387Z Installing package 'luci-app-vlmcsd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0977932Z Installing package 'luci-app-vnstat2' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0978479Z Installing package 'luci-app-vsftpd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0979022Z Installing package 'luci-app-watchcat' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0979606Z Installing package 'luci-app-wechatpush' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0980188Z Installing package 'luci-app-weechat' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0980756Z Installing package 'luci-app-wifihistory' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0981355Z Installing package 'luci-app-wifischedule' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0982110Z Installing package 'luci-app-wol' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0982646Z Installing package 'luci-app-xfrpc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0983364Z Installing package 'luci-app-xinetd' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0983931Z Installing package 'luci-app-xlnetacc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0984488Z Installing package 'luci-app-zerotier' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0985016Z Installing package 'luci-layer2' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0985547Z Installing package 'luci-lib-httpclient' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0986163Z Installing package 'luci-lib-httpprotoutils' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0986975Z Installing package 'luci-lib-ipkg' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0987531Z Installing package 'luci-lib-iptparser' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:16.0988085Z Installing package 'luci-lib-json' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2073383Z Installing package 'luci-mod-battstatus' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2074106Z Installing package 'luci-mod-dashboard' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2074712Z Installing package 'luci-mod-dsl' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2075262Z Installing package 'luci-nginx' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2075794Z Installing package 'luci-plugin-2fa' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2076406Z Installing package 'luci-plugin-auth-example' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2077025Z Installing package 'luci-plugin-csp' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2077605Z Installing package 'luci-plugin-examples' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2078190Z Installing package 'luci-proto-3g' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2078738Z Installing package 'luci-proto-autoip' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2079350Z Installing package 'luci-proto-batman-adv' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2079957Z Installing package 'luci-proto-external' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2080525Z Installing package 'luci-proto-gre' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2081066Z Installing package 'luci-proto-hnet' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2081376Z Installing package 'luci-proto-ipip' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2081687Z Installing package 'luci-proto-mbim' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2082012Z Installing package 'luci-proto-minieap' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2082363Z Installing package 'luci-proto-modemmanager' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2082704Z Installing package 'luci-proto-ncm' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2083013Z Installing package 'luci-proto-nebula' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2083576Z Installing package 'luci-proto-openconnect' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2083959Z Installing package 'luci-proto-openfortivpn' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2084310Z Installing package 'luci-proto-openvpn' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2084642Z Installing package 'luci-proto-pppossh' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2084953Z Installing package 'luci-proto-qmi' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2085259Z Installing package 'luci-proto-quectel' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2085571Z Installing package 'luci-proto-relay' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2085883Z Installing package 'luci-proto-sstp' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2086194Z Installing package 'luci-proto-unet' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2086493Z Installing package 'luci-proto-vpnc' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2086795Z Installing package 'luci-proto-vti' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2087105Z Installing package 'luci-proto-vxlan' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2087428Z Installing package 'luci-proto-wireguard' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2087751Z Installing package 'luci-proto-xfrm' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2088064Z Installing package 'luci-proto-yggdrasil' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2088368Z Installing package 'luci-ssl' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2088660Z Installing package 'luci-ssl-openssl' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2089001Z Installing package 'luci-theme-argon' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2089317Z Installing package 'luci-theme-footstrap' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2089642Z Installing package 'luci-theme-material' from luci
+build (an7583)	Build an7583	2026-12-07T10:43:17.2089949Z Installing package 'ahcpd' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2090234Z Installing all packages from feed routing.
+build (an7583)	Build an7583	2026-12-07T10:43:17.2090812Z Installing package 'babel-pinger' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2091115Z Installing package 'batmand' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2091392Z Installing package 'cjdns' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2091696Z Installing package 'luci-app-cjdns' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2092010Z Installing package 'naywatch' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2092292Z Installing package 'ndppd' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2092590Z Installing package 'ohybridproxy' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2092890Z Installing package 'pimbd' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2093522Z Installing package 'prince' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2093796Z Installing package 'vis' from routing
+build (an7583)	Build an7583	2026-12-07T10:43:17.2094069Z Installing package 'asterisk' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2094382Z Installing all packages from feed telephony.
+build (an7583)	Build an7583	2026-12-07T10:43:17.2094697Z Installing package 'dahdi-tools' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2095009Z Installing package 'dahdi-linux' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2095318Z Installing package 'oslec' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2095612Z Installing package 'libpri' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2095903Z Installing package 'pjproject' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2096203Z Installing package 'iksemel' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2096495Z Installing package 'spandsp' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2096775Z Installing package 'libsrtp' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2097098Z Installing package 'asterisk-chan-dongle' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2097472Z Installing package 'asterisk-chan-lantiq' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2097839Z Installing package 'asterisk-chan-sccp' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2098179Z Installing package 'asterisk-g72x' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2098497Z Installing package 'bcg729' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2098805Z Installing package 'asterisk-opus' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2099104Z Installing package 'baresip' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2099386Z Installing package 're' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2099672Z Installing package 'baresip-apps' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2099974Z Installing package 'coturn' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2100261Z Installing package 'freeswitch' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2100560Z Installing package 'spandsp3' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2100860Z Installing package 'sofia-sip' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2101155Z Installing package 'gsmlib' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2101444Z Installing package 'libctb' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2101776Z Installing package 'signalwire-client-c' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2102098Z Installing package 'libks' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2102426Z Installing package 'freeswitch-mod-bcg729' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2102763Z Installing package 'freetdm' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2103061Z Installing package 'kamailio' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2103589Z Installing package 'libosip2' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2103884Z Installing package 'miax' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2104177Z Installing package 'pcapsipdump' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2104488Z Installing package 'rtpengine' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2104795Z Installing package 'rtpproxy' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2105085Z Installing package 'sipgrep' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2105368Z Installing package 'sipp' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2105649Z Installing package 'siproxd' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2105931Z Installing package 'sngrep' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2106213Z Installing package 'yate' from telephony
+build (an7583)	Build an7583	2026-12-07T10:43:17.2106482Z Installing package 'assimp' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2106746Z Installing all packages from feed video.
+build (an7583)	Build an7583	2026-12-07T10:43:17.2107009Z Installing package 'cage' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2107266Z Installing package 'wlroots' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2107533Z Installing package 'seatd' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2107953Z Installing package 'libxkbcommon' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2108258Z Installing package 'xkeyboard-config' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2108555Z Installing package 'cairo' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2108815Z Installing package 'fribidi' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2109085Z Installing package 'gdk-pixbuf' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2109356Z Installing package 'glm' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2109606Z Installing package 'gtk' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2109860Z Installing package 'harfbuzz' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2110133Z Installing package 'libepoxy' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2110616Z Installing package 'pango' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2110883Z Installing package 'gzdoom' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2111158Z Installing package 'vulkan-loader' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2111438Z Installing package 'zmusic' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2111706Z Installing package 'sdl2-compat' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2111982Z Installing package 'sdl3' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2112241Z Installing package 'kmscon' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2112499Z Installing package 'libtsm' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2112757Z Installing package 'kmscube' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2113025Z Installing package 'plutosvg' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2113604Z Installing package 'plutovg' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2113890Z Installing package 'plymouth' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2114206Z Installing package 'plymouth-plugin-ucode' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2114549Z Installing package 'ucode-mod-plutovg' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2114930Z Installing package 'plymouth-theme-openwrt-demo' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2115302Z Installing package 'ucode-mod-plutosvg' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2115607Z Installing package 'qt5base' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2115907Z Installing package 'qt5graphicaleffects' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2116220Z Installing package 'qt5quick' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2116516Z Installing package 'qt5quick-controls' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2116827Z Installing package 'qt5script' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2117111Z Installing package 'qt5svg' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2117374Z Installing package 'qt5tools' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2117662Z Installing package 'qt5translations' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2117985Z Installing package 'qt5virtualkeyboard' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2118286Z Installing package 'qt6quick' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2118571Z Installing package 'qt6shadertools' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2118859Z Installing package 'qt6svg' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2119144Z Installing package 'qt6translations' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2119441Z Installing package 'sdl2-image' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2119719Z Installing package 'sdl2-mixer' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2119997Z Installing package 'sdl3-doom' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2120269Z Installing package 'sdl3-mixer' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2120541Z Installing package 'sdl3-image' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2120816Z Installing package 'vice' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2121073Z Installing package 'xa' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2121324Z Installing package 'vkmark' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2121595Z Installing package 'vulkan-tools' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2121894Z Installing package 'wayland-utils' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2122177Z Installing package 'weston' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2122441Z Installing package 'wpewebkit' from video
+build (an7583)	Build an7583	2026-12-07T10:43:17.2122777Z Installing package 'airoha-pon-frontends' from pon_drivers
+build (an7583)	Build an7583	2026-12-07T10:43:17.2123365Z Installing all packages from feed pon_drivers.
+build (an7583)	Build an7583	2026-12-07T10:43:17.2123703Z Installing package 'airoha-xpon' from pon_drivers
+build (an7583)	Build an7583	2026-12-07T10:43:17.2124051Z Installing package 'airoha-pon-daemons' from pon_userspace
+build (an7583)	Build an7583	2026-12-07T10:43:17.2124420Z Installing all packages from feed pon_userspace.
+build (an7583)	Build an7583	2026-12-07T10:43:17.2124773Z Installing package 'airoha-pon-debug' from pon_userspace
+build (an7583)	Build an7583	2026-12-07T10:43:17.2125294Z Installing package 'airoha-ponctl' from pon_userspace
+build (an7583)	Build an7583	2026-12-07T10:43:17.2125636Z Installing package 'luci-app-iptv' from pon_userspace
+build (an7583)	Build an7583	2026-12-07T10:43:17.2125974Z Installing package 'luci-app-pon' from pon_userspace
+build (an7583)	Build an7583	2026-12-07T10:43:17.2126353Z == step 11: Fix LuCI page tree cache (installed app menus never show)
+build (an7583)	Build an7583	2026-12-07T10:43:17.2370813Z LuCI dispatcher 已打补丁
+build (an7583)	Build an7583	2026-12-07T10:43:17.2373955Z LuCI 菜单缓存补丁校验通过
+build (an7583)	Build an7583	2026-12-07T10:43:17.2374518Z == step 12: Apply ${{ matrix.config_name }}.config with Aurora theme
+build (an7583)	Build an7583	2026-12-07T10:43:42.8802455Z LuCI 插件页面已移除
+build (an7583)	Build an7583	2026-12-07T10:43:42.8803617Z 已移除交换机 VLAN 菜单
+build (an7583)	Build an7583	2026-12-07T10:43:42.8803833Z 
+build (an7583)	Build an7583	2026-12-07T10:43:42.8804480Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-gui', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8805865Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-opengl', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8807313Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-test', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8808794Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-widgets', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8810267Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-network', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8811736Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-core', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8813312Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-network', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8814636Z WARNING: Makefile 'package/feeds/video/qt6quick/Makefile' has a dependency on 'qt6base-widgets', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8816058Z WARNING: Makefile 'package/feeds/video/qt6svg/Makefile' has a dependency on 'qt6base-gui', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8817457Z WARNING: Makefile 'package/feeds/video/qt6svg/Makefile' has a dependency on 'qt6base-widgets', which does not exist
+build (an7583)	Build an7583	2026-12-07T10:43:42.8818695Z feeds/video/frameworks/qt5/qt5base/Config.in:18:error: recursive dependency detected!
+build (an7583)	Build an7583	2026-12-07T10:43:42.8819850Z feeds/video/frameworks/qt5/qt5base/Config.in:18:	choice <choice> contains symbol PACKAGE_qt5base-gui
+build (an7583)	Build an7583	2026-12-07T10:43:42.8821049Z tmp/.config-package.in:162816:	symbol PACKAGE_qt5base-gui depends on BUILD_qt5base-gui_OPENGL_OPENGLES2
+build (an7583)	Build an7583	2026-12-07T10:43:42.8822413Z feeds/video/frameworks/qt5/qt5base/Config.in:23:	symbol BUILD_qt5base-gui_OPENGL_OPENGLES2 is part of choice <choice>
+build (an7583)	Build an7583	2026-12-07T10:43:42.8824348Z For a resolution refer to Documentation/kbuild/kconfig-language.rst
+build (an7583)	Build an7583	2026-12-07T10:43:42.8825116Z subsection "Kconfig recursive dependency limitations"
+build (an7583)	Build an7583	2026-12-07T10:43:42.8825539Z 
+build (an7583)	Build an7583	2026-12-07T10:43:42.8825881Z tmp/.config-package.in:117656:error: recursive dependency detected!
+build (an7583)	Build an7583	2026-12-07T10:43:42.8826846Z tmp/.config-package.in:117656:	symbol PACKAGE_fwknopd is selected by PACKAGE_luci-app-fwknopd
+build (an7583)	Build an7583	2026-12-07T10:43:42.8827914Z tmp/.config-package.in:75045:	symbol PACKAGE_luci-app-fwknopd depends on FWKNOPD_GPG
+build (an7583)	Build an7583	2026-12-07T10:43:42.8828957Z feeds/packages/net/fwknop/Config.in:5:	symbol FWKNOPD_GPG depends on PACKAGE_fwknopd
+build (an7583)	Build an7583	2026-12-07T10:43:42.8829866Z For a resolution refer to Documentation/kbuild/kconfig-language.rst
+build (an7583)	Build an7583	2026-12-07T10:43:42.8830605Z subsection "Kconfig recursive dependency limitations"
+build (an7583)	Build an7583	2026-12-07T10:43:42.8831019Z 
+build (an7583)	Build an7583	2026-12-07T10:43:42.8831141Z #
+build (an7583)	Build an7583	2026-12-07T10:43:42.8831462Z # configuration written to .config
+build (an7583)	Build an7583	2026-12-07T10:43:42.8831882Z #
+build (an7583)	Build an7583	2026-12-07T10:43:42.8832274Z 选中的设备：
+build (an7583)	Build an7583	2026-12-07T10:43:42.8832716Z CONFIG_TARGET_DEVICE_airoha_an7583_DEVICE_nokia_xg-040g-mf
+build (an7583)	Build an7583	2026-12-07T10:43:42.8833697Z CONFIG_TARGET_DEVICE_airoha_an7583_DEVICE_nokia_xg-040g-mf-ubi
+build (an7583)	Build an7583	2026-12-07T10:43:42.8834306Z CONFIG_LUCI_LANG_zh_Hans=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8834727Z CONFIG_PACKAGE_luci-theme-aurora=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8835201Z CONFIG_PACKAGE_luci-theme-bootstrap=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8835751Z --- tc / sched 相关最终状态：
+build (an7583)	Build an7583	2026-12-07T10:43:42.8836144Z CONFIG_PACKAGE_kmod-sched-core=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8836872Z CONFIG_PACKAGE_kmod-sched-flower=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8837321Z CONFIG_PACKAGE_libxtables=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8837739Z CONFIG_PACKAGE_libbpf=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8838120Z CONFIG_PACKAGE_tc-full=y
+build (an7583)	Build an7583	2026-12-07T10:43:42.8838529Z kernel config: CMA 16MB ok
+build (an7583)	Build an7583	2026-12-07T10:43:42.8838921Z files overlay installed
+build (an7583)	Build an7583	2026-12-07T10:43:42.8839448Z ct zone 23 + flow add narrowed to {lan1,pon0}; wireguard zone removed
+build (an7583)	Build an7583	2026-12-07T10:43:42.8840094Z package config: kmod-nft-fullcone on
+build (an7583)	Build an7583	2026-12-07T10:43:42.8840726Z == step 13: Download sources, compile, collect outputs, and clean all ju
+build (an7583)	Build an7583	2026-12-07T10:47:34.3159164Z make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T10:47:34.3160147Z make[2]: 'conf' is up to date.
+build (an7583)	Build an7583	2026-12-07T10:47:34.3160912Z make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T10:47:34.3161509Z Checking 'python3-dev'... ok.
+build (an7583)	Build an7583	2026-12-07T10:47:34.3161972Z Checking 'python3-setuptools'... ok.
+build (an7583)	Build an7583	2026-12-07T10:47:34.3162442Z Checking 'swig'... ok.
+build (an7583)	Build an7583	2026-12-07T10:47:34.3162885Z time: target/linux/prereq#0.07#0.07#0.13
+build (an7583)	Build an7583	2026-12-07T10:47:34.3163884Z  make[1] tools/flock/compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3164329Z  make[2] -C tools/flock compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3164840Z make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T10:47:34.3165393Z make[2]: 'conf' is up to date.
+build (an7583)	Build an7583	2026-12-07T10:47:34.3165874Z make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T10:47:34.3166414Z  make[1] tools/zstd/compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3166841Z  make[2] -C tools/libdeflate compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3167323Z  make[2] -C tools/zstd compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3167762Z  make[1] tools/download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3168151Z  make[2] -C tools/bc download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3168603Z  make[2] -C tools/autoconf-archive download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3169115Z  make[2] -C tools/autoconf download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3169572Z  make[2] -C tools/automake download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3170023Z  make[2] -C tools/bison download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3170474Z  make[2] -C tools/dosfstools download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3170950Z  make[2] -C tools/cpio download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3171395Z  make[2] -C tools/cmake download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3171850Z  make[2] -C tools/e2fsprogs download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3172315Z  make[2] -C tools/elfutils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3172764Z  make[2] -C tools/erofs-utils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3173397Z  make[2] -C tools/expat download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3173910Z  make[2] -C tools/fakeroot download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3174180Z  make[2] -C tools/findutils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3174447Z  make[2] -C tools/firmware-utils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3174730Z  make[2] -C tools/flex download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3174970Z  make[2] -C tools/gengetopt download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3175218Z  make[2] -C tools/gnulib download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3175469Z  make[2] -C tools/libressl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3175712Z  make[2] -C tools/libtool download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3175954Z  make[2] -C tools/lzma download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3176219Z  make[2] -C tools/m4 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3176470Z  make[2] -C tools/make-ext4fs download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3176724Z  make[2] -C tools/meson download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3176974Z  make[2] -C tools/missing-macros download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3177239Z  make[2] -C tools/mkimage download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3177480Z  make[2] -C tools/mklibs download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3177724Z  make[2] -C tools/mtd-utils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3177971Z  make[2] -C tools/mtools download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3178206Z  make[2] -C tools/ninja download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3178449Z  make[2] -C tools/padjffs2 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3178718Z  make[2] -C tools/patch-image download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3178979Z  make[2] -C tools/patchelf download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3179232Z  make[2] -C tools/pkgconf download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3179472Z  make[2] -C tools/quilt download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3179710Z  make[2] -C tools/squashfs4 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3179960Z  make[2] -C tools/sstrip download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3180208Z  make[2] -C tools/util-linux download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3180739Z  make[2] -C tools/xz download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3180975Z  make[2] -C tools/zip download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3181209Z  make[2] -C tools/zlib download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3181443Z  make[2] -C tools/gmp download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3181670Z  make[2] -C tools/mpc download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3181898Z  make[2] -C tools/mpfr download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3182143Z  make[2] -C tools/libdeflate download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3182395Z  make[2] -C tools/patch download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3182628Z  make[2] -C tools/tar download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3183012Z  make[2] -C tools/zstd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3183522Z  make[2] -C tools/flock download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3183769Z  make[2] -C tools/sed download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3183995Z  make[1] toolchain/download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3184222Z  make[2] -C toolchain/gdb download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3184473Z  make[2] -C toolchain/binutils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3184760Z  make[2] -C toolchain/kernel-headers download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3185083Z  make[2] -C toolchain/fortify-headers download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3185375Z  make[2] -C toolchain/gcc/initial download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3185644Z  make[2] -C toolchain/musl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3185900Z  make[2] -C toolchain/gcc/final download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3186161Z  make[1] package/download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3186405Z  make[2] -C package/boot/uboot-tools download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3186920Z  make[2] -C package/boot/arm-trusted-firmware-airoha download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3187531Z  make[2] -C package/base-files download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3188050Z  make[2] -C package/boot/uboot-airoha download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3188592Z  make[2] -C package/emortal/autocore download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3189213Z  make[2] -C feeds/luci/applications/luci-app-firewall download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3189835Z  make[2] -C feeds/luci/collections/luci download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3190509Z  make[2] -C feeds/luci/applications/luci-app-package-manager download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3191229Z  make[2] -C feeds/luci/modules/luci-base download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3191792Z  make[2] -C feeds/luci/libs/luci-lib-uqr download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3192480Z  make[2] -C feeds/luci/collections/luci-light download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3203569Z  make[2] -C feeds/luci/modules/luci-mod-admin-full download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3204116Z  make[2] -C feeds/luci/modules/luci-mod-network download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3204505Z  make[2] -C feeds/luci/modules/luci-mod-system download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3204867Z  make[2] -C feeds/luci/modules/luci-mod-status download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3205238Z  make[2] -C feeds/luci/protocols/luci-proto-ipv6 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3205602Z  make[2] -C feeds/luci/protocols/luci-proto-ppp download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3205966Z  make[2] -C feeds/luci/themes/luci-theme-bootstrap download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3206347Z  make[2] -C feeds/luci/contrib/package/lucihttp download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3206704Z  make[2] -C feeds/luci/libs/rpcd-mod-luci download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3207081Z  make[2] -C feeds/luci/contrib/package/ucode-mod-html download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3207444Z  make[2] -C feeds/luci/libs/rpcd-mod-rrdns download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3207765Z  make[2] -C feeds/packages/net/cgi-io download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3208100Z  make[2] -C feeds/packages/net/conntrack-tools download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3208443Z  make[2] -C feeds/packages/utils/i2c-tools download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3208931Z  make[2] -C feeds/packages/net/iperf3 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3209564Z  make[2] -C feeds/packages/libs/libnetfilter-cthelper download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3210270Z  make[2] -C feeds/packages/libs/libnetfilter-cttimeout download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3210971Z  make[2] -C feeds/packages/libs/libnetfilter-queue download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3211335Z  make[2] -C feeds/packages/kernel/ovpn-dco download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3211645Z  make[2] -C feeds/packages/net/wget download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3211972Z  make[2] -C feeds/pon_drivers/airoha-pon-frontends download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3212344Z  make[2] -C feeds/pon_userspace/airoha-pon-daemons download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3212966Z  make[2] -C feeds/pon_drivers/airoha-xpon download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3213561Z  make[2] -C feeds/pon_userspace/airoha-pon-debug download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3214175Z  make[2] -C feeds/pon_userspace/airoha-ponctl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3214789Z  make[2] -C feeds/pon_userspace/luci-app-pon download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3215379Z  make[2] -C package/firmware/linux-firmware download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3215966Z  make[2] -C package/firmware/wireless-regdb download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3216607Z  make[2] -C package/firmware/znxt-zn515-mt7916-eeprom download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3221082Z  make[2] -C package/kernel/gpio-button-hotplug download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3221754Z  make[2] -C package/kernel/linux download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3222295Z  make[2] -C package/kernel/mac80211 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3222905Z  make[2] -C package/kernel/mt76 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3223676Z  make[2] -C package/libs/elfutils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3224225Z  make[2] -C package/libs/gmp download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3224727Z  make[2] -C package/libs/jansson download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3225241Z  make[2] -C package/libs/libbpf download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3225748Z  make[2] -C package/libs/libjson-c download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3226275Z  make[2] -C package/libs/libmnl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3226844Z  make[2] -C package/libs/libnetfilter-conntrack download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3227494Z  make[2] -C package/libs/libnfnetlink download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3228040Z  make[2] -C package/libs/libnftnl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3228564Z  make[2] -C package/libs/libnl-tiny download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3229077Z  make[2] -C package/libs/libpcap download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3229571Z  make[2] -C package/libs/libubox download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3230063Z  make[2] -C package/libs/nettle download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3230576Z  make[2] -C package/libs/openssl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3231061Z  make[2] -C package/libs/pcre2 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3231560Z  make[2] -C package/libs/toolchain download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3232088Z  make[2] -C package/libs/uclient download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3232597Z  make[2] -C package/libs/udebug download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3233514Z  make[2] -C package/libs/ustream-ssl download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3234057Z  make[2] -C package/libs/zlib download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3234562Z  make[2] -C package/luci-theme-aurora download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3235128Z  make[2] -C package/network/config/firewall4 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3235702Z  make[2] -C package/network/config/netifd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3236073Z  make[2] -C package/network/config/wifi-scripts download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3236435Z  make[2] -C package/network/ipv6/odhcp6c download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3236763Z  make[2] -C package/network/services/dnsmasq download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3237093Z  make[2] -C package/network/services/dropbear download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3237427Z  make[2] -C package/network/services/hostapd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3237747Z  make[2] -C package/network/services/odhcpd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3238071Z  make[2] -C package/network/services/ppp download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3238404Z  make[2] -C package/network/services/shellsync download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3238734Z  make[2] -C package/network/services/uhttpd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3239049Z  make[2] -C package/network/utils/ethtool download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3239394Z  make[2] -C package/network/utils/fullconenat-nft download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3239739Z  make[2] -C package/network/utils/iproute2 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3240064Z  make[2] -C package/network/utils/iptables download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3240381Z  make[2] -C package/network/utils/iw download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3240745Z  make[2] -C package/network/utils/iwinfo download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3241217Z  make[2] -C package/boot/arm-trusted-firmware-airoha download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3241582Z  make[2] -C package/network/utils/nftables download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3241905Z  make[2] -C package/network/utils/tcpdump download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3244482Z  make[2] -C package/system/apk download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3244842Z  make[2] -C package/system/ca-certificates download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3245166Z  make[2] -C package/system/fstools download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3245452Z  make[2] -C package/system/fwtool download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3245728Z  make[2] -C package/system/mtd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3246045Z  make[2] -C package/system/openwrt-keyring download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3246360Z  make[2] -C package/system/procd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3246647Z  make[2] -C package/system/rpcd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3247105Z  make[2] -C package/system/ubox download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3247374Z  make[2] -C package/system/ubus download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3247667Z  make[2] -C package/network/utils/iproute2 download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3247997Z  make[2] -C package/system/uci download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3248287Z  make[2] -C package/system/urandom-seed download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3248585Z  make[2] -C package/system/urngd download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3248858Z  make[2] -C package/system/usign download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3249136Z  make[2] -C package/utils/busybox download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3249404Z  make[2] -C package/utils/fitblk download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3249683Z  make[2] -C package/utils/jsonfilter download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3249974Z  make[2] -C package/utils/mtd-utils download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3250250Z  make[2] -C package/utils/ucode download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3250506Z  make[1] target/download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3250730Z  make[2] -C target/linux download
+build (an7583)	Build an7583	2026-12-07T10:47:34.3251021Z make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T10:47:34.3251333Z make[2]: 'conf' is up to date.
+build (an7583)	Build an7583	2026-12-07T10:47:34.3251600Z make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T10:47:34.3251883Z  make[1] world
+build (an7583)	Build an7583	2026-12-07T10:47:34.3252074Z  make[2] package/cleanup
+build (an7583)	Build an7583	2026-12-07T10:47:34.3252289Z  make[2] tools/compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3252509Z  make[3] -C tools/libdeflate compile
+build (an7583)	Build an7583	2026-12-07T10:47:34.3252759Z  make[3] -C tools/flock compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6875436Z  make[3] -C tools/zstd compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6876038Z  make[3] -C tools/sed compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6876508Z  make[3] -C tools/patch compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6876956Z  make[3] -C tools/tar compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6877401Z  make[3] -C tools/m4 compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6877907Z  make[3] -C tools/autoconf-archive compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6878469Z  make[3] -C tools/ninja compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6878935Z  make[3] -C tools/xz compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6879369Z  make[3] -C tools/gnulib compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6879713Z  make[3] -C tools/expat compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6880002Z  make[3] -C tools/zlib compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6880282Z  make[3] -C tools/cpio compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6880610Z  make[3] -C tools/lzma compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6880998Z  make[3] -C tools/make-ext4fs compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6881315Z  make[3] -C tools/mtools compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6881620Z  make[3] -C tools/patch-image compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6881954Z  make[3] -C tools/squashfs4 compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6882273Z  make[3] -C tools/sstrip compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6882566Z  make[3] -C tools/zip compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6882856Z  make[3] -C tools/autoconf compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6883370Z  make[3] -C tools/meson compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6883668Z  make[3] -C tools/pkgconf compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6883961Z  make[3] -C tools/lz4 compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6884257Z  make[3] -C tools/missing-macros compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6884588Z  make[3] -C tools/libressl compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6884895Z  make[3] -C tools/automake compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6885207Z  make[3] -C tools/libtool compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6885511Z  make[3] -C tools/dosfstools compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6885819Z  make[3] -C tools/flex compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6886104Z  make[3] -C tools/fakeroot compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6886418Z  make[3] -C tools/gengetopt compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6886752Z  make[3] -C tools/mklibs compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6887468Z  make[3] -C tools/patchelf compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6887783Z  make[3] -C tools/gmp compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6888062Z  make[3] -C tools/bison compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6888346Z  make[3] -C tools/cmake compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6888671Z  make[3] -C tools/bc compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6889042Z  make[3] -C tools/util-linux compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6889350Z  make[3] -C tools/elfutils compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6889651Z  make[3] -C tools/findutils compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6889976Z  make[3] -C tools/mkimage compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6890273Z  make[3] -C tools/mtd-utils compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6890754Z  make[3] -C tools/mpfr compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6891041Z  make[3] -C tools/e2fsprogs compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6891350Z  make[3] -C tools/erofs-utils compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6901118Z  make[3] -C tools/padjffs2 compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6901471Z  make[3] -C tools/quilt compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6901751Z  make[3] -C tools/mpc compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6902242Z  make[3] -C tools/firmware-utils compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6902652Z  make[2] toolchain/compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6902904Z  make[3] -C toolchain/gdb compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6903498Z  make[3] -C toolchain/binutils compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6903959Z  make[3] -C toolchain/fortify-headers compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6904501Z  make[3] -C toolchain/gcc/initial compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6904998Z  make[3] -C toolchain/kernel-headers compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6905469Z  make[3] -C toolchain/musl compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6905898Z  make[3] -C toolchain/gcc/final compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6906358Z  make[2] target/compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6906721Z  make[3] -C target/linux compile
+build (an7583)	Build an7583	2026-12-07T11:42:28.6907146Z     ERROR: target/linux failed to build.
+build (an7583)	Build an7583	2026-12-07T11:42:28.6907857Z make -r world: build failed. Please re-run make with -j1 V=s or V=sc for a higher verbosity level to see what's going on
+build (an7583)	Build an7583	2026-12-07T11:42:28.6908427Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+build (an7583)	Build an7583	2026-12-07T11:42:28.6908794Z make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6909117Z make[2]: 'conf' is up to date.
+build (an7583)	Build an7583	2026-12-07T11:42:28.6909392Z make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6909698Z make[1]: Entering directory '/tmp/pw'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6909961Z make[2]: Entering directory '/tmp/pw'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6910286Z + mkdir -p /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	Build an7583	2026-12-07T11:42:28.6910667Z + cd /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	Build an7583	2026-12-07T11:42:28.6910996Z + mkdir -p bin lib stamp usr/include usr/lib
+build (an7583)	Build an7583	2026-12-07T11:42:28.6911357Z mkdir -p /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/stamp
+build (an7583)	Build an7583	2026-12-07T11:42:28.6911779Z touch /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/.prepared
+build (an7583)	Build an7583	2026-12-07T11:42:28.6912161Z make[3]: Entering directory '/tmp/pw/target/linux'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6912513Z make[4]: Entering directory '/tmp/pw/target/linux/airoha'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6924797Z { stamp=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.kbuild_modules; key="$(printf '%s' 'make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging_dir/host/include -Wall -Wmissing-prototypes -Wstrict-prototypes" CROSS_COMPILE="aarch64-openwrt-linux-musl-" ARCH="arm64" KBUILD_HAVE_NLS=no KBUILD_BUILD_USER="" KBUILD_BUILD_HOST="" KBUILD_BUILD_TIMESTAMP="Mon Nov 16 12:20:54 2026" KBUILD_BUILD_VERSION="0" KBUILD_HOSTLDFLAGS="-L/tmp/pw/staging_dir/host/lib" CONFIG_SHELL="bash" V='\'''\''  cmd_syscalls=  CC="aarch64-openwrt-linux-musl-gcc" KERNELRELEASE=6.18.60 Image dtbs modules' | /tmp/pw/staging_dir/host/bin/mkhash md5)"; [ "$(cat $stamp 2>/dev/null)" = "$key" ] && [ -z "$(find /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 /tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/bin  \( -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.*' ! -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.config' \) -prune -o ! -type d -newer $stamp -print -quit)" ] || { rm -f $stamp;  rm -f /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/vmlinux /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/System.map; make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging_dir/host/include -Wall -Wmissing-prototypes -Wstrict-prototypes" CROSS_COMPILE="aarch64-openwrt-linux-musl-" ARCH="arm64" KBUILD_HAVE_NLS=no KBUILD_BUILD_USER="" KBUILD_BUILD_HOST="" KBUILD_BUILD_TIMESTAMP="Mon Nov 16 12:20:54 2026" KBUILD_BUILD_VERSION="0" KBUILD_HOSTLDFLAGS="-L/tmp/pw/staging_dir/host/lib" CONFIG_SHELL="bash" V=''  cmd_syscalls=  CC="aarch64-openwrt-linux-musl-gcc" KERNELRELEASE=6.18.60 Image dtbs modules && echo "$key" > $stamp; }; }
+build (an7583)	Build an7583	2026-12-07T11:42:28.6937557Z make[5]: Entering directory '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6938114Z   CC      drivers/net/ethernet/airoha/airoha_ppe.o
+build (an7583)	Build an7583	2026-12-07T11:42:28.6938550Z drivers/net/ethernet/airoha/airoha_ppe.c: In function 'airoha_ppe_is_enabled':
+build (an7583)	Build an7583	2026-12-07T11:42:28.6939159Z drivers/net/ethernet/airoha/airoha_ppe.c:288:14: error: 'err' undeclared (first use in this function)
+build (an7583)	Build an7583	2026-12-07T11:42:28.6939718Z   288 |         if (!err && bridge_mcast_portag >= 0 && (data.eth.h_dest[0] & 0x01)) {
+build (an7583)	Build an7583	2026-12-07T11:42:28.6940077Z       |              ^~~
+build (an7583)	Build an7583	2026-12-07T11:42:28.6940610Z drivers/net/ethernet/airoha/airoha_ppe.c:288:14: note: each undeclared identifier is reported only once for each function it appears in
+build (an7583)	Build an7583	2026-12-07T11:42:28.6941451Z drivers/net/ethernet/airoha/airoha_ppe.c:288:50: error: 'data' undeclared (first use in this function); did you mean '_data'?
+build (an7583)	Build an7583	2026-12-07T11:42:28.6942073Z   288 |         if (!err && bridge_mcast_portag >= 0 && (data.eth.h_dest[0] & 0x01)) {
+build (an7583)	Build an7583	2026-12-07T11:42:28.6942459Z       |                                                  ^~~~
+build (an7583)	Build an7583	2026-12-07T11:42:28.6942763Z       |                                                  _data
+build (an7583)	Build an7583	2026-12-07T11:42:28.6943498Z drivers/net/ethernet/airoha/airoha_ppe.c:289:17: error: 'hwe' undeclared (first use in this function)
+build (an7583)	Build an7583	2026-12-07T11:42:28.6944267Z   289 |                 hwe.bridge.ib2 &= ~AIROHA_FOE_IB2_PORT_AG;
+build (an7583)	Build an7583	2026-12-07T11:42:28.6944578Z       |                 ^~~
+build (an7583)	Build an7583	2026-12-07T11:42:28.6944969Z make[11]: *** [scripts/Makefile.build:287: drivers/net/ethernet/airoha/airoha_ppe.o] Error 1
+build (an7583)	Build an7583	2026-12-07T11:42:28.6945517Z make[10]: *** [scripts/Makefile.build:544: drivers/net/ethernet/airoha] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6946141Z make[9]: *** [scripts/Makefile.build:544: drivers/net/ethernet] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6946544Z make[8]: *** [scripts/Makefile.build:544: drivers/net] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6946905Z make[7]: *** [scripts/Makefile.build:544: drivers] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6947459Z make[6]: *** [/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/Makefile:2055: .] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6947996Z make[5]: *** [Makefile:248: __sub-make] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6948610Z make[5]: Leaving directory '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6949365Z make[4]: *** [Makefile:16: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.modules] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6995165Z make[4]: Leaving directory '/tmp/pw/target/linux/airoha'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6995776Z make[3]: *** [Makefile:12: compile] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6996192Z make[3]: Leaving directory '/tmp/pw/target/linux'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6996633Z time: target/linux/compile#1.36#0.51#1.85
+build (an7583)	Build an7583	2026-12-07T11:42:28.6997109Z     ERROR: target/linux failed to build.
+build (an7583)	Build an7583	2026-12-07T11:42:28.6997599Z make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
+build (an7583)	Build an7583	2026-12-07T11:42:28.6997941Z make[2]: Leaving directory '/tmp/pw'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6998436Z make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.6998938Z make[1]: Leaving directory '/tmp/pw'
+build (an7583)	Build an7583	2026-12-07T11:42:28.6999247Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
+build (an7583)	Build an7583	2026-12-07T11:42:28.7054275Z ##[error]step step13 rc=2 ::  make[3] -C toolchain/gcc/initial compile
+build (an7583)	Build an7583	 make[3] -C toolchain/kernel-headers compile
+build (an7583)	Build an7583	 make[3] -C toolchain/musl compile
+build (an7583)	Build an7583	 make[3] -C toolchain/gcc/final compile
+build (an7583)	Build an7583	 make[2] target/compile
+build (an7583)	Build an7583	 make[3] -C target/linux compile
 build (an7583)	Build an7583	    ERROR: target/linux failed to build.
-build (an7583)	Build an7583	make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
-build (an7583)	Build an7583	make[2]: Leaving directory '/tmp/pw'
-build (an7583)	Build an7583	make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
-build (an7583)	Build an7583	make[1]: Leaving directory '/tmp/pw'
-build (an7583)	Build an7583	make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
-build (an7583)	Build an7583	2026-12-07T10:36:20.6796264Z step 13 FAILED rc=2
-build (an7583)	Build an7583	2026-12-07T10:36:20.6865677Z ##[error]Process completed with exit code 2.
-=== GREP ===
-17684:build (an7583)	Build an7583	2026-12-07T10:36:20.6757026Z Hunk #4 succeeded at 1388 (offset 22 lines).
-17686:build (an7583)	Build an7583	2026-12-07T10:36:20.6757210Z Applying /tmp/pw/target/linux/airoha/patches-6.18/995-ppe-l2-selflearn.patch using plaintext: 
-17687:build (an7583)	Build an7583	2026-12-07T10:36:20.6757310Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17688:build (an7583)	Build an7583	2026-12-07T10:36:20.6757387Z Hunk #5 succeeded at 1251 (offset 22 lines).
-17689:build (an7583)	Build an7583	2026-12-07T10:36:20.6757467Z Hunk #6 succeeded at 1275 (offset 22 lines).
-17690:build (an7583)	Build an7583	2026-12-07T10:36:20.6757538Z Hunk #7 succeeded at 1339 (offset 22 lines).
-17691:build (an7583)	Build an7583	2026-12-07T10:36:20.6757617Z Hunk #8 succeeded at 1534 (offset 22 lines).
-17693:build (an7583)	Build an7583	2026-12-07T10:36:20.6757817Z Applying /tmp/pw/target/linux/airoha/patches-6.18/996-bridge-egress-encode.patch using plaintext: 
-17694:build (an7583)	Build an7583	2026-12-07T10:36:20.6757913Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17695:build (an7583)	Build an7583	2026-12-07T10:36:20.6757998Z Hunk #2 succeeded at 786 (offset 22 lines).
-17697:build (an7583)	Build an7583	2026-12-07T10:36:20.6758186Z Applying /tmp/pw/target/linux/airoha/patches-6.18/998-bridge-egress-vlan.patch using plaintext: 
-17698:build (an7583)	Build an7583	2026-12-07T10:36:20.6758287Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17699:build (an7583)	Build an7583	2026-12-07T10:36:20.6758389Z Hunk #1 succeeded at 77 with fuzz 2 (offset -8 lines).
-17700:build (an7583)	Build an7583	2026-12-07T10:36:20.6758839Z Hunk #2 succeeded at 843 (offset 14 lines).
-17702:build (an7583)	Build an7583	2026-12-07T10:36:20.6759087Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999-mt7530-trap-frames-to-conduit.patch using plaintext: 
-17703:build (an7583)	Build an7583	2026-12-07T10:36:20.6759168Z patching file drivers/net/dsa/mt7530.c
-17704:build (an7583)	Build an7583	2026-12-07T10:36:20.6759255Z Hunk #1 succeeded at 3275 (offset 1 line).
-17706:build (an7583)	Build an7583	2026-12-07T10:36:20.6759457Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999b-bridge-vlan-direction.patch using plaintext: 
-17707:build (an7583)	Build an7583	2026-12-07T10:36:20.6759560Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17708:build (an7583)	Build an7583	2026-12-07T10:36:20.6759660Z Hunk #1 succeeded at 77 with fuzz 2 (offset -8 lines).
-17709:build (an7583)	Build an7583	2026-12-07T10:36:20.6759735Z Hunk #2 succeeded at 861 (offset 14 lines).
-17710:build (an7583)	Build an7583	2026-12-07T10:36:20.6759820Z Hunk #3 succeeded at 1483 (offset -6 lines).
-17712:build (an7583)	Build an7583	2026-12-07T10:36:20.6760028Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999c-bridge-ttl-nondecrement.patch using plaintext: 
-17713:build (an7583)	Build an7583	2026-12-07T10:36:20.6760131Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17714:build (an7583)	Build an7583	2026-12-07T10:36:20.6760216Z Hunk #1 succeeded at 95 (offset -8 lines).
-17715:build (an7583)	Build an7583	2026-12-07T10:36:20.6760288Z Hunk #2 succeeded at 724 (offset 14 lines).
-17717:build (an7583)	Build an7583	2026-12-07T10:36:20.6760509Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999d-bridge-selflearn-skb-meta.patch using plaintext: 
-17718:build (an7583)	Build an7583	2026-12-07T10:36:20.6760604Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17719:build (an7583)	Build an7583	2026-12-07T10:36:20.6760695Z Hunk #1 succeeded at 1423 (offset 1346 lines).
-17720:build (an7583)	Build an7583	2026-12-07T10:36:20.6760773Z Hunk #2 succeeded at 1499 (offset 1346 lines).
-17722:build (an7583)	Build an7583	2026-12-07T10:36:20.6760982Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999e-bridge-selflearn-trace.patch using plaintext: 
-17723:build (an7583)	Build an7583	2026-12-07T10:36:20.6761082Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17724:build (an7583)	Build an7583	2026-12-07T10:36:20.6761156Z Hunk #1 succeeded at 133 (offset 108 lines).
-17725:build (an7583)	Build an7583	2026-12-07T10:36:20.6761241Z Hunk #2 succeeded at 1491 (offset 1346 lines).
-17727:build (an7583)	Build an7583	2026-12-07T10:36:20.6761564Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999f-bridge-selflearn-proto.patch using plaintext: 
-17728:build (an7583)	Build an7583	2026-12-07T10:36:20.6761667Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17729:build (an7583)	Build an7583	2026-12-07T10:36:20.6761749Z Hunk #1 succeeded at 106 (offset 88 lines).
-17730:build (an7583)	Build an7583	2026-12-07T10:36:20.6761824Z Hunk #2 succeeded at 1489 (offset 1432 lines).
-17731:build (an7583)	Build an7583	2026-12-07T10:36:20.6761907Z Hunk #3 succeeded at 1560 (offset 1443 lines).
-17732:build (an7583)	Build an7583	2026-12-07T10:36:20.6761981Z Hunk #4 succeeded at 1592 (offset 1433 lines).
-17734:build (an7583)	Build an7583	2026-12-07T10:36:20.6762181Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999g-bridge-mcast-portag.patch using plaintext: 
-17735:build (an7583)	Build an7583	2026-12-07T10:36:20.6762318Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17736:build (an7583)	Build an7583	2026-12-07T10:36:20.6762398Z Hunk #1 succeeded at 115 (offset 88 lines).
-17737:build (an7583)	Build an7583	2026-12-07T10:36:20.6762498Z Hunk #2 succeeded at 287 with fuzz 1 (offset 88 lines).
-17739:build (an7583)	Build an7583	2026-12-07T10:36:20.6762704Z Applying /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch using plaintext: 
-17740:build (an7583)	Build an7583	2026-12-07T10:36:20.6762808Z patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17741:build (an7583)	Build an7583	2026-12-07T10:36:20.6762880Z Hunk #1 succeeded at 124 (offset 88 lines).
-17742:build (an7583)	Build an7583	2026-12-07T10:36:20.6762954Z Hunk #2 FAILED at 152.
-17743:build (an7583)	Build an7583	2026-12-07T10:36:20.6763022Z Hunk #3 FAILED at 189.
-17744:build (an7583)	Build an7583	2026-12-07T10:36:20.6763082Z Hunk #4 FAILED at 213.
-17745:build (an7583)	Build an7583	2026-12-07T10:36:20.6763263Z 3 out of 4 hunks FAILED -- saving rejects to file drivers/net/ethernet/airoha/airoha_ppe.c.rej
-17746:build (an7583)	Build an7583	2026-12-07T10:36:20.6763475Z Patch failed!  Please fix /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch!
-17747:build (an7583)	Build an7583	2026-12-07T10:36:20.6763809Z make[4]: *** [Makefile:26: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.prepared_0cf26c6dd23f1ace0d6ff85dc9966f8a] Error 1
-17749:build (an7583)	Build an7583	2026-12-07T10:36:20.6764001Z make[3]: *** [Makefile:12: compile] Error 2
-17753:build (an7583)	Build an7583	2026-12-07T10:36:20.6764368Z make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
-17755:build (an7583)	Build an7583	2026-12-07T10:36:20.6764664Z make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
-17757:build (an7583)	Build an7583	2026-12-07T10:36:20.6764844Z make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
-17758:build (an7583)	Build an7583	2026-12-07T10:36:20.6790973Z ##[error]step step13 rc=2 :: patching file drivers/net/dsa/mt7530.c
-17759:build (an7583)	Build an7583	Hunk #1 succeeded at 3275 (offset 1 line).
-17761:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999b-bridge-vlan-direction.patch using plaintext: 
-17762:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17763:build (an7583)	Build an7583	Hunk #1 succeeded at 77 with fuzz 2 (offset -8 lines).
-17764:build (an7583)	Build an7583	Hunk #2 succeeded at 861 (offset 14 lines).
-17765:build (an7583)	Build an7583	Hunk #3 succeeded at 1483 (offset -6 lines).
-17767:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999c-bridge-ttl-nondecrement.patch using plaintext: 
-17768:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17769:build (an7583)	Build an7583	Hunk #1 succeeded at 95 (offset -8 lines).
-17770:build (an7583)	Build an7583	Hunk #2 succeeded at 724 (offset 14 lines).
-17772:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999d-bridge-selflearn-skb-meta.patch using plaintext: 
-17773:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17774:build (an7583)	Build an7583	Hunk #1 succeeded at 1423 (offset 1346 lines).
-17775:build (an7583)	Build an7583	Hunk #2 succeeded at 1499 (offset 1346 lines).
-17777:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999e-bridge-selflearn-trace.patch using plaintext: 
-17778:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17779:build (an7583)	Build an7583	Hunk #1 succeeded at 133 (offset 108 lines).
-17780:build (an7583)	Build an7583	Hunk #2 succeeded at 1491 (offset 1346 lines).
-17782:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999f-bridge-selflearn-proto.patch using plaintext: 
-17783:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17784:build (an7583)	Build an7583	Hunk #1 succeeded at 106 (offset 88 lines).
-17785:build (an7583)	Build an7583	Hunk #2 succeeded at 1489 (offset 1432 lines).
-17786:build (an7583)	Build an7583	Hunk #3 succeeded at 1560 (offset 1443 lines).
-17787:build (an7583)	Build an7583	Hunk #4 succeeded at 1592 (offset 1433 lines).
-17789:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999g-bridge-mcast-portag.patch using plaintext: 
-17790:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17791:build (an7583)	Build an7583	Hunk #1 succeeded at 115 (offset 88 lines).
-17792:build (an7583)	Build an7583	Hunk #2 succeeded at 287 with fuzz 1 (offset 88 lines).
-17794:build (an7583)	Build an7583	Applying /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch using plaintext: 
-17795:build (an7583)	Build an7583	patching file drivers/net/ethernet/airoha/airoha_ppe.c
-17796:build (an7583)	Build an7583	Hunk #1 succeeded at 124 (offset 88 lines).
-17797:build (an7583)	Build an7583	Hunk #2 FAILED at 152.
-17798:build (an7583)	Build an7583	Hunk #3 FAILED at 189.
-17799:build (an7583)	Build an7583	Hunk #4 FAILED at 213.
-17800:build (an7583)	Build an7583	3 out of 4 hunks FAILED -- saving rejects to file drivers/net/ethernet/airoha/airoha_ppe.c.rej
-17801:build (an7583)	Build an7583	Patch failed!  Please fix /tmp/pw/target/linux/airoha/patches-6.18/999h-bridge-mcast-portag-only.patch!
-17802:build (an7583)	Build an7583	make[4]: *** [Makefile:26: /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.prepared_0cf26c6dd23f1ace0d6ff85dc9966f8a] Error 1
-17804:build (an7583)	Build an7583	make[3]: *** [Makefile:12: compile] Error 2
-17808:build (an7583)	Build an7583	make[2]: *** [target/Makefile:30: target/linux/compile] Error 1
-17810:build (an7583)	Build an7583	make[1]: *** [target/Makefile:25: /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/stamp/.target_compile] Error 2
-17812:build (an7583)	Build an7583	make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 2
-17813:build (an7583)	Build an7583	2026-12-07T10:36:20.6796264Z step 13 FAILED rc=2
+build (an7583)	Build an7583	make -r world: build failed. Please re-run make with -j1 V=s or V=sc for a higher verbosity level to see what's going on
+build (an7583)	Build an7583	make: *** [/tmp/pw/include/toplevel.mk:272: world] Error 1
+build (an7583)	Build an7583	make[2]: Entering directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	make[2]: 'conf' is up to date.
+build (an7583)	Build an7583	make[2]: Leaving directory '/tmp/pw/scripts/config'
+build (an7583)	Build an7583	make[1]: Entering directory '/tmp/pw'
+build (an7583)	Build an7583	make[2]: Entering directory '/tmp/pw'
+build (an7583)	Build an7583	+ mkdir -p /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	Build an7583	+ cd /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl
+build (an7583)	Build an7583	+ mkdir -p bin lib stamp usr/include usr/lib
+build (an7583)	Build an7583	mkdir -p /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/stamp
+build (an7583)	Build an7583	touch /tmp/pw/staging_dir/target-aarch64_cortex-a53_musl/.prepared
+build (an7583)	Build an7583	make[3]: Entering directory '/tmp/pw/target/linux'
+build (an7583)	Build an7583	make[4]: Entering directory '/tmp/pw/target/linux/airoha'
+build (an7583)	Build an7583	{ stamp=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.kbuild_modules; key="$(printf '%s' 'make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging_dir/host/include -Wall -Wmissing-prototypes -Wstrict-prototypes" CROSS_COMPILE="aarch64-openwrt-linux-musl-" ARCH="arm64" KBUILD_HAVE_NLS=no KBUILD_BUILD_USER="" KBUILD_BUILD_HOST="" KBUILD_BUILD_TIMESTAMP="Mon Nov 16 12:20:54 2026" KBUILD_BUILD_VERSION="0" KBUILD_HOSTLDFLAGS="-L/tmp/pw/staging_dir/host/lib" CONFIG_SHELL="bash" V='\'''\''  cmd_syscalls=  CC="aarch64-openwrt-linux-musl-gcc" KERNELRELEASE=6.18.60 Image dtbs modules' | /tmp/pw/staging_dir/host/bin/mkhash md5)"; [ "$(cat $stamp 2>/dev/null)" = "$key" ] && [ -z "$(find /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 /tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/bin  \( -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.*' ! -path '/tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/.config' \) -prune -o ! -type d -newer $stamp -print -quit)" ] || { rm -f $stamp;  rm -f /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/vmlinux /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60/System.map; make -C /tmp/pw/build_dir/target-aarch64_cortex-a53_musl/linux-airoha_an7583/linux-6.18.60 KCFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl -fno-caller-saves " KAFLAGS="-fmacro-prefix-map=/tmp/pw/build_dir/target-aarch64_cortex-a53_musl=target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -fmacro-prefix-map=/tmp/pw/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl=staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl" HOSTCFLAGS="-O2 -I/tmp/pw/staging
+build (an7583)	Build an7583	2026-12-07T11:42:28.7075955Z step 13 FAILED rc=2
+build (an7583)	Build an7583	2026-12-07T11:42:28.7112846Z ##[error]Process completed with exit code 2.

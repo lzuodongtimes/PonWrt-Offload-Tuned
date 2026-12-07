@@ -73,7 +73,7 @@
   },
   {
     "name": "999c-bridge-ttl-nondecrement.patch",
-    "sha256": "5cd86b4a12544b3f9a5e3eb38350ee66d8e58df5cce5ba1abb7e837fe93ef4d3"
+    "sha256": "1737186375673fed04d29eb6415815e02efc0a9a5ab8fd5eb351be2c309b5ae8"
   },
   {
     "name": "999d-bridge-selflearn-skb-meta.patch",

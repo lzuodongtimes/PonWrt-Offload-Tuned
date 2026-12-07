@@ -1,0 +1,27 @@
+--- a/drivers/net/ethernet/airoha/airoha_ppe.c
++++ b/drivers/net/ethernet/airoha/airoha_ppe.c
+@@ -1512,6 +1512,24 @@
+ 	return e;
+ }
+ 
++/* 1004: 桥设备解析。skb->dev 不一定直接是桥端口——纯桥带 vlan_filtering 时
++ * 报文常落在 pon0.3451 / bond0.100 这类 VLAN 子接口上，子接口本身不是桥端口，
++ * 但它的上层 real_dev 可能是。逐层向上找 4 层，找到 bridge master 为止。
++ * 调用者必须持有 rcu 读锁。
++ */
++static struct net_device *airoha_ppe_sl_bridge(struct net_device *dev)
++{
++	int i;
++
++	for (i = 0; i < 4 && dev; i++) {
++		if (netif_is_bridge_master(dev))
++			return dev;
++		dev = netdev_master_upper_dev_get_rcu(dev);
++	}
++
++	return NULL;
++}
++
+ static struct airoha_flow_table_entry *
+ __airoha_ppe_l2_selflearn(struct airoha_ppe *ppe, struct sk_buff *skb)
+ {

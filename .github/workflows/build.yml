@@ -115,7 +115,29 @@ jobs:
               "\t\techo \"2 2\" > /sys/kernel/debug/ppe/bind_rate",
               "\tfi",
               "\tsysctl -p /etc/sysctl.d/99-offload.conf >/dev/null 2>&1",
+              # 开机兜底：hotplug 事件万一没来，这里再跑一次（幂等）
+              "\t[ -x /etc/hotplug.d/net/30-pon-mcast ] && /etc/hotplug.d/net/30-pon-mcast",
               "}",
+          ]) + "\n"
+
+          # PON 侧 VLAN 子口不把组播泛洪回 OLT：0.80 的组播被复制回 1238 出口，
+          # 实测整路 3,509 pps 原样灌回 PON（约 36 Mbps）；关掉后播放侧一条不少。
+          # 事件驱动、幂等，不依赖开机 sleep。
+          PONMCAST = "\n".join([
+              "#!/bin/sh",
+              "# PON 侧 VLAN 子口只承载上行单播，组播不该泛洪回 OLT。",
+              "[ -d /sys/class/net ] || exit 0",
+              "for bd in /sys/class/net/*/bridge; do",
+              "\t[ -d \"$bd\" ] || continue",
+              "\tbr=${bd%/bridge}; br=${br##*/}",
+              "\t[ -n \"$br\" ] || continue",
+              "\tfor pf in /sys/class/net/\"$br\"/brif/pon*.*; do",
+              "\t\t[ -e \"$pf\" ] || continue",
+              "\t\tdev=${pf##*/}",
+              "\t\tbridge link set dev \"$dev\" mcast_flood off 2>/dev/null",
+              "\tdone",
+              "done",
+              "exit 0",
           ]) + "\n"
 
           # CMA 片段必须写全：只开 CONFIG_CMA=y 会让 CMA_DEBUGFS/CMA_SYSFS 变成 NEW 符号，
@@ -203,7 +225,8 @@ jobs:
 
           def install_files():
               root = "/tmp/pw/files"
-              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d", "/etc/rc.d"):
+              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d", "/etc/rc.d",
+                        "/etc/hotplug.d/net"):
                   os.makedirs(root + d, exist_ok=True)
               io.open(root + "/etc/sysctl.d/99-offload.conf", "w").write(SYSCTL)
               io.open(root + "/etc/init.d/offload-tune", "w").write(INITD)
@@ -216,6 +239,8 @@ jobs:
               os.symlink("../init.d/offload-tune", lnk)
               io.open(root + "/etc/modprobe.d/nf_conntrack.conf", "w").write(
                   "options nf_conntrack hashsize=32768\n")
+              io.open(root + "/etc/hotplug.d/net/30-pon-mcast", "w").write(PONMCAST)
+              os.chmod(root + "/etc/hotplug.d/net/30-pon-mcast", 0o755)
               print("files overlay installed", flush=True)
 
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
@@ -238,6 +263,7 @@ jobs:
               'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
               'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts no ppe-foe"; exit 1; }',
               '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',
+              '[ -f /tmp/pw/files/etc/hotplug.d/net/30-pon-mcast ] || { echo "::error::no pon-mcast hotplug"; exit 1; }',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件

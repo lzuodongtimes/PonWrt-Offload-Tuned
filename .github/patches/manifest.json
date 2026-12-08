@@ -110,5 +110,9 @@
   {
     "name": "999zz-bridge-l2-flow-replace-leak.patch",
     "sha256": "1422a5e312889d47cbbd93d4f92b7bc7dca71f11546bd214a1c91323228f3d50"
+  },
+  {
+    "name": "999zz2-ppe-l2-aging-cap.patch",
+    "sha256": "694f1d5d45aa12ee21a50482ef67b2ca42f3adb1b231b74e993f5208da5b4e7c"
   }
 ]

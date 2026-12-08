@@ -92,7 +92,9 @@ jobs:
           # 且这个指纹必须真的出现在编译用的内核源码里。清单加了补丁却忘了指纹
           # 就直接失败，杜绝"投了但没落地 / 落地到错误位置"这类静默半成品。
           FPFILE = os.path.join(WS, ".gate-fp.txt")
-          FPMAP = json.loads(urllib.request.urlopen(KPB + "gate/fingerprints.json", timeout=40).read())
+          # 指纹表在 .github/gate/ 下，不在 patches/ 下（#276 就是把两者拼错，拉了个 404 三秒挂）
+          GATEB = ("https://raw.githubusercontent.com/lzuodongtimes/PonWrt-Offload-Tuned/" + SHA + "/.github/gate/")
+          FPMAP = json.loads(urllib.request.urlopen(GATEB + "fingerprints.json", timeout=40).read())
 
           def dec(data, gz, sha, name):
               if gz:

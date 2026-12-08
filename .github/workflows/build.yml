@@ -65,7 +65,20 @@ jobs:
                      for fn in os.listdir(os.path.join(VEND, "patches18"))}
           SUBS = {"matrix.config_name": CFG, "github.workspace": WS}
 
+          # 942..954 是同一条桥接链：953/954 依赖 944 定义的 bridge_default_vlan，
+          # 只投 952-954 会让 953 四个 hunk 全 FAIL，并连累 988..999z9。
+          # 顺序由目录名排序决定，这里列全并钉 sha256（明文，不是 b64）。
           BR = [
+              ("676-net-bridge-encap-push.patch", "676-net-bridge-encap-push.patch", False, "f98581a7dcd4c478418f90a9a511e2acd8526b92283adfcd7046a9337e3615d3"),
+              ("942-net-airoha-allow-l2-bridge-offload.patch", "942-net-airoha-allow-l2-bridge-offload.patch", False, "27917d57147caa183e1f7ac77a1dad445d02559962f7ce20ac16097f5a3a98b2"),
+              ("943-net-airoha-napi-complete-done.patch", "943-net-airoha-napi-complete-done.patch", False, "6316619afff9a15199eb732217092cbd281edeba32d42bc47ae5dd899ab08485"),
+              ("944-net-airoha-bridge-ingress-vlan.patch", "944-net-airoha-bridge-ingress-vlan.patch", False, "ed8de127bbdcbdc7087e5805b996bdb951e4d4700d7ac0e6c287ca1e400c9a16"),
+              ("946-net-airoha-accept-nft-bridge-flows.patch", "946-net-airoha-accept-nft-bridge-flows.patch", False, "64669c4d8734886f5c36b131eb1eab3b907d2d5495ef0d4ddef59a9ab002f5f4"),
+              ("947-net-airoha-accept-nft-bridge-ports.patch", "947-net-airoha-accept-nft-bridge-ports.patch", False, "3167f18e8cdb72c57a1cc3d0062786a943de2109bc3e5089a5c696cce4fb7b0c"),
+              ("948-net-airoha-bridge-diag.patch", "948-net-airoha-bridge-diag.patch", False, "656b79548db646251108a4c04b176a867ae522229a672e7524fbdd0226440b00"),
+              ("949-net-airoha-bridge-diag2.patch", "949-net-airoha-bridge-diag2.patch", False, "07da0ae102fd2c53c7e72659a2f883c63682e70f6088a8888f70e0dd2233ac09"),
+              ("950-net-airoha-nft-bridge-classify.patch", "950-net-airoha-nft-bridge-classify.patch", False, "f733f699a87f85b2aff2e48707b3f29fd3c7e48f3429367ca32101acea9a0ad9"),
+              ("951-net-airoha-bridge-hw-diag.patch", "951-net-airoha-bridge-hw-diag.patch", False, "1c907e08328aa129d41cddcd71c3ea3cd4ddd337f9234a155f8ab30619eaaa27"),
               ("952-net-airoha-bridge-zero-vlan.patch", "952-net-airoha-bridge-zero-vlan.patch", False, "01e3c099f8a2c89188e9a869c0ab92fe440ffab090157a9173f6d075247392c5"),
               ("953-net-airoha-nft-vlan-host-order.patch", "953-net-airoha-nft-vlan-host-order.patch", False, "d1eec287569b8456eb2b2e82f0ba9cd1d5d69f8a9b574925403c2c3181a64480"),
               ("954-net-airoha-bridge-lan-no-tag.patch", "954-net-airoha-bridge-lan-no-tag.patch", False, "8d964675c68406930d478acdc88400539327f9191d30dd907d8f397f2f0ad1c9"),

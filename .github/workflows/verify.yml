@@ -23,6 +23,9 @@ jobs:
           D=sys.argv[1] if len(sys.argv)>1 else ".github/patches"
           ALLOW=("drivers/net/ethernet/airoha/","net/bridge/","net/netfilter/","include/linux/")
           SW=("nft_bridge_offload","bridge_selflearn")
+          # 999t 是把自学习开关编译期固化为 1（靠 overlay/rc.d/keep.d 活不过刷机），
+          # 属有意为之，只对它放行；其余补丁仍禁止把建表开关默认开。
+          DEFAULT1_OK={"999t-bridge-selflearn-default-on.patch"}
           SITE=re.compile(r"\b3130\b|0x08\b|\b1480\b|\b1238\b")
           E=[]
           man=json.load(open(D+"/manifest.json"))
@@ -62,6 +65,8 @@ jobs:
               for l in L:
                   if not l.startswith("+") or l.startswith("+++") or re.match(r"^\+\s*(/\*|\*|//)",l): continue
                   if SITE.search(l): E.append(n+": 站点字面量 "+l.strip()[:60])
+                  if n in DEFAULT1_OK:
+                      continue
                   for s in SW:
                       if re.search(r"static\s+int\s+"+s+r"\s*=\s*1\s*;",l): E.append(n+": 建表开关默认 1 ("+s+")")
           print("patches",len(man),"errors",len(E))

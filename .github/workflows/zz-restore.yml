@@ -1,0 +1,26 @@
+name: restore-build-yml
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: ${{ !contains(github.event.head_commit.message, '[restore]') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: restore build.yml from 87f644d and inject gate
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyyaml
+          git checkout 87f644d -- .github/workflows/build.yml
+          python3 .github/gate/apply_gate.py .github/workflows/build.yml
+          git config user.name 'offload-bot'
+          git config user.email 'offload-bot@users.noreply.github.com'
+          git add .github/workflows/build.yml
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m '[restore] build.yml 回到 87f644d 并注入补丁指纹闸门'
+          git push

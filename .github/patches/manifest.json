@@ -94,5 +94,9 @@
   {
     "name": "999z-bridge-dev-walkup-refcount.patch",
     "sha256": "47e7f3c791d26a7964d9011a7171b8daac5388c963f6ee203e5714f45e8a4bf2"
+  },
+  {
+    "name": "999z2-bridge-l2lookup-nofallthrough.patch",
+    "sha256": "652f70b7d61047c6813f8d43a8529de3968f300ac964657773a8347c3e34ce43"
   }
 ]

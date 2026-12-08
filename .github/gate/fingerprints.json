@@ -25,7 +25,7 @@
   "999t-bridge-selflearn-default-on.patch": "\"Build L2 bridge flows from hit-unbind frames (0 = off, 1 = on, default 1)\");",
   "999z-bridge-dev-walkup-refcount.patch": "static struct net_device *airoha_ppe_sl_bridge(struct net_device *dev)",
   "999z2-bridge-l2lookup-nofallthrough.patch": "if (proto != ETH_P_PPP_SES && !bridge_selflearn_proto) {",
-  "999z9-bridge-mcast-dlf-bind.patch": "\"1=IB2 PORT_AG+MULTICAST only, 2=L2B entry+0x32 port map only, 3=both, 4=unicast-style single egress\");",
+  "999z9-bridge-mcast-dlf-bind.patch": "\t * 图是自造口径，会覆盖表项 etype，且无原厂背书。",
   "999zz-bridge-l2-flow-replace-leak.patch": "hlist_for_each_entry_safe(sf, tmp, &prev->l2_flows, l2_subflow_node)",
   "999zz2-ppe-l2-aging-cap.patch": "static void airoha_ppe_l2_gc_work(struct work_struct *work)"
 }

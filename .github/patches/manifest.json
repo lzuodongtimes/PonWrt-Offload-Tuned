@@ -105,7 +105,7 @@
   },
   {
     "name": "999z9-bridge-mcast-dlf-bind.patch",
-    "sha256": "13b842ea923284b6766ebb96c89c575188b4e0327845376187d32b778123663b"
+    "sha256": "ebfffe53283c9aef04106136090591837f84589396c0c4947d9888946da48620"
   },
   {
     "name": "999zz-bridge-l2-flow-replace-leak.patch",

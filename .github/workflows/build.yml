@@ -394,6 +394,10 @@ jobs:
               'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7583.dtsi || { echo "::error::dts an7583 no ppe-foe"; exit 1; }',
               '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',
               'grep -q "ifacebox-descr" /tmp/pw/package/luci-theme-aurora/htdocs/luci-static/aurora/main.css || { echo "::error::aurora css missing ifacebox-descr"; exit 1; }',
+              # 999zz7 的指纹是一句中文注释，只证明补丁落地、不证明表满忙循环的
+              # 保护逻辑还在（上游改写时可能被悄悄换回无条件叫醒）。直接按代码行验。
+              'grep -rqF "if (!delayed_work_pending(&ppe->l2_gc_work))" "$K/drivers/net/ethernet/airoha" || { echo "::error::l2 GC busy-loop guard missing in kernel source"; exit 1; }',
+              '! grep -rqF "mod_delayed_work(system_wq, &ppe->l2_gc_work, 0);" "$K/drivers/net/ethernet/airoha" || { echo "::error::unconditional GC wake-up back in kernel source"; exit 1; }',
               # peer 描述回退必须真的从 LuCI 源码里消失：过去只校验 CSS，
               # JS 正则不匹配时会静默放行，release 照样发但接口名重复没修好。
               '! grep -qF "labels.join" /tmp/pw/feeds/luci/modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js || { echo "::error::luci peer-desc fallback still present in build tree"; exit 1; }',
@@ -489,6 +493,14 @@ jobs:
           n=$(find release-files/${{ matrix.cfg }} -name "*sysupgrade*" | wc -l)
           echo "sysupgrade=$n"
           [ "$n" -ge 1 ] || { echo "::error::missing sysupgrade image"; exit 1; }
+          # 两个 matrix job 都产出同名 sha256sums，release job 用 merge-multiple
+          # 下载时会互相覆盖。v302 实测只剩 an7581 的 35 行，8 个 an7583 资产
+          # 完全没有校验和。这里改成带 SoC 后缀的原始清单（只作构建溯源，
+          # 不发布），由 release job 按实际资产重新生成唯一权威 sha256sums。
+          if [ -f release-files/${{ matrix.cfg }}/sha256sums ]; then
+            mv release-files/${{ matrix.cfg }}/sha256sums \
+               release-files/${{ matrix.cfg }}/sha256sums-${{ matrix.cfg }}.origin
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: fw-${{ matrix.cfg }}
@@ -528,8 +540,28 @@ jobs:
           echo "files under rel: $n"
           find rel -type f | head -40
           [ "$n" -ge 1 ] || { echo "::error::nothing downloaded"; exit 1; }
-          LIST=$(find rel -type f | awk -F/ '{name=$NF; if (!(name in seen)) {seen[name]=1; print}}')
-          echo "unique files: $(printf "%s\n" $LIST | wc -l)"
+          # *.origin 是各 SoC 构建期的原始清单（含未发布的 buildinfo 幽灵条目），
+          # 只留在 artifact 里作溯源，不进 release。按本次真正要上传的文件
+          # 重新生成 sha256sums：覆盖两颗 SoC、且不含任何找不到文件的条目。
+          LIST=$(find rel -type f ! -name '*.origin' ! -name 'sha256sums' | awk -F/ '{name=$NF; if (!(name in seen)) {seen[name]=1; print}}')
+          printf '%s\n' $LIST > /tmp/rel-list.txt
+          : > rel/sha256sums
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            (cd rel && sha256sum "${f#rel/}") >> rel/sha256sums
+          done < /tmp/rel-list.txt
+          # 硬闸门：两颗 SoC 的 sysupgrade 都有校验和、清单逐条可校验、
+          # 清单条数与资产数严格一致（+1 是清单自身不在此列）。
+          for c in an7581 an7583; do
+            grep -q "${c}.*sysupgrade" rel/sha256sums || { echo "::error::sha256sums missing $c sysupgrade"; exit 1; }
+          done
+          (cd rel && sha256sum -c --quiet sha256sums) || { echo "::error::sha256sums verify failed"; exit 1; }
+          N_SUM=$(wc -l < rel/sha256sums)
+          N_FILE=$(grep -c . /tmp/rel-list.txt)
+          [ "$N_FILE" -ge 1 ] || { echo "::error::no release assets"; exit 1; }
+          [ "$N_SUM" -eq "$N_FILE" ] || { echo "::error::sha256sums $N_SUM lines vs $N_FILE assets"; exit 1; }
+          LIST=$(printf '%s\n%s\n' "$(cat /tmp/rel-list.txt)" "rel/sha256sums")
+          echo "unique files: $(printf "%s\n" $LIST | wc -l) (sha256sums: $N_SUM entries)"
           # 本次编译用的上游指纹写进 release 正文：下一次 6 小时检查靠它判断
           # "作者是否更新了"，没有它就无法做增量编译（也不该靠钉版本实现）。
           NOTES=$(mktemp)

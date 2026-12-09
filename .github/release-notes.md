@@ -27,6 +27,8 @@
 **构建供应链闸门补齐**
 - 984 的 "sha 对不上" 真因是 `core.autocrlf=true`：工作区把明文补丁还原成 CRLF（2464 B，`d2b4e108…`），而 git blob / CI checkout / 云端 raw 都是 LF（2395 B，`7e186a42…`）。仓库原值 `7e186a42…` 本来就是对的，曾一度被按工作区字节误改，导致 `Patch Verify` 与 `add_ppe_patch()` 双双失败；已恢复。
 - `verify.yml` 过去只校验 manifest 里 32 条 `.b64`，**明文投放的 984 补丁及其 sha 无人校验**；新增同源 sha（按 LF 归一，消除 Windows/云端口径差）+ 尾部换行 + hunk 计数校验，把这类错误提前到 push 阶段拦下。
+- release 的 `sha256sums` 曾只覆盖单颗 SoC：两个 matrix job 都产出同名文件，`download-artifact(merge-multiple)` 互相覆盖，v302 实测只剩 an7581 的 35 行，8 个 an7583 资产没有校验和，且清单还列着未发布的 `*.buildinfo` 幽灵条目。现改为各 SoC 原始清单留作 artifact 溯源（`.origin`，不发布），release job 按实际上传资产重新生成唯一权威清单，并加硬闸门：两颗 SoC 的 sysupgrade 都有条目、逐条 `sha256sum -c` 通过、条目数与资产数严格一致。
+- `999zz7` 的指纹只是一句中文注释，不足以证明"表满只叫醒一次 GC"的保护还在；产物级 `CHK` 增补按代码行的双向校验（guard 必须在、无条件 `mod_delayed_work(...,0)` 必须不在）。
 
 **980 / fraglist GRO 取舍（独立复核，不采信历史注释）**
 - 用户实测：当初因软桥接测速掉速才删 `980-revert-fraglist-gro-by-default.patch`，删除后网速正常；配方注释里的 `1150 -> 900 Mbps` 是关闭 GRO 后的跌幅。结论：**不恢复 980、不禁用 fraglist GRO**，保住吞吐。
@@ -35,7 +37,7 @@
 
 **已确证非故障 / 待验证**
 - WireGuard_NET 可正常收包并完成握手（主动注入 + conntrack ASSURED 双向证实），此前"零入站包"是采样窗口问题。
-- FOE 表 27~35 条波动、内存/conntrack 稳定，无单调泄漏；组播 239.x 的 5T 表项为 UNB 零命中且不增长，维持原厂组播行为，不自建硬件卸载。
+- 16 点/15 分钟趋势采样：MemFree、Slab、SUnreclaim、conntrack、FOE 表项全部平稳波动，无单调泄漏，排除资源泄漏型掉速；组播 239.x 的表项为 UNB 且不增长，维持原厂组播行为，不自建硬件卸载。注意 `packets=0` 是 NPU 统计不可用所致（见下），不能据此判"零命中"。
 - 两颗 SoC 的 `ppe-foe@84a00000` 保留区与 `npu_binary` / `qdma0_buf` 无重叠。
 - `bind=0` 的独立判读（按 `949/951` 代码与主线驱动源码，不按补丁注释）：`bind` 只在 CPU 侧 `airoha_ppe_foe_insert_entry()` 遇到"表项已处于 `AIROHA_FOE_STATE_BIND`"时递增；表项绑定后由硬件直接转发、不再上送 CPU，所以 0 是**正常值**，不是"桥接硬件卸载未生效"的证据（此前把它判成未生效属过度归因，已更正）。
 - 直接证据来自 `/sys/kernel/debug/ppe/entries`：存在 4 条 `BND L2B` 表项，源/目的 MAC 为主路由 WAN 与局端、`etype=8864`(PPPoE)、`vlan=3130`，即 nft bridge flowtable 已把 PPPoE 桥接流写入 PPE 并完成绑定。

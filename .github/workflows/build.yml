@@ -66,7 +66,7 @@ jobs:
           SUBS = {"matrix.config_name": CFG, "github.workspace": WS}
 
           # 942..954 是同一条桥接链：953/954 依赖 944 定义的 bridge_default_vlan，
-          # 只投 952-954 会让 953 四个 hunk 全 FAIL，并连累 988..999z9。
+          # 只投 952-954 会让 953 四个 hunk 全 FAIL，并连累 988..999zz7。
           # 顺序由目录名排序决定，这里列全并钉 sha256（明文，不是 b64）。
           BR = [
               ("676-net-bridge-encap-push.patch", "676-net-bridge-encap-push.patch", False, "f98581a7dcd4c478418f90a9a511e2acd8526b92283adfcd7046a9337e3615d3"),
@@ -131,33 +131,8 @@ jobs:
               # 结果只有 GDM1 收不下 1700 以上的帧。实机验证不是持续覆盖，这里开机补一次。
               "\tgrep -q an7581 /proc/device-tree/compatible 2>/dev/null && "
               "devmem 0x1fb50514 32 0x3F00003C >/dev/null 2>&1",
-              "\tif [ -e /sys/kernel/debug/ppe/bind_rate ]; then",
-              "\t\techo \"2 2\" > /sys/kernel/debug/ppe/bind_rate",
-              "\tfi",
               "\tsysctl -p /etc/sysctl.d/99-offload.conf >/dev/null 2>&1",
-              # 开机兜底：hotplug 事件万一没来，这里再跑一次（幂等）
-              "\t[ -x /etc/hotplug.d/net/30-pon-mcast ] && /etc/hotplug.d/net/30-pon-mcast",
               "}",
-          ]) + "\n"
-
-          # PON 侧 VLAN 子口不把组播泛洪回 OLT：0.80 的组播被复制回 1238 出口，
-          # 实测整路 3,509 pps 原样灌回 PON（约 36 Mbps）；关掉后播放侧一条不少。
-          # 事件驱动、幂等，不依赖开机 sleep。
-          PONMCAST = "\n".join([
-              "#!/bin/sh",
-              "# PON 侧 VLAN 子口只承载上行单播，组播不该泛洪回 OLT。",
-              "[ -d /sys/class/net ] || exit 0",
-              "for bd in /sys/class/net/*/bridge; do",
-              "\t[ -d \"$bd\" ] || continue",
-              "\tbr=${bd%/bridge}; br=${br##*/}",
-              "\t[ -n \"$br\" ] || continue",
-              "\tfor pf in /sys/class/net/\"$br\"/brif/pon*.*; do",
-              "\t\t[ -e \"$pf\" ] || continue",
-              "\t\tdev=${pf##*/}",
-              "\t\tbridge link set dev \"$dev\" mcast_flood off 2>/dev/null",
-              "\tdone",
-              "done",
-              "exit 0",
           ]) + "\n"
 
           # CMA 片段必须写全：只开 CONFIG_CMA=y 会让 CMA_DEBUGFS/CMA_SYSFS 变成 NEW 符号，
@@ -203,20 +178,25 @@ jobs:
               print("dropped patches: %d" % (len(br) + len(kp)), flush=True)
 
           def add_ppe_reserved():
-              p = "/tmp/pw/target/linux/airoha/dts/an7581.dtsi"
-              txt = io.open(p, encoding="utf-8").read()
-              if "ppe-foe@84a00000" in txt:
-                  print("dts already has ppe-foe", flush=True)
-                  return
-              anch = "\t\tqdma0_buf: qdma0-buf@87000000 {"
-              assert txt.count(anch) == 1, "dts qdma0 anchor changed"
-              node = ("\t\tppe_foe: ppe-foe@84a00000 {\n"
-                      "\t\t\tno-map;\n"
-                      "\t\t\treg = <0x0 0x84a00000 0x0 0x640000>;\n"
-                      "\t\t};\n\n")
-              txt = txt.replace(anch, node + anch, 1)
-              io.open(p, "w", encoding="utf-8").write(txt)
-              print("dts reserved ppe-foe inserted", flush=True)
+              # 7581/7583 都要保留区：否则 7583 只能回退 CMA，64K 表在 CMA
+              # 紧张时会被 963 fallback 降回 16K，用户要的 64K 不保证生效。
+              # 两个 dtsi 的 qdma0_buf 锚点相同，0x84a00000 起 0x640000 均空闲
+              # （7583 的 npu-binary 正好结束于 0x84a00000）。
+              for soc in ("an7581", "an7583"):
+                  p = "/tmp/pw/target/linux/airoha/dts/%s.dtsi" % soc
+                  txt = io.open(p, encoding="utf-8").read()
+                  if "ppe-foe@84a00000" in txt:
+                      print("dts %s already has ppe-foe" % soc, flush=True)
+                      continue
+                  anch = "\t\tqdma0_buf: qdma0-buf@87000000 {"
+                  assert txt.count(anch) == 1, "dts %s qdma0 anchor changed" % soc
+                  node = ("\t\tppe_foe: ppe-foe@84a00000 {\n"
+                          "\t\t\tno-map;\n"
+                          "\t\t\treg = <0x0 0x84a00000 0x0 0x640000>;\n"
+                          "\t\t};\n\n")
+                  txt = txt.replace(anch, node + anch, 1)
+                  io.open(p, "w", encoding="utf-8").write(txt)
+                  print("dts %s reserved ppe-foe inserted" % soc, flush=True)
 
           def add_ppe_patch():
               d = "/tmp/pw/target/linux/airoha/patches-6.18"
@@ -253,8 +233,7 @@ jobs:
 
           def install_files():
               root = "/tmp/pw/files"
-              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d", "/etc/rc.d",
-                        "/etc/hotplug.d/net"):
+              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d", "/etc/rc.d"):
                   os.makedirs(root + d, exist_ok=True)
               io.open(root + "/etc/sysctl.d/99-offload.conf", "w").write(SYSCTL)
               io.open(root + "/etc/init.d/offload-tune", "w").write(INITD)
@@ -267,8 +246,6 @@ jobs:
               os.symlink("../init.d/offload-tune", lnk)
               io.open(root + "/etc/modprobe.d/nf_conntrack.conf", "w").write(
                   "options nf_conntrack hashsize=32768\n")
-              io.open(root + "/etc/hotplug.d/net/30-pon-mcast", "w").write(PONMCAST)
-              os.chmod(root + "/etc/hotplug.d/net/30-pon-mcast", 0o755)
               print("files overlay installed", flush=True)
 
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
@@ -289,7 +266,8 @@ jobs:
               'D=$(ls -d build_dir/target-*/linux-*/target-dir-* 2>/dev/null | head -1)',
               '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',
               'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
-              'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts no ppe-foe"; exit 1; }',
+              'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts an7581 no ppe-foe"; exit 1; }',
+              'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7583.dtsi || { echo "::error::dts an7583 no ppe-foe"; exit 1; }',
               '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',
               # 逐条指纹落实到编译树：这是"补丁投了但没真正进内核"的硬证据
               '[ -s "' + FPFILE + '" ] || { echo "::error::no fingerprint file"; exit 1; }',
@@ -297,7 +275,6 @@ jobs:
               'grep -rqF -- "$l" "$K/drivers/net/ethernet/airoha" "$K/net/bridge" "$K/net/netfilter" "$K/init" "$K/drivers/watchdog" '
               '|| M="$M|$l"; done < "' + FPFILE + '"',
               '[ -z "$M" ] || { echo "::error::patch fingerprint missing in kernel source:$M"; exit 1; }',
-              '[ -f /tmp/pw/files/etc/hotplug.d/net/30-pon-mcast ] || { echo "::error::no pon-mcast hotplug"; exit 1; }',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件

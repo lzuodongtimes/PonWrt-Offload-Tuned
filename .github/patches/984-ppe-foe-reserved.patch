@@ -1,6 +1,6 @@
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -1526,6 +1528,50 @@
+@@ -1526,6 +1528,52 @@
  }
  EXPORT_SYMBOL_GPL(airoha_ppe_put_dev);
  
@@ -14,7 +14,8 @@
 + * 与原厂写非缓存表缓冲的行为一致，无需额外 cache 维护。
 + * 节点不存在或容量不足时返回 NULL，由调用方回退到 dmam_alloc_coherent。
 + */
-+static void *airoha_ppe_foe_map_reserved(size_t size, dma_addr_t *dma)
++static void *airoha_ppe_foe_map_reserved(struct device *dev, size_t size,
++					dma_addr_t *dma)
 +{
 +	struct device_node *np;
 +	struct resource res;
@@ -33,7 +34,8 @@
 +	}
 +	of_node_put(np);
 +
-+	va = ioremap_wc(res.start, size);
++	/* devm 托管：设备解绑/模块卸载时自动 iounmap，避免映射泄漏 */
++	va = devm_ioremap_wc(dev, res.start, size);
 +	if (!va)
 +		return NULL;
 +
@@ -51,13 +53,14 @@
  int airoha_ppe_init(struct airoha_eth *eth)
  {
  	int foe_size, err, ppe_num_stats_entries;
-@@ -1544,8 +1588,10 @@
+@@ -1544,8 +1588,11 @@
  
  	ppe_num_entries = airoha_ppe_get_total_num_entries(ppe);
  	foe_size = ppe_num_entries * sizeof(struct airoha_foe_entry);
 -	ppe->foe = dmam_alloc_coherent(eth->dev, foe_size, &ppe->foe_dma,
 -				       GFP_KERNEL);
-+	ppe->foe = airoha_ppe_foe_map_reserved(foe_size, &ppe->foe_dma);
++	ppe->foe = airoha_ppe_foe_map_reserved(eth->dev, foe_size,
++						&ppe->foe_dma);
 +	if (!ppe->foe)
 +		ppe->foe = dmam_alloc_coherent(eth->dev, foe_size,
 +					       &ppe->foe_dma, GFP_KERNEL);

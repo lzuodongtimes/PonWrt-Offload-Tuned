@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/**'
+      - '.github/gate/**'
+      - '.github/fc/**'
+      - '.github/fullcone/**'
+      - '.github/patches/**'
   workflow_dispatch:
 
 jobs:

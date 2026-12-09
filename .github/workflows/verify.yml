@@ -5,10 +5,16 @@ on:
     branches: [main]
     paths:
       - '.github/patches/**'
+      - '.github/gate/**'
+      - '.github/fc/**'
+      - '.github/fullcone/**'
       - '.github/workflows/verify.yml'
   pull_request:
     paths:
       - '.github/patches/**'
+      - '.github/gate/**'
+      - '.github/fc/**'
+      - '.github/fullcone/**'
   workflow_dispatch:
 
 jobs:

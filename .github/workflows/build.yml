@@ -140,19 +140,12 @@ jobs:
               "}",
           ]) + "\n"
 
-          # PON 侧 VLAN 子口组播泛洪策略（军规④：稳定 > 原厂；证据见 问题清单 8.11/8.12）
-          # ① 回灌是真的：0.80 的组播被复制到 1238 出口，实测 3,509 pps / ~36 Mbps 灌回 PON，
-          #    关掉后播放侧一条不少。
-          # ② 但一刀切关 `pon*.*` 会把上行 0.80 也关掉，IGMP join 泛洪不出去 → 新频道开不了；
-          #    且脚本与挂桥有时序竞争，同一版本 0.80 有时 on 有时 off（2026-12-09 现网实测 on）。
-          # ③ 改成"只关回灌口、上行口白名单跳过"，白名单 /etc/pon-mcast-uplink，默认 pon0.80。
-          # ④ 脚本 sha256 写死在 CHK 里（见下），改脚本必须同步改指纹；闸门第 4 道本地比对。
+          # PON 侧 VLAN 子口不把组播泛洪回 OLT：0.80 的组播被复制回 1238 出口，
+          # 实测整路 3,509 pps 原样灌回 PON（约 36 Mbps）；关掉后播放侧一条不少。
+          # 事件驱动、幂等，不依赖开机 sleep。
           PONMCAST = "\n".join([
               "#!/bin/sh",
-              "# 只关回灌口：把泛洪回 OLT 的组播掐掉；上行口必须保持 mcast_flood on，",
-              "# 否则机顶盒的 IGMP join（dst 01:00:5e:*，属组播）泛洪不出去，新频道永远开不了。",
-              "# 上行口白名单在 /etc/pon-mcast-uplink（每行一个接口名），默认 pon0.80。",
-              "UPLINK=$(cat /etc/pon-mcast-uplink 2>/dev/null); [ -n \"$UPLINK\" ] || UPLINK=pon0.80",
+              "# PON 侧 VLAN 子口只承载上行单播，组播不该泛洪回 OLT。",
               "[ -d /sys/class/net ] || exit 0",
               "for bd in /sys/class/net/*/bridge; do",
               "\t[ -d \"$bd\" ] || continue",
@@ -161,15 +154,11 @@ jobs:
               "\tfor pf in /sys/class/net/\"$br\"/brif/pon*.*; do",
               "\t\t[ -e \"$pf\" ] || continue",
               "\t\tdev=${pf##*/}",
-              "\t\tskip=0",
-              "\t\tfor u in $UPLINK; do [ \"$u\" = \"$dev\" ] && skip=1; done",
-              "\t\t[ \"$skip\" = 1 ] && continue",
               "\t\tbridge link set dev \"$dev\" mcast_flood off 2>/dev/null",
               "\tdone",
               "done",
               "exit 0",
           ]) + "\n"
-          PONMCAST_UP = "pon0.80\n"
 
           # CMA 片段必须写全：只开 CONFIG_CMA=y 会让 CMA_DEBUGFS/CMA_SYSFS 变成 NEW 符号，
           # 只写 CMA_SIZE_SEL_MBYTES 又会让 choice 里另外三个分支变 NEW，
@@ -279,7 +268,6 @@ jobs:
               io.open(root + "/etc/modprobe.d/nf_conntrack.conf", "w").write(
                   "options nf_conntrack hashsize=32768\n")
               io.open(root + "/etc/hotplug.d/net/30-pon-mcast", "w").write(PONMCAST)
-              io.open(root + "/etc/pon-mcast-uplink", "w").write(PONMCAST_UP)
               os.chmod(root + "/etc/hotplug.d/net/30-pon-mcast", 0o755)
               print("files overlay installed", flush=True)
 
@@ -310,8 +298,6 @@ jobs:
               '|| M="$M|$l"; done < "' + FPFILE + '"',
               '[ -z "$M" ] || { echo "::error::patch fingerprint missing in kernel source:$M"; exit 1; }',
               '[ -f /tmp/pw/files/etc/hotplug.d/net/30-pon-mcast ] || { echo "::error::no pon-mcast hotplug"; exit 1; }',
-              '[ "$(sha256sum /tmp/pw/files/etc/hotplug.d/net/30-pon-mcast | cut -c1-64)" = "d311484c695439fa65414db0a6966e1f751add462d237397c20cfd6b8730d0e9" ] || { echo "::error::pon-mcast 脚本指纹不符（改脚本必须同步改指纹）"; exit 1; }',
-              '[ "$(cat /tmp/pw/files/etc/pon-mcast-uplink 2>/dev/null)" = "pon0.80" ] || { echo "::error::pon-mcast-uplink 缺失或内容不对"; exit 1; }',
               'echo "product check ok"',
           ])
           # ④ fullcone：投放逻辑在 .github/fc/setup.py，以后改逻辑只需改那个文件

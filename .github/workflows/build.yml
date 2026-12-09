@@ -294,7 +294,7 @@ jobs:
               # 逐条指纹落实到编译树：这是"补丁投了但没真正进内核"的硬证据
               '[ -s "' + FPFILE + '" ] || { echo "::error::no fingerprint file"; exit 1; }',
               'M=""; while IFS= read -r l; do [ -n "$l" ] || continue; '
-              'grep -rqF -- "$l" "$K/drivers/net/ethernet/airoha" "$K/net/bridge" "$K/net/netfilter" '
+              'grep -rqF -- "$l" "$K/drivers/net/ethernet/airoha" "$K/net/bridge" "$K/net/netfilter" "$K/init" "$K/drivers/watchdog" '
               '|| M="$M|$l"; done < "' + FPFILE + '"',
               '[ -z "$M" ] || { echo "::error::patch fingerprint missing in kernel source:$M"; exit 1; }',
               '[ -f /tmp/pw/files/etc/hotplug.d/net/30-pon-mcast ] || { echo "::error::no pon-mcast hotplug"; exit 1; }',

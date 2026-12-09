@@ -11,7 +11,8 @@
 
 **WireGuard 接口名显示**
 - 根因：LuCI `interfaces.js:13` 的 `iface_description()` 在接口没设 `description` 时，回退把 `${proto}_${ifname}` 段（WireGuard 即 peer）的 description 拼起来当接口描述；`interfaces.js:125` 把接口名与描述无分隔并排；Aurora `main.css` 缺 bootstrap 的 `.ifacebox-descr{display:block}`。三者叠加显示成 `WireGuard_NETWireGuard_NET`。
-- 修复：构建期禁用 peer 描述回退（只认接口自身 description），并给 Aurora 注入分行 CSS，产物级校验 CSS 必须存在。配置、内核接口、防火墙 zone 均不改动。
+- 修复：构建期禁用 peer 描述回退（只认接口自身 description），并给 Aurora 注入分行 CSS。配置、内核接口、防火墙 zone 均不改动。
+- 全面复核又抓到一处"以为修了其实没修"：旧版替换正则只匹配压缩成一行的 JS，而 LuCI feeds 源码是格式化多行，官方源码实测匹配数为 0，会静默降级成"只靠 CSS 分行"，peer 描述仍显示。已改为按函数头定位 + 花括号配平整段替换（源码/压缩两种排版都兼容），并在产物级硬闸门里校验 `labels.join` 必须从编译树消失；任一步失败直接构建失败，不再静默放行。
 
 **删除全部历史 AI 开机脚本（硬约束）**
 - 移除 `/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 的生成、chmod、symlink 与"必须存在"校验；改为**反向硬闸门**：产物里出现这两个名字（含悬空链接）直接 `::error::` 构建失败。
@@ -36,7 +37,10 @@
 - WireGuard_NET 可正常收包并完成握手（主动注入 + conntrack ASSURED 双向证实），此前"零入站包"是采样窗口问题。
 - FOE 表 27~35 条波动、内存/conntrack 稳定，无单调泄漏；组播 239.x 的 5T 表项为 UNB 零命中且不增长，维持原厂组播行为，不自建硬件卸载。
 - 两颗 SoC 的 `ppe-foe@84a00000` 保留区与 `npu_binary` / `qdma0_buf` 无重叠。
-- `bind=0` 的独立判读（按 `949/951` 代码语义，不按补丁注释）：`bind` 仅在硬件表项已处于 `AIROHA_FOE_STATE_BIND` 时递增，`notbridge` 在非 L2B 类型时递增。实测 `hwtype=91470,0,56,...`、`l2tab=2`、`bind=0`，说明当前二层桥 + 主路由 PPPoE 拓扑下硬件上送的几乎全是 IPv4 5T 帧，L2B 自学习链基本未被触发。**不能把 `bridge_selflearn=1` 或 flowtable `flags offload` 当作"桥接硬件卸载已生效"的证据**；该项列为待验证，本版不宣称已达成。
+- `bind=0` 的独立判读（按 `949/951` 代码与主线驱动源码，不按补丁注释）：`bind` 只在 CPU 侧 `airoha_ppe_foe_insert_entry()` 遇到"表项已处于 `AIROHA_FOE_STATE_BIND`"时递增；表项绑定后由硬件直接转发、不再上送 CPU，所以 0 是**正常值**，不是"桥接硬件卸载未生效"的证据（此前把它判成未生效属过度归因，已更正）。
+- 直接证据来自 `/sys/kernel/debug/ppe/entries`：存在 4 条 `BND L2B` 表项，源/目的 MAC 为主路由 WAN 与局端、`etype=8864`(PPPoE)、`vlan=3130`，即 nft bridge flowtable 已把 PPPoE 桥接流写入 PPE 并完成绑定。
+- `packets=0` 不能当作"零命中"：主线 `airoha_ppe_foe_entry_get_stats()` 只在 `npu` 指针存在时回写统计，本机没有可用 NPU 统计，所有表项都显示 0。
+- 仍待刷机后验证：L2B 自学习链（`l2tab` / `selflearn_ok`）低频、实际吞吐收益，以及 64K 表与 FullCone 在长时运行下的表现；不宣称已全部闭环。
 
 ## 刷机后新增验证
 

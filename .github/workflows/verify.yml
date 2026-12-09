@@ -84,11 +84,16 @@ jobs:
               E.append("984 明文补丁或 .sha256 缺失")
           else:
               raw984 = open(P984, "rb").read()
+              # core.autocrlf=true 的 Windows 工作区会把补丁还原成 CRLF，而
+              # CI checkout 与 add_ppe_patch() 从 raw 下载的都是仓库里的 LF blob。
+              # 必须按 LF 归一后再算，否则本地/云端各算出一个 sha（历史上 984
+              # 反复"sha 对不上"、甚至被误改错，就是这个坑）。
+              norm984 = raw984.replace(b"\r\n", b"\n")
               want984 = open(S984, "rb").read().decode().strip().split()[0]
-              got984 = hashlib.sha256(raw984).hexdigest()
-              if got984 != want984: E.append("984 sha256 不符: %s != %s" % (got984, want984))
-              if not raw984.endswith(b"\n"): E.append("984 明文补丁尾部缺换行")
-              L984 = raw984.decode().split("\n")
+              got984 = hashlib.sha256(norm984).hexdigest()
+              if got984 != want984: E.append("984 sha256(LF) 不符: %s != %s" % (got984, want984))
+              if not norm984.endswith(b"\n"): E.append("984 明文补丁尾部缺换行")
+              L984 = norm984.decode().split("\n")
               i984 = 0
               while i984 < len(L984):
                   mm = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", L984[i984])

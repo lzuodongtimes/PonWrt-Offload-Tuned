@@ -24,8 +24,8 @@
 - 改为仅在 GC 未排队时叫醒一次，周期性 60s GC 兜底，失败安全仍走 CPU 转发。补丁明文 / `.b64` / `manifest.json` SHA 与全部 hunk 行号重算，指纹不变。
 
 **构建供应链闸门补齐**
-- `984-ppe-foe-reserved.patch.sha256` 陈旧（`d2b4e108…` 被写成 `7e186a42…`），`add_ppe_patch()` 会在云端构建中途直接 `sys.exit`；已重新生成。
-- `verify.yml` 过去只校验 manifest 里 32 条 `.b64`，**明文投放的 984 补丁及其 sha 无人校验**；新增同源 sha + 尾部换行 + hunk 计数校验，把这类错误提前到 push 阶段拦下。
+- 984 的 "sha 对不上" 真因是 `core.autocrlf=true`：工作区把明文补丁还原成 CRLF（2464 B，`d2b4e108…`），而 git blob / CI checkout / 云端 raw 都是 LF（2395 B，`7e186a42…`）。仓库原值 `7e186a42…` 本来就是对的，曾一度被按工作区字节误改，导致 `Patch Verify` 与 `add_ppe_patch()` 双双失败；已恢复。
+- `verify.yml` 过去只校验 manifest 里 32 条 `.b64`，**明文投放的 984 补丁及其 sha 无人校验**；新增同源 sha（按 LF 归一，消除 Windows/云端口径差）+ 尾部换行 + hunk 计数校验，把这类错误提前到 push 阶段拦下。
 
 **980 / fraglist GRO 取舍（独立复核，不采信历史注释）**
 - 用户实测：当初因软桥接测速掉速才删 `980-revert-fraglist-gro-by-default.patch`，删除后网速正常；配方注释里的 `1150 -> 900 Mbps` 是关闭 GRO 后的跌幅。结论：**不恢复 980、不禁用 fraglist GRO**，保住吞吐。

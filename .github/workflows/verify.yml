@@ -21,7 +21,7 @@ jobs:
           cat > /tmp/v.py <<'PY'
           import sys,os,re,json,base64,gzip,hashlib
           D=sys.argv[1] if len(sys.argv)>1 else ".github/patches"
-          ALLOW=("drivers/net/ethernet/airoha/","net/bridge/","net/netfilter/","include/linux/")
+          ALLOW=("drivers/net/ethernet/airoha/","net/bridge/","net/netfilter/","include/linux/","init/","drivers/watchdog/")
           SW=("nft_bridge_offload","bridge_selflearn")
           # 999t 是把自学习开关编译期固化为 1（靠 overlay/rc.d/keep.d 活不过刷机），
           # 属有意为之，只对它放行；其余补丁仍禁止把建表开关默认开。

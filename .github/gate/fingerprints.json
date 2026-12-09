@@ -27,5 +27,8 @@
  "999z2-bridge-l2lookup-nofallthrough.patch": "if (proto != ETH_P_PPP_SES && !bridge_selflearn_proto) {",
  "999z9-bridge-mcast-dlf-bind.patch": "\t * 图是自造口径，会覆盖表项 etype，且无原厂背书。",
  "999zz-bridge-l2-flow-replace-leak.patch": "hlist_for_each_entry_safe(sf, tmp, &prev->l2_flows, l2_subflow_node)",
- "999zz2-ppe-l2-aging-cap.patch": "static void airoha_ppe_l2_gc_work(struct work_struct *work)"
+ "999zz2-ppe-l2-aging-cap.patch": "static void airoha_ppe_l2_gc_work(struct work_struct *work)",
+ "999zz4-wdt-timeout-clamp.patch": "static unsigned int airoha_wdt_hw_max_timeout(struct airoha_wdt_desc *airoha_wdt)",
+ "999zz5-rdinit-no-warn.patch": "static bool ramdisk_execute_command_provided;",
+ "999zz6-gdm-rx-error-dedup.patch": "if (rx_err_delta > rx_drop_delta)"
 }

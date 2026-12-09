@@ -1,5 +1,50 @@
 基线：v24（947-951 桥接诊断 + 952-954 桥接 VLAN）。本版 32 条自建补丁，主题是"桥接/路由一套固件、稳定前提下把卸载拉满"。
 
+## 系统性复核修复（2026-12-10）
+
+**构建：跟随作者源码，不钉版**
+- 新增 `schedule: 0 */6 * * *`：每 6 小时检查 `pbs05/ponwrt` 与 `luci-theme-aurora` 的 HEAD。
+- 新增 `check-upstream` job：两个 SHA 合成 `build_fingerprint`，与上一次 release 正文里的指纹比对；仅定时触发且上游未变才跳过编译，手动触发 / push 总是编译。
+- release 正文写入 `build_fingerprint` / `upstream_sha` / `aurora_sha` / `source_commit` / `built_at`，每次构建用的上游版本可追溯。
+- 触发路径补 `.github/gate/**` 与 `.github/release-notes.md`。
+- `check-upstream` 取 SHA 增加 40 位十六进制校验与 3 次重试，取不到直接失败，避免网络抖动写出空指纹污染后续跳过判断。
+
+**WireGuard 接口名显示**
+- 根因：LuCI `interfaces.js:13` 的 `iface_description()` 在接口没设 `description` 时，回退把 `${proto}_${ifname}` 段（WireGuard 即 peer）的 description 拼起来当接口描述；`interfaces.js:125` 把接口名与描述无分隔并排；Aurora `main.css` 缺 bootstrap 的 `.ifacebox-descr{display:block}`。三者叠加显示成 `WireGuard_NETWireGuard_NET`。
+- 修复：构建期禁用 peer 描述回退（只认接口自身 description），并给 Aurora 注入分行 CSS，产物级校验 CSS 必须存在。配置、内核接口、防火墙 zone 均不改动。
+
+**删除全部历史 AI 开机脚本（硬约束）**
+- 移除 `/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 的生成、chmod、symlink 与"必须存在"校验；改为**反向硬闸门**：产物里出现这两个名字（含悬空链接）直接 `::error::` 构建失败。
+- 功能由系统自带机制承接：`/etc/init.d/sysctl`(START=11) 自动遍历 `/etc/sysctl.d/*.conf` 与 `/etc/sysctl.conf`；`nf_conntrack` 由 `nft_fullcone` 等 10 个模块依赖自动加载；debugfs 系统已挂载。只保留 `99-offload.conf` 与 `nf_conntrack.conf` 两个配置文件。
+- 构建期不再写 `0x1fb50514`、不再 `ethtool -K ... rx-gro-list off`，运行期不再依赖 `devmem` / `ethtool` 是否安装。
+- 已在当前设备删除 `/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune`；系统自带 `/etc/rc.d/S11sysctl` 仍在，实测 `nf_conntrack_max=65536` / `buckets=32768` / UDP 超时 180 依旧生效。
+
+**内核层：L2 GC 忙循环（系统修改，不碰脚本）**
+- `999zz7` 表满路径原来对每个新流都 `mod_delayed_work(..., 0)` 叫醒 GC；表项全活跃时 GC 清不掉任何东西，workqueue 连续空转，每次都 `spin_lock_bh(&ppe_lock)` 全表遍历 4096 项，软中断数据面被长期阻塞，正是"跑久了掉速"的形态。
+- 改为仅在 GC 未排队时叫醒一次，周期性 60s GC 兜底，失败安全仍走 CPU 转发。补丁明文 / `.b64` / `manifest.json` SHA 与全部 hunk 行号重算，指纹不变。
+
+**构建供应链闸门补齐**
+- `984-ppe-foe-reserved.patch.sha256` 陈旧（`d2b4e108…` 被写成 `7e186a42…`），`add_ppe_patch()` 会在云端构建中途直接 `sys.exit`；已重新生成。
+- `verify.yml` 过去只校验 manifest 里 32 条 `.b64`，**明文投放的 984 补丁及其 sha 无人校验**；新增同源 sha + 尾部换行 + hunk 计数校验，把这类错误提前到 push 阶段拦下。
+
+**980 / fraglist GRO 取舍（独立复核，不采信历史注释）**
+- 用户实测：当初因软桥接测速掉速才删 `980-revert-fraglist-gro-by-default.patch`，删除后网速正常；配方注释里的 `1150 -> 900 Mbps` 是关闭 GRO 后的跌幅。结论：**不恢复 980、不禁用 fraglist GRO**，保住吞吐。
+- 同机 A/B 170 秒，累计 `br-lan rx_dropped`：门限 1700 时 1988→2030（≈0.70/s）；门限 16128 时 2039→2090（≈0.68/s）；恢复 1700 后 2103→2122（≈0.63/s）。三段速率一致，且 `pon0` / `lan1` / `eth0` 的 `rx_dropped` 全程为 0。
+- 故"GRO 大帧被 GDM1 1700 门限丢弃"在本机不成立，历史 AI 把它当长时掉速根因属过度归因，相关修复全部撤回。`br-lan` 那 0.7/s 是软件桥计数，不是 GDM 硬件门限丢包。
+
+**已确证非故障 / 待验证**
+- WireGuard_NET 可正常收包并完成握手（主动注入 + conntrack ASSURED 双向证实），此前"零入站包"是采样窗口问题。
+- FOE 表 27~35 条波动、内存/conntrack 稳定，无单调泄漏；组播 239.x 的 5T 表项为 UNB 零命中且不增长，维持原厂组播行为，不自建硬件卸载。
+- 两颗 SoC 的 `ppe-foe@84a00000` 保留区与 `npu_binary` / `qdma0_buf` 无重叠。
+- `bind=0` 的独立判读（按 `949/951` 代码语义，不按补丁注释）：`bind` 仅在硬件表项已处于 `AIROHA_FOE_STATE_BIND` 时递增，`notbridge` 在非 L2B 类型时递增。实测 `hwtype=91470,0,56,...`、`l2tab=2`、`bind=0`，说明当前二层桥 + 主路由 PPPoE 拓扑下硬件上送的几乎全是 IPv4 5T 帧，L2B 自学习链基本未被触发。**不能把 `bridge_selflearn=1` 或 flowtable `flags offload` 当作"桥接硬件卸载已生效"的证据**；该项列为待验证，本版不宣称已达成。
+
+## 刷机后新增验证
+
+8. `ls -l /etc/init.d/offload-tune /etc/rc.d/S95offload-tune` —— 两者必须都不存在
+9. `sysctl net.netfilter.nf_conntrack_max net.core.netdev_max_backlog` —— 删掉开机脚本后仍为 65536 / 8192（证明由系统 sysctl 服务加载，不是脚本设的）
+10. LuCI 网络→接口：`WireGuardVPN` / `WireGuard_NET` 名称不再重复
+11. release 正文含 `build_fingerprint`；上游未更新时，下一个 6 小时检查应跳过编译
+
 ## 本版改动
 
 **表与绑定**

@@ -75,6 +75,36 @@ jobs:
                       continue
                   for s in SW:
                       if re.search(r"static\s+int\s+"+s+r"\s*=\s*1\s*;",l): E.append(n+": 建表开关默认 1 ("+s+")")
+          # 984 是明文投放补丁，不进 manifest；build 期由 add_ppe_patch() 用同源
+          # .sha256 校验。过去补丁正文改过却忘了重算 sha，闸门只查 manifest 里的
+          # 32 条 b64，导致这类错误只能等云端构建跑到一半才炸。这里补齐同源校验。
+          P984 = D + "/984-ppe-foe-reserved.patch"
+          S984 = P984 + ".sha256"
+          if not os.path.exists(P984) or not os.path.exists(S984):
+              E.append("984 明文补丁或 .sha256 缺失")
+          else:
+              raw984 = open(P984, "rb").read()
+              want984 = open(S984, "rb").read().decode().strip().split()[0]
+              got984 = hashlib.sha256(raw984).hexdigest()
+              if got984 != want984: E.append("984 sha256 不符: %s != %s" % (got984, want984))
+              if not raw984.endswith(b"\n"): E.append("984 明文补丁尾部缺换行")
+              L984 = raw984.decode().split("\n")
+              i984 = 0
+              while i984 < len(L984):
+                  mm = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", L984[i984])
+                  if not mm: i984 += 1; continue
+                  ol = int(mm.group(2) or 1); nl = int(mm.group(4) or 1)
+                  i984 += 1; o = nn = 0
+                  while i984 < len(L984) and not L984[i984].startswith(("@@", "--- ")):
+                      c = L984[i984][:1]
+                      if c == " ": o += 1; nn += 1
+                      elif c == "+": nn += 1
+                      elif c == "-": o += 1
+                      elif c == "\\": pass
+                      else: break
+                      i984 += 1
+                  if (o, nn) != (ol, nl):
+                      E.append("984 hunk 计数 实际 -%d +%d 声明 -%d +%d" % (o, nn, ol, nl))
           print("patches",len(man),"errors",len(E))
           for e in E: print("  X",e)
           print("OK" if not E else "FAIL")

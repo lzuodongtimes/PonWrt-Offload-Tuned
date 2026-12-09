@@ -8,6 +8,12 @@ on:
       - '.github/patches/**'
       - '.github/fullcone/**'
       - '.github/fc/**'
+      - '.github/gate/**'
+      - '.github/release-notes.md'
+  # 跟随作者源码、不钉版：每 6 小时检查 pbs05/ponwrt 与 Aurora 主题的 HEAD，
+  # 只有任一上游有更新才真正编译（判定在 check-upstream）。手动触发与 push 总是编译。
+  schedule:
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: write
@@ -17,7 +23,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check-upstream:
+    runs-on: ubuntu-24.04
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      upstream_sha: ${{ steps.check.outputs.upstream_sha }}
+      aurora_sha: ${{ steps.check.outputs.aurora_sha }}
+      fingerprint: ${{ steps.check.outputs.fingerprint }}
+    steps:
+      - name: Check upstream sources for updates
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # 必须拿到合法 40 位 SHA：否则网络抖动会写出空指纹，既污染 release
+          # 元数据，又会让下一次 6 小时检查拿错误基线去比对（该跳过时没跳过）。
+          fetch_head() {
+            local u="$1" v=""
+            for _ in 1 2 3; do
+              v=$(git ls-remote "$u" HEAD 2>/dev/null | awk '{print $1}')
+              if [ ${#v} -eq 40 ] && [ -z "$(printf %s "$v" | tr -d '0-9a-f')" ]; then
+                printf %s "$v"; return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+          UP=$(fetch_head https://github.com/pbs05/ponwrt.git) || { echo "::error::无法取得 pbs05/ponwrt HEAD"; exit 1; }
+          AU=$(fetch_head https://github.com/eamonxg/luci-theme-aurora.git) || { echo "::error::无法取得 luci-theme-aurora HEAD"; exit 1; }
+          FP="${UP:0:12}-${AU:0:12}"
+          # release body 记录上一次实际编译的上游指纹；只认本仓自己的 tag
+          LAST=$(gh api --paginate "repos/${REPO}/releases?per_page=30" \
+            --jq '.[] | select(.tag_name | startswith("offload-tuned-v")) | .body' 2>/dev/null \
+            | grep -oE 'build_fingerprint:[[:space:]]*[0-9a-f-]+' | head -n1 | awk '{print $2}' || true)
+          echo "upstream_sha=$UP" >> "$GITHUB_OUTPUT"
+          echo "aurora_sha=$AU" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          echo "pbs05/ponwrt=$UP aurora=$AU fingerprint=$FP last=${LAST:-none} event=$EVENT"
+          if [ "$EVENT" != "schedule" ] || [ -z "$LAST" ] || [ "$FP" != "$LAST" ]; then
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            echo "decision: build (upstream changed or non-scheduled event)"
+          else
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+            echo "decision: skip (upstream unchanged since last release)"
+          fi
+
   build:
+    needs: check-upstream
+    if: ${{ needs.check-upstream.outputs.should_build == 'true' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -120,20 +175,22 @@ jobs:
               "net.netfilter.nf_conntrack_tcp_timeout_established = 7440",
           ]) + "\n"
 
-          INITD = "\n".join([
-              "#!/bin/sh /etc/rc.common",
-              "START=95",
-              "",
-              "start() {",
-              "\t[ -e /sys/kernel/debug ] || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null",
-              "\tmodprobe nf_conntrack 2>/dev/null",
-              # AN7581 的 GDM1 长帧门限在启动早期被写成 1700，驱动 probe 只统一写 GDM2/3/4，
-              # 结果只有 GDM1 收不下 1700 以上的帧。实机验证不是持续覆盖，这里开机补一次。
-              "\tgrep -q an7581 /proc/device-tree/compatible 2>/dev/null && "
-              "devmem 0x1fb50514 32 0x3F00003C >/dev/null 2>&1",
-              "\tsysctl -p /etc/sysctl.d/99-offload.conf >/dev/null 2>&1",
-              "}",
-          ]) + "\n"
+          # 开机脚本一律不投放（硬约束）：/etc/init.d/offload-tune 与
+          # /etc/rc.d/S95offload-tune 是历史 AI 产物，整段删除，不做等价脚本替代。
+          # 它做的四件事全部由系统自带机制承接，本来就不需要自写脚本：
+          #   mount debugfs      -> 系统已挂载 /sys/kernel/debug
+          #   modprobe nf_conntrack -> nft_fullcone 等 10 个模块依赖自动加载
+          #   sysctl -p           -> 系统自带 /etc/init.d/sysctl(START=11) 遍历 /etc/sysctl.d/*.conf
+          #   devmem 0x1fb50514   -> 实测无效（见下），直接删除
+          #
+          # 2026-12-10 同机 A/B（170s，累计 br-lan rx_dropped，不采信历史注释）：
+          #   门限 1700 (0x06A4003C) : 1988 -> 2030  ≈ 0.70 丢/s
+          #   门限 16128(0x3F00003C) : 2039 -> 2090  ≈ 0.68 丢/s
+          #   恢复 1700             : 2103 -> 2122  ≈ 0.63 丢/s
+          # 三段速率一致，且 pon0/lan1/eth0 的 rx_dropped 全程为 0。
+          # 结论：本机不存在"GRO 大帧被 1700 门限丢弃"，把门限当掉速根因是
+          # 历史 AI 的过度归因。配方 step4 删除 980 保留 fraglist GRO 维持不动
+          # （关掉后用户实测吞吐 1150 -> 900 Mbps），既不复原 980、也不禁 GRO。
 
           # CMA 片段必须写全：只开 CONFIG_CMA=y 会让 CMA_DEBUGFS/CMA_SYSFS 变成 NEW 符号，
           # 只写 CMA_SIZE_SEL_MBYTES 又会让 choice 里另外三个分支变 NEW，
@@ -233,20 +290,62 @@ jobs:
 
           def install_files():
               root = "/tmp/pw/files"
-              for d in ("/etc/sysctl.d", "/etc/init.d", "/etc/modprobe.d", "/etc/rc.d"):
+              # 只投放系统配置文件：sysctl.d 由系统自带 /etc/init.d/sysctl 加载，
+              # modprobe.d 由 kmodloader 加载。不创建 /etc/init.d、/etc/rc.d，
+              # 不生成任何自写开机脚本。
+              for d in ("/etc/sysctl.d", "/etc/modprobe.d"):
                   os.makedirs(root + d, exist_ok=True)
               io.open(root + "/etc/sysctl.d/99-offload.conf", "w").write(SYSCTL)
-              io.open(root + "/etc/init.d/offload-tune", "w").write(INITD)
-              os.chmod(root + "/etc/init.d/offload-tune", 0o755)
-              # OpenWrt 不会自动跑未 enable 的 init 脚本，必须自带 rc.d 链接，
-              # 否则开机写 bind_rate 的这一步根本不执行（只剩 960 的驱动默认值）。
-              lnk = root + "/etc/rc.d/S95offload-tune"
-              if os.path.lexists(lnk):
-                  os.remove(lnk)
-              os.symlink("../init.d/offload-tune", lnk)
               io.open(root + "/etc/modprobe.d/nf_conntrack.conf", "w").write(
                   "options nf_conntrack hashsize=32768\n")
-              print("files overlay installed", flush=True)
+              print("system config files installed (no init.d script)", flush=True)
+
+          # ---- 接口名显示回归修复（构建期固化，不依赖上游主题/JS 版本）----
+          # 现象：WireGuard 接口名显示成 WireGuard_NETWireGuard_NET /
+          #       WireGuardVPNWireGuardVPN, ljtimes。
+          # 根因（实机 /rom 与 /www 的 interfaces.js 逐字一致、mtime 与源码同为
+          #       11-16，不是上游新提交引入的回归）：
+          #  1) interfaces.js:13 iface_description() 在接口没设 description 时，
+          #     回退把 ${proto}_${ifname} 段（WireGuard 即 peer）的 description
+          #     拼起来当接口描述；
+          #  2) interfaces.js:125 把 <strong>接口名</strong> 与
+          #     <span class="ifacebox-descr">描述</span> 无分隔并排；
+          #  3) Aurora main.css 缺 bootstrap 有的 .ifacebox-descr{display:block}。
+          # 修法：JS 只认接口自身 description（禁用 peer 回退），CSS 再兜一层分行。
+          AURORA_CSS = ("\n/* fix: keep interface name and description on separate lines */\n"
+                        ".ifacebox-descr{display:block;font-weight:400;font-size:.75em;opacity:.75;"
+                        "overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n"
+                        ".ifacebox-head strong{display:block}\n")
+
+          def inject_aurora_css():
+              p = "/tmp/pw/package/luci-theme-aurora/htdocs/luci-static/aurora/main.css"
+              assert os.path.isfile(p), "aurora main.css not found: " + p
+              src = io.open(p, encoding="utf-8").read()
+              if ".ifacebox-descr" in src:
+                  print("aurora css already has ifacebox-descr", flush=True)
+                  return
+              io.open(p, "a", encoding="utf-8").write(AURORA_CSS)
+              print("aurora css patched (ifacebox-descr display:block)", flush=True)
+
+          def disable_peer_desc_fallback():
+              p = ("/tmp/pw/feeds/luci/modules/luci-mod-network/htdocs/"
+                   "luci-static/resources/view/network/interfaces.js")
+              if not os.path.isfile(p):
+                  print("luci interfaces.js not found, CSS fallback only", flush=True)
+                  return
+              src = io.open(p, encoding="utf-8").read()
+              pat = re.compile(
+                  r"function iface_description\(ifname\)\{.*?"
+                  r"return labels\.length\?labels\.join\([^)]*\):null;\}", re.S)
+              new, n = pat.subn(
+                  "function iface_description(ifname){"
+                  "return uci.get('network',ifname,'description')||null;}", src)
+              if n == 1:
+                  io.open(p, "w", encoding="utf-8").write(new)
+                  print("luci iface_description: peer fallback disabled", flush=True)
+              else:
+                  # 上游 JS 改写格式时不阻断构建：CSS 分行已能消除粘连
+                  print("luci iface_description pattern not found (n=%d), CSS fallback only" % n, flush=True)
 
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
           # 这条会拼进 step 13 的 bash -eo pipefail 脚本：先关掉 pipefail，
@@ -265,10 +364,14 @@ jobs:
               'find bin -name "kmod-nft-fullcone*" | grep -q . || { echo "::error::no kmod-nft-fullcone pkg"; exit 1; }',
               'D=$(ls -d build_dir/target-*/linux-*/target-dir-* 2>/dev/null | head -1)',
               '[ -n "$D" ] || { echo "::error::no target-dir rootfs"; exit 1; }',
-              'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/init.d/offload-tune /etc/modprobe.d/nf_conntrack.conf /etc/rc.d/S95offload-tune; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
+              'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/sysctl.d/99-offload.conf /etc/modprobe.d/nf_conntrack.conf; do [ -e "$D$f" ] || { echo "::error::rootfs missing $f (in $D)"; exit 1; }; done; done',
+              # 硬闸门（反向）：历史 AI 开机脚本一律不允许出现在产物里，
+              # 包括悬空符号链接，防止以后再被加回来。
+              'for D in build_dir/target-*/linux-*/target-dir-*; do [ -d "$D" ] || continue; for f in /etc/init.d/offload-tune /etc/rc.d/S95offload-tune; do [ ! -e "$D$f" ] && [ ! -L "$D$f" ] || { echo "::error::AI init script present in rootfs: $f (in $D)"; exit 1; }; done; done',
               'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts an7581 no ppe-foe"; exit 1; }',
               'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7583.dtsi || { echo "::error::dts an7583 no ppe-foe"; exit 1; }',
               '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',
+              'grep -q "ifacebox-descr" /tmp/pw/package/luci-theme-aurora/htdocs/luci-static/aurora/main.css || { echo "::error::aurora css missing ifacebox-descr"; exit 1; }',
               # 逐条指纹落实到编译树：这是"补丁投了但没真正进内核"的硬证据
               '[ -s "' + FPFILE + '" ] || { echo "::error::no fingerprint file"; exit 1; }',
               'M=""; while IFS= read -r l; do [ -n "$l" ] || continue; '
@@ -318,6 +421,10 @@ jobs:
               if rc:
                   print("step %d FAILED rc=%d" % (i, rc), flush=True)
                   sys.exit(rc)
+              if "Clone pbs05/ponwrt and Aurora theme" in name:
+                  inject_aurora_css()
+              if "Update and install feeds" in name:
+                  disable_peer_desc_fallback()
               if i == 7:
                   drop_patches()
                   add_ppe_reserved()
@@ -363,7 +470,8 @@ jobs:
           path: release-files/${{ matrix.cfg }}/*
           if-no-files-found: error
   release:
-    needs: build
+    needs: [check-upstream, build]
+    if: ${{ !cancelled() && needs.check-upstream.outputs.should_build == 'true' && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -385,6 +493,9 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          UPSTREAM_SHA: ${{ needs.check-upstream.outputs.upstream_sha }}
+          AURORA_SHA: ${{ needs.check-upstream.outputs.aurora_sha }}
+          FINGERPRINT: ${{ needs.check-upstream.outputs.fingerprint }}
         run: |
           echo "== layout =="
           find rel -maxdepth 3 -type d | head -20
@@ -394,10 +505,26 @@ jobs:
           [ "$n" -ge 1 ] || { echo "::error::nothing downloaded"; exit 1; }
           LIST=$(find rel -type f | awk -F/ '{name=$NF; if (!(name in seen)) {seen[name]=1; print}}')
           echo "unique files: $(printf "%s\n" $LIST | wc -l)"
+          # 本次编译用的上游指纹写进 release 正文：下一次 6 小时检查靠它判断
+          # "作者是否更新了"，没有它就无法做增量编译（也不该靠钉版本实现）。
+          NOTES=$(mktemp)
+          {
+            echo "Automated build following upstream sources (no version pin)."
+            echo ""
+            echo "build_fingerprint: ${FINGERPRINT}"
+            echo "upstream_sha: ${UPSTREAM_SHA}"
+            echo "aurora_sha: ${AURORA_SHA}"
+            echo "source_commit: ${{ github.sha }}"
+            echo "built_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            cat .github/release-notes.md
+          } > "$NOTES"
+          echo "== release notes head =="
+          head -n 10 "$NOTES"
           TAG="offload-tuned-v${{ github.run_number }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes --cleanup-tag || true
           fi
           gh release create "$TAG" $LIST \
             --title "PonWrt Offload Tuned #${{ github.run_number }}" \
-            --notes-file .github/release-notes.md
+            --notes-file "$NOTES"

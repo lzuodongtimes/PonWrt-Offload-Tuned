@@ -398,6 +398,10 @@ jobs:
               # 保护逻辑还在（上游改写时可能被悄悄换回无条件叫醒）。直接按代码行验。
               'grep -rqF "if (!delayed_work_pending(&ppe->l2_gc_work))" "$K/drivers/net/ethernet/airoha" || { echo "::error::l2 GC busy-loop guard missing in kernel source"; exit 1; }',
               '! grep -rqF "mod_delayed_work(system_wq, &ppe->l2_gc_work, 0);" "$K/drivers/net/ethernet/airoha" || { echo "::error::unconditional GC wake-up back in kernel source"; exit 1; }',
+              # 999zz2/1006：有硬件子流的 L2 主表项必须保活。若被空闲 GC 删除，
+              # remove_l2_flow() 会连子流硬件表项一起置 INVALID，空闲后首包需
+              # 重建卸载，表现为测速/探测超时、重试后恢复。按代码行验防回退。
+              'grep -rqF "if (!hlist_empty(&e->l2_flows))" "$K/drivers/net/ethernet/airoha" || { echo "::error::bound L2 flow keepalive missing in kernel source"; exit 1; }',
               # peer 描述回退必须真的从 LuCI 源码里消失：过去只校验 CSS，
               # JS 正则不匹配时会静默放行，release 照样发但接口名重复没修好。
               '! grep -qF "labels.join" /tmp/pw/feeds/luci/modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js || { echo "::error::luci peer-desc fallback still present in build tree"; exit 1; }',

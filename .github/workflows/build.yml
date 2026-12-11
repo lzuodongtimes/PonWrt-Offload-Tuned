@@ -12,14 +12,20 @@ on:
       - '.github/release-notes.md'
   # 跟随作者源码、不钉版：每 6 小时检查 pbs05/ponwrt 与 Aurora 主题的 HEAD，
   # 只有任一上游有更新才真正编译（判定在 check-upstream）。手动触发与 push 总是编译。
+  # 避开整点：GitHub 官方说明整点是 schedule 高负载时段，会延迟投递甚至丢弃，
+  # run #305 就比 12:00Z 晚了 1h42m。仍是每 6 小时检查一次。
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '23 */6 * * *'
 
 permissions:
   contents: write
 
 concurrency:
-  group: offload-tuned
+  # 定时检查与 push 构建必须各占一条队列：全量编译约 1h35m，固定组 +
+  # cancel-in-progress 会让延迟投递的 schedule run 腰斩正在跑的构建。
+  # run #305 已确认 schedule 真的会触发，风险从理论变成实际。
+  # push / dispatch 仍按 ref 分组，同一分支连续推送只保留最新一次。
+  group: ${{ github.event_name == 'schedule' && 'offload-tuned-schedule' || format('offload-tuned-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:
@@ -259,14 +265,19 @@ jobs:
               d = "/tmp/pw/target/linux/airoha/patches-6.18"
               n = "984-ppe-foe-reserved.patch"
               raww = urllib.request.urlopen(KPB + n, timeout=40).read()
-              got = hashlib.sha256(raww).hexdigest()
+              # 与 verify.yml 同一口径：.sha256 是按 LF 正文算的。Windows 工作区
+              # core.autocrlf=true 会把补丁还原成 CRLF，若这里直接对 raw 求 sha，
+              # 本地/云端各算一个值，历史上 984 反复"sha 对不上"就是这个坑。
+              # 归一后既校验、也写入归一后的字节，保证编译树里是 LF 正文。
+              norm = raww.replace(b"\r\n", b"\n")
+              got = hashlib.sha256(norm).hexdigest()
               want = urllib.request.urlopen(KPB + n + ".sha256", timeout=40).read().decode().strip().split()[0]
               if got != want:
                   sys.exit("984 补丁校验失败: " + got + " != " + want)
-              if not raww.endswith(b"\n"):
+              if not norm.endswith(b"\n"):
                   sys.exit("984 补丁尾部缺换行")
-              io.open(os.path.join(d, n), "wb").write(raww)
-              print("984 dropped: %d bytes" % len(raww), flush=True)
+              io.open(os.path.join(d, n), "wb").write(norm)
+              print("984 dropped: %d bytes (LF normalized)" % len(norm), flush=True)
 
           def add_kconfig():
               p = "/tmp/pw/target/linux/airoha/%s/config-6.18" % CFG
@@ -316,16 +327,24 @@ jobs:
                         ".ifacebox-descr{display:block;font-weight:400;font-size:.75em;opacity:.75;"
                         "overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n"
                         ".ifacebox-head strong{display:block}\n")
+          # 判据必须是"选择器 + 关键声明"，不能只看选择器名：CHK 闸门也用同一
+          # 常量，避免注入成功却只验到一串无关字符（历史上就漏过一次）。
+          AURORA_CSS_MARK = ".ifacebox-descr{display:block"
 
           def inject_aurora_css():
               p = "/tmp/pw/package/luci-theme-aurora/htdocs/luci-static/aurora/main.css"
               assert os.path.isfile(p), "aurora main.css not found: " + p
               src = io.open(p, encoding="utf-8").read()
-              if ".ifacebox-descr" in src:
-                  print("aurora css already has ifacebox-descr", flush=True)
+              # 只认"完整规则"而不是选择器名：上游若加了同名选择器/注释但缺
+              # display:block，旧逻辑会静默 return，接口名与描述又并排显示。
+              if AURORA_CSS_MARK in src:
+                  print("aurora css already has complete ifacebox-descr display:block rule", flush=True)
                   return
               io.open(p, "a", encoding="utf-8").write(AURORA_CSS)
-              print("aurora css patched (ifacebox-descr display:block)", flush=True)
+              chk = io.open(p, encoding="utf-8").read()
+              if AURORA_CSS_MARK not in chk:
+                  sys.exit("aurora css injection failed: display:block rule missing")
+              print("aurora css patched (complete ifacebox-descr display:block rule)", flush=True)
 
           def disable_peer_desc_fallback():
               p = ("/tmp/pw/feeds/luci/modules/luci-mod-network/htdocs/"
@@ -347,26 +366,82 @@ jobs:
               if not m:
                   sys.exit("luci iface_description() not found in " + p)
               brace = src.index("{", m.start())
-              depth = 0
-              end = brace
-              while end < len(src):
-                  if src[end] == "{":
-                      depth += 1
-                  elif src[end] == "}":
-                      depth -= 1
-                      if depth == 0:
-                          break
-                  end += 1
-              if depth != 0:
+
+              def match_brace(s, start):
+                  # 词法感知配平：先跳过 '..' / ".." / `..` 字符串、模板字面量里的
+                  # ${...} 插值、// 行注释与 /* */ 块注释，再数花括号。旧版纯字符
+                  # 计数会把 '}' 或 ${obj} 里的括号算进 depth，上游一旦在函数里
+                  # 加入对象字面量/模板字符串就会截错边界、把源码砍半。
+                  depth = 0
+                  i = start
+                  n = len(s)
+                  while i < n:
+                      c = s[i]
+                      nx = s[i + 1] if i + 1 < n else ""
+                      if c == "/" and nx == "/":
+                          j = s.find("\n", i + 2)
+                          i = n if j < 0 else j + 1
+                          continue
+                      if c == "/" and nx == "*":
+                          j = s.find("*/", i + 2)
+                          if j < 0:
+                              return -1
+                          i = j + 2
+                          continue
+                      if c in ("'", '"'):
+                          q = c
+                          i += 1
+                          while i < n:
+                              if s[i] == "\\":
+                                  i += 2
+                                  continue
+                              if s[i] == q:
+                                  i += 1
+                                  break
+                              i += 1
+                          continue
+                      if c == "`":
+                          i += 1
+                          while i < n:
+                              if s[i] == "\\":
+                                  i += 2
+                                  continue
+                              if s[i] == "`":
+                                  i += 1
+                                  break
+                              if s[i] == "$" and i + 1 < n and s[i + 1] == "{":
+                                  j = match_brace(s, i + 1)
+                                  if j < 0:
+                                      return -1
+                                  i = j + 1
+                                  continue
+                              i += 1
+                          continue
+                      if c == "{":
+                          depth += 1
+                      elif c == "}":
+                          depth -= 1
+                          if depth == 0:
+                              return i
+                      i += 1
+                  return -1
+
+              end = match_brace(src, brace)
+              if end < 0:
                   sys.exit("luci iface_description() braces unbalanced")
+              removed = src[m.start():end + 1]
+              if "labels.join" not in removed:
+                  sys.exit("luci iface_description() body missing labels.join — boundary likely wrong")
               newfunc = ("function iface_description(ifname) {\n"
                         "\treturn uci.get('network', ifname, 'description') || null;\n"
                         "}")
               out = src[:m.start()] + newfunc + src[end + 1:]
               if "labels.join" in out:
                   sys.exit("luci peer-description fallback still present")
+              if out.count("function iface_description(") != 1:
+                  sys.exit("luci iface_description() replacement count mismatch")
               io.open(p, "w", encoding="utf-8").write(out)
-              print("luci iface_description: peer fallback disabled (source+minified safe)",
+              print("luci iface_description: peer fallback disabled (lexer-safe)",
                     flush=True)
 
           # 产物级校验：必须在 step 13 末尾清理之前跑（那一步最后 rm -rf build_dir/ staging_dir/）
@@ -393,7 +468,10 @@ jobs:
               'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7581.dtsi || { echo "::error::dts an7581 no ppe-foe"; exit 1; }',
               'grep -q "ppe-foe@84a00000" /tmp/pw/target/linux/airoha/dts/an7583.dtsi || { echo "::error::dts an7583 no ppe-foe"; exit 1; }',
               '[ -f /tmp/pw/target/linux/airoha/patches-6.18/984-ppe-foe-reserved.patch ] || { echo "::error::no 984 patch"; exit 1; }',
-              'grep -q "ifacebox-descr" /tmp/pw/package/luci-theme-aurora/htdocs/luci-static/aurora/main.css || { echo "::error::aurora css missing ifacebox-descr"; exit 1; }',
+              'grep -qF ".ifacebox-descr{display:block" /tmp/pw/package/luci-theme-aurora/htdocs/luci-static/aurora/main.css || { echo "::error::aurora css missing complete ifacebox-descr display:block rule"; exit 1; }',
+              # JS 侧同样验"替换后的完整函数"，不只验 labels.join 消失，
+              # 防止词法扫描截错边界时留下一半函数体还能通过旧闸门。
+              "grep -qF \"return uci.get('network', ifname, 'description') || null;\" /tmp/pw/feeds/luci/modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js || { echo \"::error::luci iface_description replacement missing\"; exit 1; }",
               # 999zz7 的指纹是一句中文注释，只证明补丁落地、不证明表满忙循环的
               # 保护逻辑还在（上游改写时可能被悄悄换回无条件叫醒）。直接按代码行验。
               'grep -rqF "if (!delayed_work_pending(&ppe->l2_gc_work))" "$K/drivers/net/ethernet/airoha" || { echo "::error::l2 GC busy-loop guard missing in kernel source"; exit 1; }',

@@ -1,6 +1,6 @@
 # PonWrt Offload Tuned
 
-Nokia XG-040G-MD 光猫（Airoha **AN7581** / **AN7583**）的自建固件。它在上游 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt) 之上叠加一层**构建编排 + 内核补丁**，产出两套可刷的 `sysupgrade` 镜像。
+Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。它在上游 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt) 之上叠加一层**构建编排 + 内核补丁**，产出两套可刷的 `sysupgrade` 镜像。
 
 这套固件的目标只有一个：**在不牺牲稳定性的前提下，把 Airoha PPE 的硬件卸载能力用满**。
 
@@ -10,16 +10,16 @@ Nokia XG-040G-MD 光猫（Airoha **AN7581** / **AN7583**）的自建固件。它
 
 1. **桥接硬件卸载** —— LAN 侧二层转发交由 PPE L2B 表硬件命中，报文不上 CPU。
 2. **64K PPE FOE 表** —— DRAM 表从原厂复位默认的 16K 扩到 64K（`963`）；`force_16k=1` 可退回 16K。
-3. **FullCone NAT** —— 老家路由模式需要；基于上游 firewall4 自带的 fullcone 支持，`002` 补丁只优化 dying-tuple 的回收节奏。
+3. **FullCone NAT** —— 路由模式需要；基于上游 firewall4 自带的 fullcone 支持，`002` 补丁只优化 dying-tuple 的回收节奏。
 
 **组播不自建硬件卸载，一律按原厂**：原厂走软件 `igmpproxy` + 内核 snooping（`kigmp.ko` / `mtk_xpon_multicast.ko`）。本仓已把历史上尝试过的组播卸载补丁和运行期 `30-pon-mcast` 脚本全部删除，并逐文件复核过原厂 rootfs（7581 1963 / 7583 1935 个文件，四个组播卸载关键字 0 命中）。
 
-## 一套固件，两种角色
+## 一套固件，两种部署模式
 
 差别只在 LuCI 配置，不做两套构建：
 
-- **新家**：光猫 `lan1` 桥接主路由 WAN，PPPoE 在主路由拨号；`lan2` 回程用于访问光猫 LuCI。此时桥接硬件卸载生效，FullCone 闲置。
-- **老家**：光猫路由模式，本机 PPPoE + NAT + FullCone（`firewall.@defaults[0].fullcone=1`）。
+- **桥接模式**：光猫 `lan1` 桥接上级路由 WAN，PPPoE 在上级路由拨号；`lan2` 回程用于访问光猫 LuCI。此时桥接硬件卸载生效，FullCone 闲置。
+- **路由模式**：光猫本机 PPPoE + NAT + FullCone（`firewall.@defaults[0].fullcone=1`）。
 
 ## 当前状态（2026-12-11）
 

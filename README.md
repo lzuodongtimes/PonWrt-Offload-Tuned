@@ -1,78 +1,93 @@
 # PonWrt Offload Tuned
 
-Nokia XG-040G-MD（Airoha AN7581）自建固件：**开箱可用的 PPE 硬件卸载** + **万级连接下的稳定转发**，产出 an7581 / an7583 两套镜像。
+Nokia XG-040G-MD 光猫（Airoha **AN7581** / **AN7583**）的自建固件。它在上游 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt) 之上叠加一层**构建编排 + 内核补丁**，产出两套可刷的 `sysupgrade` 镜像。
 
-**同一份固件服务两种角色**：新家纯桥接（光猫只做二层，主路由拨号做 NAT）、老家路由模式（同款光猫本机 PPPoE + NAT + FullCone）。差别只由 LuCI 配置决定，不做两套构建。
+这套固件的目标只有一个：**在不牺牲稳定性的前提下，把 Airoha PPE 的硬件卸载能力用满**。
 
-基线是 v24 配置。其配方原本在 `lzuodongtimes/Actions-PonWrt-AI-Offload-Fix`，**该仓库已删除**（raw 与仓库页均 404），现内置在本仓。
+## 三条必须保留的优化
+
+无论怎么改版，以下三条是本项目存在的理由，不会移除：
+
+1. **桥接硬件卸载** —— LAN 侧二层转发交由 PPE L2B 表硬件命中，报文不上 CPU。
+2. **64K PPE FOE 表** —— DRAM 表从原厂复位默认的 16K 扩到 64K（`963`）；`force_16k=1` 可退回 16K。
+3. **FullCone NAT** —— 老家路由模式需要；基于上游 firewall4 自带的 fullcone 支持，`002` 补丁只优化 dying-tuple 的回收节奏。
+
+**组播不自建硬件卸载，一律按原厂**：原厂走软件 `igmpproxy` + 内核 snooping（`kigmp.ko` / `mtk_xpon_multicast.ko`）。本仓已把历史上尝试过的组播卸载补丁和运行期 `30-pon-mcast` 脚本全部删除，并逐文件复核过原厂 rootfs（7581 1963 / 7583 1935 个文件，四个组播卸载关键字 0 命中）。
+
+## 一套固件，两种角色
+
+差别只在 LuCI 配置，不做两套构建：
+
+- **新家**：光猫 `lan1` 桥接主路由 WAN，PPPoE 在主路由拨号；`lan2` 回程用于访问光猫 LuCI。此时桥接硬件卸载生效，FullCone 闲置。
+- **老家**：光猫路由模式，本机 PPPoE + NAT + FullCone（`firewall.@defaults[0].fullcone=1`）。
+
+## 当前状态（2026-12-11）
+
+- **定版 release：`offload-tuned-v306`**，39 个资产，验收 **18/18 PASS**；`sha256sums` 38 条与资产一一对应，an7581 / an7583 两套 `sysupgrade` 齐全。
+- v306 与 v304 的固件字节一致（上游 `pbs05/ponwrt` `f6977f29…` + Aurora `1e0488f3…` 指纹未变），**已在 v304 上验证过的设备无需重刷**。
+- 实测基线：v304 连续稳定运行 18 小时以上，无 panic / oops / OOM、无内存泄漏、无热降频；6 轮真实测速 **1.26–1.28 Gbps**，长时间静置后首包探测正常。
+- 仓库 HEAD 的改动只涉及 CI 编排层（并发分组、cron 非整点、注入闸门加固）；**内核补丁、manifest、gate、fullcone 均未再改动**。
 
 ## 构建方式
 
-`.github/workflows/build.yml` 是自包含 meta-runner：解包 `.github/fc/vendor.tar.xz.b64`（v24 配方 + 13 个桥接补丁 676、942–951、952–954）→ 按配方逐步执行 → 第 7 步后叠本仓补丁、改 dts/内核配置、装 rootfs overlay → 产物级校验（注入在 step 13 清理行之前）→ 发布 `offload-tuned-v<run>`。
+`.github/workflows/build.yml` 是自包含的 meta-runner：解包内置的 `.github/fc/vendor.tar.xz.b64`（配方 + 桥接补丁 676、942–954）→ 按配方逐步执行 → 叠加本仓补丁、改 dts / 内核配置、装 rootfs overlay → 产物级校验 → 发布 `offload-tuned-v<run>`。
 
-三个必须记住的坑：
+- **跟随上游、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt` 与 Aurora 的 HEAD，合成 `build_fingerprint` 与上次 release 比对，**上游没变就跳过编译**；手动触发和 push 总是编译。
+- **并发隔离**：定时检查与 push 构建分属两条队列，避免延迟投递的 schedule run 腰斩正在跑的 1h35m 全量构建。
+- **供应链校验**：32 条 b64 补丁按 manifest 的 sha256 逐个校验；明文 `984` 补丁独立校验（LF 归一口径）；指纹闸门要求每条补丁都有唯一且确实落地的代码行指纹。
+- **产物级闸门**：内核配置（`CONFIG_BRIDGE=y`、CMA 片段齐全）、fullcone 模块与包、`nft` bridge 注入、dts 的 `ppe-foe@84a00000`、两套 sysupgrade 齐全，以及删除开机脚本的**反向闸门**。
 
-- 配方第 1 步 `sudo rm -rf /tmp/*` 会删掉刚解出的 `/tmp/fcvend`（run #183 死于 `cp: cannot stat`）。解包做成可重入的 `ensure_vend()`，**每步前重铺**，补丁字节启动时读进内存。
-- `952/953/954` 是**明文补丁**，文件 sha 就是 manifest 期望值，不能再 base64 解一次（run #184 死于补丁校验）。
-- fullcone 投放逻辑集中在 `.github/fc/setup.py`。
+三个 workflow 各司其职：`build.yml`（构建发布）、`verify.yml`（补丁不变量校验）、`path-guard.yml`（禁止写死模块参数路径）。推送 README 不触发任何构建。
 
-推送 `.github/workflows/build.yml`、`.github/patches/**`、`.github/fullcone/**`、`.github/fc/**` 触发构建；并发组 `offload-tuned`，**新提交会取消正在跑的构建**。补丁按本次提交 SHA 拉取并按 manifest 的 `sha256` 逐个校验。
+## 补丁构成（32 条，manifest 为唯一口径）
 
-## 固件内容
+| 分组 | 补丁 | 作用 |
+|---|---|---|
+| 表容量 | `963` | FOE DRAM 表 16K→64K；`force_16k` 运行期只读（0444） |
+| 保留区 | `984`（明文） | 7581/7583 的 dts 都插 `ppe-foe@84a00000`（6.4MB，no-map）；`devm_ioremap_wc` 解绑自动释放 |
+| 绑定阈值 | `960`/`982` | PPE bind rate 由表容量在开机推导，不写死 |
+| 桥接卸载 | `964`/`988`/`989`/`994` | nft bridge flow offload 默认开、仅以太网口归类、FDB RCU、PPPoE session |
+| L2 自学习 | `995`–`999zz7`（19 条） | 桥接 L2B 自学习、出口编码、VLAN、TTL 不减、引用计数配平、老化保活与 GC 保护 |
+| conntrack | `980` | conntrack 哈希桶 32768 |
+| 时序 / 诊断 | `985`/`981`/`983`/`986`/`987` | prebind、attach 诊断、硬件基线、key / PSE 探测 |
 
-- **内核补丁 32 条**，清单以 `.github/patches/manifest.json` 为唯一口径，按组：表容量 `963`（64K DRAM 表，`force_16k` 可退回）；绑定阈值 `960`/`982`；表基线 `983`；时序 `985`；attach 诊断 `981`/`987`；桥接归类 `988`/`989`；L2 自学习 `995`/`997`/`999`；出口编码 `994`/`996`/`998`/`999b`；并发 `980`（conntrack 桶 32768）。
-- **运行期注入 `984`**：在 `an7581.dtsi` 与 `an7583.dtsi` 都插 `ppe-foe@84a00000` 保留区（6.4MB，no-map、64KB 对齐），补丁与 `.sha256` 按 SHA 拉取并校验；映射用 `devm_ioremap_wc`，设备解绑时自动释放。
-- **fullcone 合并补丁**：`.github/fullcone/002-batch-dying-tuples.patch` = 020+030，投放时改名 `020-` 排在 ponwrt 自带 `010-` 之后。020 每轮最多搬 128 条即放开 dying 锁；030 保持上界、积压时连跑最多 `gc_burst`(8) 轮再让出 20 ms。实测 45540 条一次性 dying：7.85 s → 1.11 s（≈40k/s），0 丢包；`gc_burst=0` 可退回原节奏。
-- **只入库未投放**：`1000`、`961`、`962`、`964`、`965`、`966`、`969`、`971`–`977`、`990`–`993`。
+fullcone：`.github/fullcone/002-batch-dying-tuples.patch` 只改回收节奏（每轮最多搬 128 条即放开锁；`gc_burst=8` 时积压连跑最多 8 轮再让出 20ms），不改变连接语义。
 
-## 运行期 overlay
+## 运行期配置（无自写开机脚本）
 
-- `/etc/sysctl.d/99-offload.conf`：conntrack 65536、UDP 180s、backlog 8192、TCP established 7440
-- `/etc/modprobe.d/nf_conntrack.conf`：`hashsize=32768`
-- `/etc/init.d/offload-tune`（`START=95`，带 `rc.d/S95` 链接）：挂 debugfs、AN7581 守卫写 GDM1 长帧门限 `devmem 0x1fb50514 32 0x3F00003C`、`sysctl -p`（`bind_rate` 由 `982` 按表容量在开机推导，debugfs 写入已改为 no-op，不再写死 `2 2`）
+按硬约束，**不投放任何 AI 开机脚本**；`/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 早已删除，产物里出现即构建失败。相关功能由系统自带机制承接：
 
-## 构建期校验
+- `/etc/sysctl.d/99-offload.conf`：`netdev_max_backlog=8192`、`nf_conntrack_max=65536`、UDP 超时 180s、TCP established 7440s（`START=11` 的 `sysctl` 自动加载）。
+- `/etc/modprobe.d/nf_conntrack.conf`：`options nf_conntrack hashsize=32768`。
+- debugfs 由系统挂载；`nf_conntrack` 由 nft_fullcone 等模块依赖自动加载。
 
-源码级：32 条清单补丁 sha 校验（另加 984 明文补丁独立 sha256 校验）、落盘目录、`config-6.18` 必须含 `CONFIG_CMA=y`/`CONFIG_DMA_CMA=y`/`CONFIG_CMA_SIZE_MBYTES=16`/`CONFIG_CMA_ALIGNMENT=8`/`CONFIG_BRIDGE=y`（出现 `=m` 直接失败）、fullcone 包名与 commit 断言。
+## FullCone 开关
 
-产物级：内核 `.config`；`nft_fullcone.ko` 与 `kmod-nft-fullcone*`；每个 `target-dir-*` 四个 overlay 文件齐全；dts 有 `ppe-foe@84a00000`；每目标至少 1 个 `*sysupgrade*`。注意 `staging_dir/.../root-*` 永远不含 overlay。
-
-## 运行期模块参数
-
-```sh
-ls /sys/module/airoha_ppe/parameters/   # bridge_selflearn bridge_fdb_vid bridge_egress_vlan ...
-ls /sys/module/airoha_eth/parameters/   # nft_bridge_offload bridge_pppoe_sid force_16k
-```
-
-`force_16k`（默认 0）置 1 退回 16K 表，**运行期只读（0444）**：只能开机通过 `/etc/modules.d` 或 cmdline 设定后重启，运行期不可写，以免 hash mask 与已分配的表容量不一致导致越界。其余：`bridge_selflearn`（默认 1，见 999t）、`bridge_fdb_vid`、`bridge_egress_vlan`、`bridge_pse_port`/`bridge_port_ag`/`bridge_nbq`、`bridge_pppoe_sid`、`airoha_ppe_prebind`（985）、`l2_dbg_left`（986，只读）。
-
-## fullcone 开关在哪
-
-防火墙 → 区域设置/常规设置 → **启用 FullCone NAT**（`firewall.@defaults[0].fullcone` + `fw4 reload`）。首次启动默认开；sysupgrade 保留旧配置时为 0。`fullcone6` 保持 0。本仓不装 LuCI 应用、无开关脚本。
+防火墙 → 区域设置 / 常规设置 → **启用 FullCone NAT**，等价于 `uci set firewall.@defaults[0].fullcone=1 && uci commit firewall && /etc/init.d/firewall reload`。首次刷入默认开；sysupgrade 保留旧配置时需手动打开。`fullcone6` 保持 0。详见 [`docs/fullcone-enable.md`](docs/fullcone-enable.md)。
 
 ## 实机自查
 
 ```sh
-cat /sys/kernel/debug/ppe/config      # 64K 生效 shift=6；回落 16K 为 4
-cat /sys/kernel/debug/ppe/bind_rate   # 2 2 正常 / 30 30 说明回落
-wc -l /sys/kernel/debug/ppe/entries   # L2B 条目数
-cat /proc/sys/net/netfilter/nf_conntrack_max        # 65536
-cat /proc/sys/net/netfilter/nf_conntrack_buckets    # 32768
-cat /proc/sys/net/core/netdev_max_backlog           # 8192
-devmem 0x1fb50514 32                  # 0x3F00003C
-dmesg | grep -i airoha                # reserved region / npu_attached / 无 alloc failed
+cat /sys/kernel/debug/ppe/config       # 64K 生效 shift=6；回落 16K 为 4
+cat /sys/kernel/debug/ppe/bind_rate    # 2 2 正常 / 30 30 说明回落
+wc -l /sys/kernel/debug/ppe/entries    # L2B 条目数
+cat /proc/sys/net/netfilter/nf_conntrack_max      # 65536
+cat /proc/sys/net/netfilter/nf_conntrack_buckets  # 32768
+dmesg | grep -i airoha                # reserved region / npu_attached，无 alloc failed
+lsmod | grep nft_fullcone             # 路由模式 FullCone 模块
 ```
 
 下行是否真卸载看 `ppe/entries`：下行条目出端口应是真实 LAN 口，且 `nft` 计数器不再增长。
 
-## 已知边界
+## 已知边界与未修项
 
-1. **64K 是扩容选择，不是原厂默认**：原厂容量由 `TB_CFG` bit[2:0] 决定（`1024 << n`），复位对应 16K，且原厂内核不写该寄存器。对外不要写“对齐原厂规格”。
-2. 表内存优先走 dts 预留区（no-map、64KB 对齐、使用前清零），拿不到才回退 `dmam_alloc_coherent`（页对齐）；`983` 只 warn。
-3. `bridge_selflearn` 出厂开（`999t` 固化初值为 1，不依赖 overlay 脚本）：运行期可 `echo 0` 关。
-4. FullCone 排空上限由重排节奏决定，与 CPU 无关：`gc_burst=8` 约 40k/s，超了只积压，不丢包。
-5. TTL 由硬件统一处理（每条表项都置 `BIND_TTL`）：路由模式必须减 1、桥接必须原样不动，两种模式各需实测。
+以下不是"没查出来"，而是代码层确认、按收益/风险比主动选择不动（改动需重刷并清零稳定基线）：
 
-## 仍需真机确认
+- **D1（P1，条件触发）**：上游 `925` 的 `airoha_ppe_remove_egress_flows()` 只清 `flow_table`，漏清 `l2_flows`。PON bearer 变更（O5 recovery / OMCI 重配置 / 重拨号）后 L2 BND 表项可能保留旧 tag 直到老化。18 小时基线内无 PON 重注册，真机未复现；真遇到断流重启光猫即可恢复。
+- **D5/D6/D9（P3）**：prebind 指针 TOCTOU（需卸载驱动同时写参数）、`rhashtable_walk` 遇 `-EAGAIN` 只 continue（60s GC 兜底）、`rx_errors` 减法依赖未证实的寄存器包含关系（仅影响统计）。
+- **64K 是扩容选择，不是原厂默认**：原厂复位对应 16K，本仓不声称"对齐原厂规格"。表内存优先走 dts 预留区，拿不到才回退 CMA。
+- **证据边界**：本地无法 100% 重建云端完整内核树（需 Linux 6.18 + 200+ 上游 backport + 配方链）；关键不变量由云端 CHK 闸门在真实树上验证，产物级另有 18/18 验收。
 
-64K 能否 attach（v95 曾 `npu_attached=0`）与 2–3 万连接下的表现；桥接下行是否真进 PPE；路由模式 + NAT + FullCone 端到端，含 TTL。
+## 上游与致谢
+
+源码来自 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（ImmortalWrt 派生），主题为 [`eamonxg/luci-theme-aurora`](https://github.com/eamonxg/luci-theme-aurora)。本仓只维护补丁与构建编排，不镜像上游源码树。原厂固件仅用于只读对照。

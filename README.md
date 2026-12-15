@@ -82,13 +82,97 @@ lsmod | grep nft_fullcone             # 路由模式 FullCone 模块
 
 ## 已知边界与未修项
 
-以下不是"没查出来"，而是代码层确认、按收益/风险比主动选择不动（改动需重刷并清零稳定基线）：
+以下不是“没查出来”，而是代码层确认、按收益/风险比主动选择不动（改动需重刷并清零稳定基线）：
 
 - **D1（P1，条件触发）**：上游 `925` 的 `airoha_ppe_remove_egress_flows()` 只清 `flow_table`，漏清 `l2_flows`。PON bearer 变更（O5 recovery / OMCI 重配置 / 重拨号）后 L2 BND 表项可能保留旧 tag 直到老化。18 小时基线内无 PON 重注册，真机未复现；真遇到断流重启光猫即可恢复。
 - **D5/D6/D9（P3）**：prebind 指针 TOCTOU（需卸载驱动同时写参数）、`rhashtable_walk` 遇 `-EAGAIN` 只 continue（60s GC 兜底）、`rx_errors` 减法依赖未证实的寄存器包含关系（仅影响统计）。
-- **64K 是扩容选择，不是原厂默认**：原厂复位对应 16K，本仓不声称"对齐原厂规格"。表内存优先走 dts 预留区，拿不到才回退 CMA。
+- **64K 是扩容选择，不是原厂默认**：原厂复位对应 16K，本仓不声称“对齐原厂规格”。表内存优先走 dts 预留区，拿不到才回退 CMA。
 - **证据边界**：本地无法 100% 重建云端完整内核树（需 Linux 6.18 + 200+ 上游 backport + 配方链）；关键不变量由云端 CHK 闸门在真实树上验证，产物级另有 18/18 验收。
 
 ## 上游与致谢
 
 源码来自 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（ImmortalWrt 派生），主题为 [`eamonxg/luci-theme-aurora`](https://github.com/eamonxg/luci-theme-aurora)。本仓维护补丁、构建编排，并把上游源码快照镜像到 `upstream-source-mirror` release（只作防删库兜底，不替代上游仓库）。原厂固件仅用于只读对照。
+
+---
+
+## 原厂登录、Telnet 与分区备份 / 刷机参考
+
+### 默认超级管理员密码
+
+- 移动版常用：`CMCCAdmin` / `aDm8H%MdA`
+- 电信版常用：`telecomadmin` / `nE7jA%5m`
+
+登录 Web 后台（http://192.168.1.1 ），然后访问 http://192.168.1.1/system.cgi?telnet 来开启 Telnet 功能。
+
+### 获取 root 明文密码
+
+在浏览器中打开配置文件页面：http://192.168.1.1/dumpdatamodel.cgi
+
+在页面中搜索 `SuPassword`，找到类似 `v="22u6zmz4ygRP+o1jYHyVow=="` 的字段，引号中的 `22u6zmz4ygRP+o1jYHyVow==` 就是加密后的 root 密码。
+
+使用贝尔解密密文25.2.11.exe，将上面得到的加密串粘贴进去即可得到明文密码。
+
+### U 盘备份原厂分区方法
+
+接入 U 盘（FAT32 / exFAT），确认挂载点 `ls /mnt/`，然后备份核心分区：
+
+```sh
+# 备份 Bootloader（mtd0）
+dd if=/dev/mtd0 of=/mnt/USB_disc1/bootloader.bin
+
+# 备份 bosa（光模块校准，mtd6）
+dd if=/dev/mtd6 of=/mnt/USB_disc1/bosa.bin
+
+# 备份 ri（设备身份，mtd7）
+dd if=/dev/mtd7 of=/mnt/USB_disc1/ri.bin
+
+# 备份全量固件（mtd16，包含所有分区）
+dd if=/dev/mtd16 of=/mnt/USB_disc1/all.bin
+```
+
+退出 U 盘：
+
+```sh
+sync
+umount /mnt/USB_disc1
+```
+
+### TFTP 备份原厂分区方法
+
+```sh
+# 备份 bosa（光模块校准，mtd6）
+dd if=/dev/mtd6 of=/tmp/bosa.bin
+tftp -p -l /tmp/bosa.bin -r bosa.bin 192.168.1.254
+
+# 备份 ri（设备身份，mtd7）
+dd if=/dev/mtd7 of=/tmp/ri.bin
+tftp -p -l /tmp/ri.bin -r ri.bin 192.168.1.254
+
+# 备份 Bootloader（mtd0）
+dd if=/dev/mtd0 of=/tmp/bootloader.bin
+tftp -p -l /tmp/bootloader.bin -r bootloader.bin 192.168.1.254
+
+# 备份全量固件（mtd16，包含所有分区）
+tftp -p -l /dev/mtd16 -r all.bin -b 1024 192.168.1.254
+```
+
+### 免拆机刷机方法
+
+把电脑 TFTP 根目录下的 `an758x-stock2ubi` 上传到光猫的 `/tmp` 目录：
+
+```sh
+tftp -g -r an758x-stock2ubi -l /tmp/an758x-stock2ubi 192.168.1.254
+```
+
+赋予执行权限并运行：
+
+```sh
+chmod +x /tmp/an758x-stock2ubi
+/tmp/an758x-stock2ubi
+```
+
+网页访问 http://192.168.1.1:3333/
+
+上传 `an7583-nokia-xg-040g-mf-preloader.bin` 跟 `an7583-nokia-xg-040g-mf-bl31-u-boot.fip` 刷入引导。
+
+重启系统，网线不要插 lan1 的 2.5G 网口，访问 http://192.168.0.1 ，点击“重建UBI”，上传并写入各个文件。

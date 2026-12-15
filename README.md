@@ -21,12 +21,12 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 - **桥接模式**：光猫 `lan1` 桥接上级路由 WAN，PPPoE 在上级路由拨号；`lan2` 回程用于访问光猫 LuCI。此时桥接硬件卸载生效，FullCone 闲置。
 - **路由模式**：光猫本机 PPPoE + NAT + FullCone（`firewall.@defaults[0].fullcone=1`）。
 
-## 当前状态（2026-12-11）
+## 当前状态（2026-12-15）
 
-- **定版 release：`offload-tuned-v306`**，39 个资产，验收 **18/18 PASS**；`sha256sums` 38 条与资产一一对应，an7581 / an7583 两套 `sysupgrade` 齐全。
-- v306 与 v304 的**编译输入相同**（上游 `pbs05/ponwrt` `f6977f29…` + Aurora `1e0488f3…` 指纹未变，内核补丁/manifest/gate 均未改），固件代码一致；OpenWrt 非可复现构建会让镜像哈希逐次不同，但**已在 v304 上验证过的设备无需重刷**。
-- 实测基线：v304 连续稳定运行 18 小时以上，无 panic / oops / OOM、无内存泄漏、无热降频；6 轮真实测速 **1.26–1.28 Gbps**，长时间静置后首包探测正常。
-- 仓库 HEAD 的改动只涉及 CI 编排层（并发分组、cron 非整点、注入闸门加固）；**内核补丁、manifest、gate、fullcone 均未再改动**。
+- **最新 release：`offload-tuned-v317`**（2026-12-15 构建，39 个资产，`sha256sums` 38 条与资产一一对应，an7581 / an7583 两套 `sysupgrade` 齐全；`source_mode=upstream`，未走镜像回退）。
+- v317 与 v307/v306/v304 的**编译输入相同**（上游 `pbs05/ponwrt` `f6977f29…` + Aurora `1e0488f3…` 指纹未变，内核补丁/manifest/gate 均未改）；两次构建之间只改了 CI 源码镜像/删库兜底与文档。OpenWrt 非可复现构建会让镜像哈希逐次不同（38 个资产中 6 个引导文件哈希相同、32 个镜像不同），但**已在同代码基线上验证过的设备无需重刷**。
+- **实测基线（v307，与 v317 同代码）**：内核 6.18.60，路由模式下 64K PPE 表（`shift=6`）、FullCone NAT、三层卸载均确认在位；12 并发压测 `store_ok` 128→162、`store_err=0`，零丢包、零内核异常、温度峰值 42.8°C。此前 v304 连续稳定运行 18 小时以上，无 panic / oops / OOM、无内存泄漏、无热降频；6 轮真实测速 **1.26–1.28 Gbps**。
+- 仓库 HEAD 的改动只涉及 CI 编排层（6 小时源码镜像 + 删库兜底、并发分组、cron 非整点、注入闸门加固）；**内核补丁、manifest、gate、fullcone 均未再改动**。
 
 ## 构建方式
 
@@ -34,7 +34,7 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 
 - **跟随上游、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt` 与 Aurora 的 HEAD；有更新先把源码（含 `.git`）镜像到独立 release `upstream-source-mirror`，再合成 `build_fingerprint` 与上次固件 release 比对，**源码没变就跳过编译**；手动触发和 push 总是编译。
 - **上游删库保护**：若 `pbs05/ponwrt` 或 Aurora 不可达，自动改用 `upstream-source-mirror` 里最后一份源码快照，不会丢最后版本；若该快照对应的固件已经发布，则只保留现状、不重复编译。镜像 release 不是固件 release，不参与指纹比对，每种源码只留最近 2 份快照。
-- **并发隔离**：定时检查与 push 构建分属两条队列，避免延迟投递的 schedule run 腰斩正在跑的 1h35m 全量构建。
+- **并发隔离**：定时检查与 push 构建分属两条队列，避免延迟投递的 schedule run 腰斩正在跑的长时全量构建（#317 约 2h33m）。
 - **供应链校验**：32 条 b64 补丁按 manifest 的 sha256 逐个校验；明文 `984` 补丁独立校验（LF 归一口径）；指纹闸门要求每条补丁都有唯一且确实落地的代码行指纹。
 - **产物级闸门**：内核配置（`CONFIG_BRIDGE=y`、CMA 片段齐全）、fullcone 模块与包、`nft` bridge 注入、dts 的 `ppe-foe@84a00000`、两套 sysupgrade 齐全，以及删除开机脚本的**反向闸门**。
 

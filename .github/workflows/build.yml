@@ -102,8 +102,9 @@ jobs:
               d = json.load(open(sys.argv[1], encoding="utf-8"))
           except Exception:
               d = {}
-          for k in ("upstream_sha", "aurora_sha", "ponwrt_asset", "aurora_asset"):
-              print("OLD_%s=%s" % (k.upper(), shlex.quote(str(d.get(k) or ""))))
+          for var, key in (("OLD_UP", "upstream_sha"), ("OLD_AU", "aurora_sha"),
+                           ("OLD_PA", "ponwrt_asset"), ("OLD_AA", "aurora_asset")):
+              print("%s=%s" % (var, shlex.quote(str(d.get(key) or ""))))
           PY
           . "$WORK/manifest.env"
 

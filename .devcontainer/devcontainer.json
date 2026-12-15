@@ -1,0 +1,14 @@
+{
+  "name": "bell-supass",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "postCreateCommand": "python3 tools/bell-supass/supass.py -d 'OYdLWUVDdKQTPaCIeTqniA==' >/dev/null 2>&1; grep -q 'alias supass=' ~/.bashrc || echo \"alias supass='python3 tools/bell-supass/paste.py'\" >> ~/.bashrc; echo '[就绪] 新开一个终端后输入 supass 回车，就能直接粘密文'",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.startupEditor": "none",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

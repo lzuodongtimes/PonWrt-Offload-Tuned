@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贝尔光猫密文解密</title>
+<style>
+  body{margin:0;padding:24px 16px;background:#0f1115;color:#e6e8ee;font:15px/1.6 -apple-system,"Microsoft YaHei",sans-serif}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:#8b93a7;font-size:13px;margin:0 0 18px}
+  textarea{width:100%;min-height:120px;background:#0b0d11;color:#e6e8ee;border:1px solid #2a2f3a;
+           border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace;box-sizing:border-box}
+  textarea:focus{outline:none;border-color:#60a5fa}
+  button{margin-top:10px;background:#60a5fa;color:#08111f;border:0;border-radius:8px;
+         padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer}
+  #out{margin-top:18px;border-top:1px solid #2a2f3a;padding-top:12px}
+  .item{padding:10px 0;border-bottom:1px solid #2a2f3a}
+  .ct{font:12px/1.4 ui-monospace,Consolas,monospace;color:#8b93a7;word-break:break-all}
+  .pt{font:16px/1.5 ui-monospace,Consolas,monospace;color:#4ade80;margin-top:4px;word-break:break-all}
+  .bad{color:#f87171;font-size:13px;margin-top:4px}
+  .hint{color:#8b93a7;font-size:13px}
+  footer{color:#8b93a7;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>贝尔光猫密文解密</h1>
+  <p class="sub">AES-256-CBC + base64。全部在本地浏览器计算，不联网、不上传。</p>
+  <textarea id="in" placeholder="粘贴密文，可多行；整行 &lt;SuPassword ... v=&quot;...&quot;&gt; 也能直接粘" autofocus></textarea>
+  <button id="go">解密</button>
+  <div id="out"><span class="hint">结果会显示在这里</span></div>
+  <footer>仅用于自己拥有或已获授权的设备。可保存到本地离线使用。</footer>
+</div>
+<script>
+var KEY = '3DA373D7DC822E2A470DEC37896E80D72C49B31629DDC997354B840391779EA4';
+var IV = 'D0E6DCCDA74A00DF760FC08511CB05EA';
+function hex(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a;}
+var keyP = crypto.subtle.importKey('raw', hex(KEY), {name:'AES-CBC'}, false, ['decrypt']);
+async function dec(b64){
+  var bin=atob(b64), raw=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)raw[i]=bin.charCodeAt(i);
+  var buf=await crypto.subtle.decrypt({name:'AES-CBC', iv:hex(IV)}, await keyP, raw);
+  return new TextDecoder().decode(buf);
+}
+document.getElementById('go').onclick = async function(){
+  var out=document.getElementById('out');
+  var lines=document.getElementById('in').value.split('\n').map(function(l){
+    var m=l.match(/v="([^"]+)"/); return (m?m[1]:l).trim();
+  }).filter(function(s){return s;});
+  out.innerHTML='';
+  if(!lines.length){out.innerHTML='<span class="hint">先粘一段密文</span>';return;}
+  for(var i=0;i<lines.length;i++){
+    var d=document.createElement('div'); d.className='item';
+    var c=document.createElement('div'); c.className='ct'; c.textContent=lines[i]; d.appendChild(c);
+    try{var p=document.createElement('div');p.className='pt';p.textContent=await dec(lines[i]);d.appendChild(p);}
+    catch(e){var b=document.createElement('div');b.className='bad';b.textContent='解不出来：密文不完整或不是本算法';d.appendChild(b);}
+    out.appendChild(d);
+  }
+};
+</script>
+</body>
+</html>

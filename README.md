@@ -110,13 +110,21 @@ lsmod | grep nft_fullcone             # 路由模式 FullCone 模块
 
 在页面中搜索 `SuPassword`，找到类似 `v="22u6zmz4ygRP+o1jYHyVow=="` 的字段，引号中的 `22u6zmz4ygRP+o1jYHyVow==` 就是加密后的 root 密码。
 
-把加密串交给脚本解（纯标准库、离线运行，不需要任何 exe）。脚本在 `Actions-Airoha-an758x` 仓库的 [`tools/bell-supass/`](https://github.com/lzuodongtimes/Actions-Airoha-an758x/tree/main/tools/bell-supass)：
+**最快：打开在线解密页，粘进去就行**
+
+> https://lzuodongtimes.github.io/PonWrt-Offload-Tuned/
+
+纯浏览器本地计算，不联网上传，手机上也能用。不想联网就把 [`tools/bell-supass/decode.html`](tools/bell-supass/decode.html) 下载下来双击打开，功能完全一样。
+
+本仓已内置整套工具（纯标准库、离线，不需要任何 exe）：
 
 ```sh
-python3 supass.py -d "22u6zmz4ygRP+o1jYHyVow=="
+python3 tools/bell-supass/supass.py -d "22u6zmz4ygRP+o1jYHyVow=="   # 解单条
+python3 tools/bell-supass/supass.py -f dumpdatamodel.html           # 整页扫描
+python3 tools/bell-supass/paste.py                                  # 只粘密文，回车出明文
 ```
 
-也可以对保存下来的页面整份扫描：`python3 supass.py -f dumpdatamodel.html`。
+Codespaces 里直接敲 `supass`（devcontainer 已配别名）。仓库转私有后也可以用 Actions 表单「【工具】解密 SuPassword」。用法与验证记录见 [`tools/bell-supass/`](tools/bell-supass/README.md)。
 
 ### U 盘备份原厂分区方法
 

@@ -110,7 +110,13 @@ lsmod | grep nft_fullcone             # 路由模式 FullCone 模块
 
 在页面中搜索 `SuPassword`，找到类似 `v="22u6zmz4ygRP+o1jYHyVow=="` 的字段，引号中的 `22u6zmz4ygRP+o1jYHyVow==` 就是加密后的 root 密码。
 
-使用贝尔解密密文25.2.11.exe，将上面得到的加密串粘贴进去即可得到明文密码。
+把加密串交给脚本解（纯标准库、离线运行，不需要任何 exe）。脚本在 `Actions-Airoha-an758x` 仓库的 [`tools/bell-supass/`](https://github.com/lzuodongtimes/Actions-Airoha-an758x/tree/main/tools/bell-supass)：
+
+```sh
+python3 supass.py -d "22u6zmz4ygRP+o1jYHyVow=="
+```
+
+也可以对保存下来的页面整份扫描：`python3 supass.py -f dumpdatamodel.html`。
 
 ### U 盘备份原厂分区方法
 

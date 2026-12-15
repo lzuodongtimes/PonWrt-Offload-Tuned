@@ -32,7 +32,8 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 
 `.github/workflows/build.yml` 是自包含的 meta-runner：解包内置的 `.github/fc/vendor.tar.xz.b64`（配方 + 桥接补丁 676、942–954）→ 按配方逐步执行 → 叠加本仓补丁、改 dts / 内核配置、装 rootfs overlay → 产物级校验 → 发布 `offload-tuned-v<run>`。
 
-- **跟随上游、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt` 与 Aurora 的 HEAD，合成 `build_fingerprint` 与上次 release 比对，**上游没变就跳过编译**；手动触发和 push 总是编译。
+- **跟随上游、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt` 与 Aurora 的 HEAD；有更新先把源码（含 `.git`）镜像到独立 release `upstream-source-mirror`，再合成 `build_fingerprint` 与上次固件 release 比对，**源码没变就跳过编译**；手动触发和 push 总是编译。
+- **上游删库保护**：若 `pbs05/ponwrt` 或 Aurora 不可达，自动改用 `upstream-source-mirror` 里最后一份源码快照，不会丢最后版本；若该快照对应的固件已经发布，则只保留现状、不重复编译。镜像 release 不是固件 release，不参与指纹比对，每种源码只留最近 2 份快照。
 - **并发隔离**：定时检查与 push 构建分属两条队列，避免延迟投递的 schedule run 腰斩正在跑的 1h35m 全量构建。
 - **供应链校验**：32 条 b64 补丁按 manifest 的 sha256 逐个校验；明文 `984` 补丁独立校验（LF 归一口径）；指纹闸门要求每条补丁都有唯一且确实落地的代码行指纹。
 - **产物级闸门**：内核配置（`CONFIG_BRIDGE=y`、CMA 片段齐全）、fullcone 模块与包、`nft` bridge 注入、dts 的 `ppe-foe@84a00000`、两套 sysupgrade 齐全，以及删除开机脚本的**反向闸门**。
@@ -90,4 +91,4 @@ lsmod | grep nft_fullcone             # 路由模式 FullCone 模块
 
 ## 上游与致谢
 
-源码来自 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（ImmortalWrt 派生），主题为 [`eamonxg/luci-theme-aurora`](https://github.com/eamonxg/luci-theme-aurora)。本仓只维护补丁与构建编排，不镜像上游源码树。原厂固件仅用于只读对照。
+源码来自 [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（ImmortalWrt 派生），主题为 [`eamonxg/luci-theme-aurora`](https://github.com/eamonxg/luci-theme-aurora)。本仓维护补丁、构建编排，并把上游源码快照镜像到 `upstream-source-mirror` release（只作防删库兜底，不替代上游仓库）。原厂固件仅用于只读对照。

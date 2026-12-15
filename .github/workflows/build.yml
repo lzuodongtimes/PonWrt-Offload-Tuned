@@ -95,10 +95,17 @@ jobs:
           echo '{}' > "$MF"
           gh release download "$MIRROR_TAG" --repo "$REPO" \
             --pattern 'mirror-manifest.json' --dir "$WORK" --clobber >/dev/null 2>&1 || true
-          OLD_UP=$(jq -r '.upstream_sha // ""' "$MF")
-          OLD_AU=$(jq -r '.aurora_sha // ""' "$MF")
-          OLD_PA=$(jq -r '.ponwrt_asset // ""' "$MF")
-          OLD_AA=$(jq -r '.aurora_asset // ""' "$MF")
+          # 不依赖 runner 上是否预装 jq（配方安装 jq 是 build job 的事）。
+          python3 - "$MF" > "$WORK/manifest.env" <<'PY'
+          import json, shlex, sys
+          try:
+              d = json.load(open(sys.argv[1], encoding="utf-8"))
+          except Exception:
+              d = {}
+          for k in ("upstream_sha", "aurora_sha", "ponwrt_asset", "aurora_asset"):
+              print("OLD_%s=%s" % (k.upper(), shlex.quote(str(d.get(k) or ""))))
+          PY
+          . "$WORK/manifest.env"
 
           P_ASSET="$OLD_PA"
           A_ASSET="$OLD_AA"

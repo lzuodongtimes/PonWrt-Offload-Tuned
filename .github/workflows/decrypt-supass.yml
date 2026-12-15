@@ -1,0 +1,82 @@
+name: 【工具】解密 SuPassword
+
+# 用途：不想敲命令行时，在网页上填一个框就能解出光猫 root 明文密码。
+# 原理：调 tools/bell-supass/supass.py（纯标准库 AES，密钥为固件常量）。
+#
+# 安全限制：公开仓库的 run 日志对所有人可见，密文进、明文出等于把密码贴在
+# 公开网页上。因此第一步硬校验仓库可见性，公开仓直接失败退出。
+# 仓库还是公开的话，请用网页版：https://lzuodongtimes.github.io/PonWrt-Offload-Tuned/
+
+on:
+  workflow_dispatch:
+    inputs:
+      cipher:
+        description: '只填密文：v="..." 引号里那串（整行 SuPassword 粘进来也认）'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decrypt-supass
+  cancel-in-progress: false
+
+jobs:
+  decrypt:
+    name: 解出明文
+    runs-on: ubuntu-latest
+    steps:
+      - name: 校验仓库可见性（非私有仓库直接拒绝）
+        run: |
+          if [ "${{ github.event.repository.private }}" != "true" ]; then
+            echo "::error::当前仓库是公开仓库，解密结果会出现在公开日志里，等同于公开密码，已拒绝执行。公开仓请改用网页版：https://lzuodongtimes.github.io/PonWrt-Offload-Tuned/ 或先把仓库转为私有。"
+            exit 1
+          fi
+          echo "仓库已确认为私有，继续执行。"
+
+      - name: 检出仓库（取解密脚本）
+        uses: actions/checkout@v4
+
+      - name: 解密
+        env:
+          RAW: ${{ inputs.cipher }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # 容错：允许直接粘整行 <SuPassword ml="64" v="xxx"></SuPassword>，自动取引号内内容
+          CIPHER=$(printf '%s' "$RAW" | grep -oE 'v="[^"]+"' | head -1 | sed -e 's/^v="//' -e 's/"$//' || true)
+          if [ -z "${CIPHER:-}" ]; then
+            CIPHER=$(printf '%s' "$RAW" | tr -d '[:space:]')
+          fi
+
+          if [ -z "$CIPHER" ]; then
+            echo "::error::输入的密文为空"
+            exit 1
+          fi
+
+          echo "密文长度：${#CIPHER} 字符"
+
+          PLAIN=$(python3 tools/bell-supass/supass.py -d "$CIPHER" 2>&1) || {
+            echo "::error::解密失败：$PLAIN"
+            echo "检查一下是否只粘了 v=\"...\" 引号内的完整内容，base64 长度为 4 的倍数。"
+            exit 1
+          }
+
+          if [ -z "$PLAIN" ]; then
+            echo "::error::解密结果为空，检查密文是否截断。"
+            exit 1
+          fi
+
+          {
+            echo "### 解密结果"
+            echo ""
+            echo '```'
+            printf '%s\n' "$PLAIN"
+            echo '```'
+            echo ""
+            echo "> 本页与运行日志仅拥有仓库访问权限的人可见。若仓库转回公开，请先删除所有历史运行记录。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "明文：$PLAIN"

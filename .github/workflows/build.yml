@@ -10,7 +10,7 @@ on:
       - '.github/fc/**'
       - '.github/gate/**'
       - '.github/release-notes.md'
-  # 补丁改动进 PR 时只跑 verify job（编译链在 mirror-upstream 处按 event 跳过）。
+  # 补丁改动进 PR 时只跑 verify job（编译链在 prepare-source 处按 event 跳过）。
   pull_request:
     paths:
       - '.github/patches/**'
@@ -19,7 +19,7 @@ on:
       - '.github/fullcone/**'
       - '.github/workflows/build.yml'
   # 跟随作者源码、不钉版：每 6 小时检查 pbs05/ponwrt 与 Aurora 主题的 HEAD；
-  # 有更新先把源码镜像到 upstream-source-mirror release，再编译（判定在 check-upstream）。
+  # 源码随编译走 artifact、随固件 release 发布；删库从最后固件 release 取源码（判定在 check-upstream）。
   # 上游删库/不可达时用最后镜像版本，绝不丢最后一份源码；固件 release 保持不变。
   # 手动触发与 push 总是编译。
   # 避开整点：GitHub 官方说明整点是 schedule 高负载时段，会延迟投递甚至丢弃，
@@ -142,27 +142,26 @@ jobs:
 
   # 每 6 小时把上游源码（含 .git，供 version.mk 生成版本号）镜像到独立 release：
   # 上游更新 → 更新镜像并编译；上游删库/不可达 → 用最后镜像继续，绝不丢最后版本。
-  mirror-upstream:
+  prepare-source:
     if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     outputs:
-      upstream_sha: ${{ steps.mirror.outputs.upstream_sha }}
-      aurora_sha: ${{ steps.mirror.outputs.aurora_sha }}
-      fingerprint: ${{ steps.mirror.outputs.fingerprint }}
-      source_available: ${{ steps.mirror.outputs.source_available }}
-      source_mode: ${{ steps.mirror.outputs.source_mode }}
-      ponwrt_asset: ${{ steps.mirror.outputs.ponwrt_asset }}
-      aurora_asset: ${{ steps.mirror.outputs.aurora_asset }}
+      upstream_sha: ${{ steps.source.outputs.upstream_sha }}
+      aurora_sha: ${{ steps.source.outputs.aurora_sha }}
+      fingerprint: ${{ steps.source.outputs.fingerprint }}
+      source_available: ${{ steps.source.outputs.source_available }}
+      source_mode: ${{ steps.source.outputs.source_mode }}
+      ponwrt_asset: ${{ steps.source.outputs.ponwrt_asset }}
+      aurora_asset: ${{ steps.source.outputs.aurora_asset }}
     steps:
-      - name: Mirror pbs05/ponwrt and Aurora (keep last snapshot)
-        id: mirror
+      - name: Prepare pbs05/ponwrt and Aurora source (artifact for firmware release)
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          MIRROR_TAG: upstream-source-mirror
         run: |
           set -euo pipefail
-          WORK="$RUNNER_TEMP/mirror"
+          WORK="$RUNNER_TEMP/src"
           mkdir -p "$WORK"
           # 必须拿到合法 40 位 SHA：网络抖动不能写成空指纹污染 release 元数据。
           fetch_head() {
@@ -182,113 +181,52 @@ jobs:
           if UP=$(fetch_head https://github.com/pbs05/ponwrt.git); then
             echo "pbs05/ponwrt HEAD=$UP"
           else
-            echo "::warning::无法取得 pbs05/ponwrt HEAD，改用最后镜像版本"
+            echo "::warning::无法取得 pbs05/ponwrt HEAD，改用最后固件 release 的源码"
             UP=""
             AVAIL=false
           fi
           if AU=$(fetch_head https://github.com/eamonxg/luci-theme-aurora.git); then
             echo "luci-theme-aurora HEAD=$AU"
           else
-            echo "::warning::无法取得 luci-theme-aurora HEAD，改用最后镜像版本"
+            echo "::warning::无法取得 luci-theme-aurora HEAD，改用最后固件 release 的源码"
             AU=""
             AVAIL=false
           fi
 
-          # 独立 release，不叫 offload-tuned-v*，不参与固件 release 的指纹比对。
-          if ! gh release view "$MIRROR_TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release create "$MIRROR_TAG" --repo "$REPO" \
-              --title "Upstream source mirror" \
-              --notes "Last-good source snapshots of pbs05/ponwrt and luci-theme-aurora. Used when upstream is unavailable; not a firmware release."
-          fi
-
-          MF="$WORK/mirror-manifest.json"
-          echo '{}' > "$MF"
-          gh release download "$MIRROR_TAG" --repo "$REPO" \
-            --pattern 'mirror-manifest.json' --dir "$WORK" --clobber >/dev/null 2>&1 || true
-          # 不依赖 runner 上是否预装 jq（配方安装 jq 是 build job 的事）。
-          python3 - "$MF" > "$WORK/manifest.env" <<'PY'
-          import json, shlex, sys
-          try:
-              d = json.load(open(sys.argv[1], encoding="utf-8"))
-          except Exception:
-              d = {}
-          for var, key in (("OLD_UP", "upstream_sha"), ("OLD_AU", "aurora_sha"),
-                           ("OLD_PA", "ponwrt_asset"), ("OLD_AA", "aurora_asset")):
-              print("%s=%s" % (var, shlex.quote(str(d.get(key) or ""))))
-          PY
-          . "$WORK/manifest.env"
-
-          P_ASSET="$OLD_PA"
-          A_ASSET="$OLD_AA"
+          P_ASSET="ponwrt-src.tar.gz"
+          A_ASSET="aurora-src.tar.gz"
           if [ "$AVAIL" = true ]; then
-            FINAL_UP="$UP"
-            FINAL_AU="$AU"
             SOURCE_MODE=upstream
-            if [ "$UP" != "$OLD_UP" ] || [ -z "$OLD_PA" ]; then
-              rm -rf "$WORK/ponwrt"
-              git clone --depth=1 https://github.com/pbs05/ponwrt.git "$WORK/ponwrt"
-              CLONED=$(git -C "$WORK/ponwrt" rev-parse HEAD)
-              [ "$CLONED" = "$UP" ] || { echo "::error::镜像克隆 SHA 与 HEAD 不一致 $CLONED != $UP"; exit 1; }
-              P_ASSET="ponwrt-source-${UP}.tar.gz"
-              tar czf "$WORK/$P_ASSET" -C "$WORK" ponwrt
-              gh release upload "$MIRROR_TAG" "$WORK/$P_ASSET" --repo "$REPO" --clobber >/dev/null
-              echo "mirrored pbs05/ponwrt -> $P_ASSET"
-            fi
-            if [ "$AU" != "$OLD_AU" ] || [ -z "$OLD_AA" ]; then
-              rm -rf "$WORK/aurora"
-              git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora.git "$WORK/aurora"
-              CLONED=$(git -C "$WORK/aurora" rev-parse HEAD)
-              [ "$CLONED" = "$AU" ] || { echo "::error::Aurora 镜像 SHA 与 HEAD 不一致 $CLONED != $AU"; exit 1; }
-              A_ASSET="aurora-source-${AU}.tar.gz"
-              tar czf "$WORK/$A_ASSET" -C "$WORK" aurora
-              gh release upload "$MIRROR_TAG" "$WORK/$A_ASSET" --repo "$REPO" --clobber >/dev/null
-              echo "mirrored luci-theme-aurora -> $A_ASSET"
-            fi
+            rm -rf "$WORK/ponwrt"
+            git clone --depth=1 https://github.com/pbs05/ponwrt.git "$WORK/ponwrt"
+            UP=$(git -C "$WORK/ponwrt" rev-parse HEAD)
+            tar czf "$WORK/$P_ASSET" -C "$WORK" ponwrt
+            rm -rf "$WORK/aurora"
+            git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora.git "$WORK/aurora"
+            AU=$(git -C "$WORK/aurora" rev-parse HEAD)
+            tar czf "$WORK/$A_ASSET" -C "$WORK" aurora
+            echo "prepared upstream sources: $UP / $AU"
           else
-            FINAL_UP="$OLD_UP"
-            FINAL_AU="$OLD_AU"
             SOURCE_MODE=mirror
-            if [ -z "$FINAL_UP" ] || [ -z "$P_ASSET" ] || [ -z "$A_ASSET" ]; then
-              echo "::error::上游不可达且没有可用镜像，无法继续"
-              exit 1
-            fi
-            echo "upstream unavailable; keeping last mirror $FINAL_UP / $FINAL_AU"
+            LAST_FW_TAG=$(gh api "repos/$REPO/releases?per_page=100" \
+              --jq '[.[] | select(.tag_name | startswith("offload-tuned-v")) | .tag_name] | .[0]' 2>/dev/null)
+            [ -n "$LAST_FW_TAG" ] && [ "$LAST_FW_TAG" != "null" ] || { echo "::error::上游不可达且没有可用固件 release 源码，无法继续"; exit 1; }
+            echo "upstream unavailable; reuse source from $LAST_FW_TAG"
+            gh release download "$LAST_FW_TAG" --repo "$REPO" --pattern "$P_ASSET" --dir "$WORK" --clobber
+            gh release download "$LAST_FW_TAG" --repo "$REPO" --pattern "$A_ASSET" --dir "$WORK" --clobber
+            BODY=$(gh release view "$LAST_FW_TAG" --repo "$REPO" --json body --jq .body)
+            UP=$(printf '%s\n' "$BODY" | grep -oE 'upstream_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}')
+            AU=$(printf '%s\n' "$BODY" | grep -oE 'aurora_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}')
           fi
-
-          FP="${FINAL_UP:0:12}-${FINAL_AU:0:12}"
-          python3 - "$MF" "$FINAL_UP" "$FINAL_AU" "$P_ASSET" "$A_ASSET" "$FP" "$AVAIL" "$SOURCE_MODE" <<'PY'
-          import datetime, json, sys
-          mf, up, au, pa, aa, fp, avail, mode = sys.argv[1:9]
-          data = {
-              "upstream_sha": up,
-              "aurora_sha": au,
-              "ponwrt_asset": pa,
-              "aurora_asset": aa,
-              "fingerprint": fp,
-              "source_available": avail == "true",
-              "source_mode": mode,
-              "updated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-          }
-          with open(mf, "w", encoding="utf-8") as f:
-              json.dump(data, f, indent=2, ensure_ascii=False)
-              f.write("\n")
-          PY
-          gh release upload "$MIRROR_TAG" "$MF" --repo "$REPO" --clobber >/dev/null
-
-          # 只保留最近 2 份源码快照（manifest 永远保留），避免镜像 release 无限膨胀
-          for PREFIX in ponwrt-source- aurora-source-; do
-            gh api "repos/${REPO}/releases/tags/${MIRROR_TAG}" \
-              --jq ".assets[] | select(.name | startswith(\"${PREFIX}\")) | [.created_at, .name, .id] | @tsv" \
-              | sort | head -n -2 \
-              | while IFS=$'\t' read -r _created _name _id; do
-                  [ -n "$_id" ] || continue
-                  gh api -X DELETE "repos/${REPO}/releases/assets/${_id}" >/dev/null || true
-                done
-          done
-
+          [ ${#UP} -eq 40 ] && [ ${#AU} -eq 40 ] || { echo "::error::源码 SHA 不完整，拒绝继续"; exit 1; }
+          test -s "$WORK/$P_ASSET"
+          test -s "$WORK/$A_ASSET"
+          FP="${UP:0:12}-${AU:0:12}"
+          cp "$WORK/$P_ASSET" "$GITHUB_WORKSPACE/"
+          cp "$WORK/$A_ASSET" "$GITHUB_WORKSPACE/"
           {
-            echo "upstream_sha=$FINAL_UP"
-            echo "aurora_sha=$FINAL_AU"
+            echo "upstream_sha=$UP"
+            echo "aurora_sha=$AU"
             echo "fingerprint=$FP"
             echo "source_available=$AVAIL"
             echo "source_mode=$SOURCE_MODE"
@@ -296,9 +234,16 @@ jobs:
             echo "aurora_asset=$A_ASSET"
           } >> "$GITHUB_OUTPUT"
           echo "source_mode=$SOURCE_MODE fingerprint=$FP ponwrt=$P_ASSET aurora=$A_ASSET"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-snapshot
+          path: |
+            ponwrt-src.tar.gz
+            aurora-src.tar.gz
+          if-no-files-found: error
 
   check-upstream:
-    needs: mirror-upstream
+    needs: prepare-source
     runs-on: ubuntu-24.04
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
@@ -315,12 +260,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
-          UP: ${{ needs.mirror-upstream.outputs.upstream_sha }}
-          AU: ${{ needs.mirror-upstream.outputs.aurora_sha }}
-          FP: ${{ needs.mirror-upstream.outputs.fingerprint }}
-          SOURCE_MODE: ${{ needs.mirror-upstream.outputs.source_mode }}
-          PONWR_ASSET: ${{ needs.mirror-upstream.outputs.ponwrt_asset }}
-          AURORA_ASSET: ${{ needs.mirror-upstream.outputs.aurora_asset }}
+          UP: ${{ needs.prepare-source.outputs.upstream_sha }}
+          AU: ${{ needs.prepare-source.outputs.aurora_sha }}
+          FP: ${{ needs.prepare-source.outputs.fingerprint }}
+          SOURCE_MODE: ${{ needs.prepare-source.outputs.source_mode }}
+          PONWR_ASSET: ${{ needs.prepare-source.outputs.ponwrt_asset }}
+          AURORA_ASSET: ${{ needs.prepare-source.outputs.aurora_asset }}
         run: |
           set -euo pipefail
           [ ${#FP} -ge 10 ] || { echo "::error::没有可用的源码指纹"; exit 1; }
@@ -357,21 +302,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Download mirrored source snapshots
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PONWR_ASSET: ${{ needs.check-upstream.outputs.ponwrt_asset }}
-          AURORA_ASSET: ${{ needs.check-upstream.outputs.aurora_asset }}
+      - name: Download source snapshots
+        uses: actions/download-artifact@v4
+        with:
+          name: source-snapshot
+          path: source-dl
+      - name: Stage source snapshots
         run: |
           set -euo pipefail
           mkdir -p mirror-src
-          gh release download upstream-source-mirror --repo "$REPO" \
-            --pattern "$PONWR_ASSET" --dir mirror-src --clobber
-          gh release download upstream-source-mirror --repo "$REPO" \
-            --pattern "$AURORA_ASSET" --dir mirror-src --clobber
-          mv "mirror-src/$PONWR_ASSET" mirror-src/ponwrt.tar.gz
-          mv "mirror-src/$AURORA_ASSET" mirror-src/aurora.tar.gz
+          mv source-dl/ponwrt-src.tar.gz mirror-src/ponwrt.tar.gz
+          mv source-dl/aurora-src.tar.gz mirror-src/aurora.tar.gz
           test -s mirror-src/ponwrt.tar.gz
           test -s mirror-src/aurora.tar.gz
           ls -lh mirror-src/
@@ -944,6 +885,7 @@ jobs:
             echo "upstream_sha: ${UPSTREAM_SHA}"
             echo "aurora_sha: ${AURORA_SHA}"
             echo "source_mode: ${SOURCE_MODE}"
+            echo "source_assets: ponwrt-src.tar.gz, aurora-src.tar.gz"
             echo "source_commit: ${{ github.sha }}"
             echo "built_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo ""

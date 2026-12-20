@@ -33,7 +33,7 @@
   },
   {
     "name": "985-ppe-prebind.patch",
-    "sha256": "b7cae53bd55919afd46d37f4487911cfbffd653851212115a113b4e4f38a"
+    "sha256": "b7cae53bd55ca55919afd46d37f4487911cfbffd653851212115a113b4e4f38a"
   },
   {
     "name": "986-ppe-l2-key-diag.patch",

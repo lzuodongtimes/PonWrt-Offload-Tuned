@@ -80,6 +80,10 @@
     "sha256": "8a1c475faaa927290a3bb9f1c22e728c6325ea7c28f56dda6da68677bf0808f1"
   },
   {
+    "name": "999-03-net-airoha-learn-dsfield-per-direction.patch",
+    "sha256": "cba619775c962c6acfb8fa2179181a1104bd8252f3e00cb9b8f2caff565c0648"
+  },
+  {
     "name": "998-bridge-egress-vlan.patch",
     "sha256": "7dc7a09e7295ffbcfa4cb0e8f060d37834e3ad908f11cba5a2efea7d53c6fc14"
   },

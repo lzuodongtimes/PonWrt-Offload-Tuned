@@ -33,7 +33,7 @@
   },
   {
     "name": "985-ppe-prebind.patch",
-    "sha256": "b7cae53bd55ca55919afd46d37f4487911cfbffd653851212115a113b4e4f38a"
+    "sha256": "b7cae53bd55919afd46d37f4487911cfbffd653851212115a113b4e4f38a"
   },
   {
     "name": "986-ppe-l2-key-diag.patch",
@@ -81,7 +81,7 @@
   },
   {
     "name": "999-03-net-airoha-learn-dsfield-per-direction.patch",
-    "sha256": "cba619775c962c6acfb8fa2179181a1104bd8252f3e00cb9b8f2caff565c0648"
+    "sha256": "d9954e3c6fccdb3214eeef1f20b359b09ec6140cb0937368dce070204dd30d12"
   },
   {
     "name": "998-bridge-egress-vlan.patch",

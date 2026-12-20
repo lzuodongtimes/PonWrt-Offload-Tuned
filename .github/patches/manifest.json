@@ -77,7 +77,7 @@
   },
   {
     "name": "998-10-net-airoha-add-direct-intra-bss-ppe-offload.patch",
-    "sha256": "06b9edbc6f0ce53721ac70557171bd782ce7512fcdd2a7cfdd91385d9f0e4248"
+    "sha256": "c196a556f4c7a90a68c7aab546920ec1fa5377145b208f74bcfda70344f63970"
   },
   {
     "name": "998-bridge-egress-vlan.patch",

@@ -34,5 +34,6 @@
   "999zz6-gdm-rx-error-dedup.patch": "if (rx_err_delta > rx_drop_delta)",
   "999zz7-ppe-l2-refcount-gc-trace.patch": "都泄露一个 netdev 引用（端口永远删不掉）。",
   "998-04-net-airoha-revalidate-live-tcp-data-in-fin-state.patch": "static bool airoha_ppe_fin_data_skb",
-  "998-10-net-airoha-add-direct-intra-bss-ppe-offload.patch": "static bool airoha_intra_free(struct airoha_ppe *ppe,"
+  "998-10-net-airoha-add-direct-intra-bss-ppe-offload.patch": "static bool airoha_intra_free(struct airoha_ppe *ppe,",
+  "999-03-net-airoha-learn-dsfield-per-direction.patch": "static int airoha_ppe_dsfield(const struct sk_buff *skb)"
 }

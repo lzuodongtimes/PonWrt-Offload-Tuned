@@ -204,3 +204,99 @@ def _tee_step_call(*a, **kw):
 
 
 subprocess.call = _tee_step_call
+
+# ================= #360 失败修复（两处） =================
+# 现场（run #359 / #360）：prepare-source 只跑了 5~10s 就走 mirror 回退，
+# 拿到的是上一次固件 release 里的旧源码树，于是：
+#   A) 旧树里 fiberhome_hg5380a-ubi / hg5580a-ubi 还没写 DEVICE_DTS，
+#      落到 image/Makefile 的 DEVICE_DTS = $(SOC)-<末段>，SOC 为空 ->
+#      mkimage 收到 image--hg5380a-ubi.dtb，FIT 打包直接 FATAL ERROR。
+#   B) 旧树与新补丁链不一致，999-03 落地后少了
+#      static int airoha_ppe_dsfield(...)，产物闸门在 4 小时编译末尾才报。
+# 这里加两道：设备树兜底（A）+ 编译前 kernel prepare 与指纹预检（B），
+# 坏补丁 20 分钟内失败，不再烧掉整轮编译。
+
+_CLEAN_MARK = "rm -rf build_dir/ staging_dir/ logs/ bin/ dl/ tmp/ .config.old"
+_PRECHECK_HEAD = "== precheck: kernel prepare =="
+
+_PRECHECK = r'''
+# ---- #360: 先只做 kernel prepare + 指纹预检，坏补丁快速失败 ----
+echo "== precheck: kernel prepare =="
+make -C /tmp/pw -j"$(nproc)" target/linux/prepare V=s >/tmp/prepare.log 2>&1 || {
+  tail -60 /tmp/prepare.log
+  echo "::error::kernel prepare failed (see /tmp/prepare.log)"
+  exit 1
+}
+KSRC=$(ls -d /tmp/pw/build_dir/target-*/linux-*/linux-* 2>/dev/null | head -1)
+[ -n "$KSRC" ] || { echo "::error::kernel source missing after prepare"; exit 1; }
+FPF=${GITHUB_WORKSPACE}/.gate-fp.txt
+[ -s "$FPF" ] || { echo "::error::no fingerprint file for precheck"; exit 1; }
+M=""
+while IFS= read -r l; do
+  [ -n "$l" ] || continue
+  grep -rqF -- "$l" "$KSRC/drivers/net/ethernet/airoha" "$KSRC/net/bridge" \
+    "$KSRC/net/netfilter" "$KSRC/init" "$KSRC/drivers/watchdog" || M="$M|$l"
+done < "$FPF"
+[ -z "$M" ] || { echo "::error::patch fingerprint missing (precheck):$M"; exit 1; }
+echo "precheck ok: $(wc -l < "$FPF") fingerprints landed in $KSRC"
+'''
+
+
+def fix_device_dts():
+    """旧源码树的 hg5380a/hg5580a profile 缺 DEVICE_DTS，补齐；连 dts 都没有就摘掉。"""
+    mk = "/tmp/pw/target/linux/airoha/image/an7583.mk"
+    if not os.path.isfile(mk):
+        return
+    txt = io.open(mk, encoding="utf-8").read()
+    done = []
+    for dev in ("fiberhome_hg5380a-ubi", "fiberhome_hg5580a-ubi"):
+        m = re.search(r"(define Device/%s\n)(.*?)(\nendef\n)" % re.escape(dev), txt, re.S)
+        if not m:
+            continue
+        body = m.group(2)
+        dts = "an7583-fiberhome-" + dev.split("_", 1)[1]
+        dtsf = "/tmp/pw/target/linux/airoha/dts/%s.dts" % dts
+        if not os.path.isfile(dtsf):
+            new = re.sub(r"^TARGET_DEVICES \+= %s\n" % re.escape(dev), "", txt, flags=re.M)
+            if new != txt:
+                txt = new
+                done.append("%s dropped (no %s)" % (dev, dts))
+            continue
+        if "DEVICE_DTS" in body:
+            continue
+        txt = txt[:m.start(2)] + body.rstrip("\n") + "\n  DEVICE_DTS := " + dts + txt[m.end(2):]
+        done.append("%s -> %s" % (dev, dts))
+    if done:
+        io.open(mk, "w", encoding="utf-8").write(txt)
+        print("device dts fixup: " + "; ".join(done), flush=True)
+
+
+def inject_precheck(path):
+    try:
+        txt = io.open(path, encoding="utf-8").read()
+    except Exception:
+        return
+    if _CLEAN_MARK not in txt or _PRECHECK_HEAD in txt:
+        return
+    try:
+        fix_device_dts()
+    except Exception as e:
+        print("device dts fixup skipped: %r" % (e,), flush=True)
+    io.open(path, "w", encoding="utf-8").write(_PRECHECK + "\n" + txt)
+    print("precheck injected into %s" % path, flush=True)
+
+
+_precheck_prev_call = subprocess.call
+
+
+def _precheck_call(*a, **kw):
+    cmd = a[0] if a else kw.get("args")
+    try:
+        if isinstance(cmd, (list, tuple)) and str(cmd[-1]).endswith(".sh"):
+            inject_precheck(str(cmd[-1]))
+    except Exception as e:
+        print("precheck inject failed: %r" % (e,), flush=True)
+    return _precheck_prev_call(*a, **kw)
+
+
+subprocess.call = _precheck_call

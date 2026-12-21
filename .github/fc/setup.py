@@ -243,7 +243,18 @@ echo "precheck ok: $(wc -l < "$FPF") fingerprints landed in $KSRC"
 
 
 def fix_device_dts():
-    """旧源码树的 hg5380a/hg5580a profile 缺 DEVICE_DTS，补齐；连 dts 都没有就摘掉。"""
+    """an7583 的 hg5380a/hg5580a UBI profile 必须满足两点，否则 recovery.itb 打包 FATAL：
+
+    1) 必须有 DEVICE_DTS := an7583-fiberhome-<x>；没有就落到 image/Makefile 的
+       DEVICE_DTS = $$(SOC)-$(lastword ...)，SOC 为空 -> -hg5380a-ubi。
+    2) DEVICE_DTS 必须写在 `$(call Device/fiberhome_hg5x80a-ubi)` **之前**。
+       an7583-ubi-images 里 KERNEL_INITRAMFS := ...$$(firstword $$(DEVICE_DTS))...
+       用的是立即展开(:=)：call 那一刻 DEVICE_DTS 若还没赋值，firstword 为空/默认值，
+       mkimage 收到 image--hg5380a-ubi.dtb -> "No such file or directory"（run #364）。
+       an7581 的设备把 DEVICE_DTS 写在 call 之前，所以一直正常——这里对齐那个写法。
+
+    dts 文件整个缺失时无法救，摘掉该设备避免编译中途 FATAL。
+    """
     mk = "/tmp/pw/target/linux/airoha/image/an7583.mk"
     if not os.path.isfile(mk):
         return
@@ -262,10 +273,28 @@ def fix_device_dts():
                 txt = new
                 done.append("%s dropped (no %s)" % (dev, dts))
             continue
-        if "DEVICE_DTS" in body:
+        call = re.search(r"^[ \t]*\$\(call Device/fiberhome_hg5x80a-ubi\)[ \t]*$", body, re.M)
+        dm = re.search(r"^[ \t]*DEVICE_DTS[ \t]*[:?]?=[ \t]*(\S+)[ \t]*$", body, re.M)
+        want = "  DEVICE_DTS := " + dts
+        if dm and dm.group(1) == dts and call and dm.start() < call.start():
+            continue  # 已在 call 之前且值正确，幂等
+        if dm:
+            # 移除旧的 DEVICE_DTS 行（连同其后的换行）
+            end = dm.end()
+            if end < len(body) and body[end] == "\n":
+                end += 1
+            body = body[:dm.start()] + body[end:]
+        elif not call:
+            done.append("%s no call line, device block changed" % dev)
             continue
-        txt = txt[:m.start(2)] + body.rstrip("\n") + "\n  DEVICE_DTS := " + dts + txt[m.end(2):]
-        done.append("%s -> %s" % (dev, dts))
+        # 插到 call 行之前；若没有 call 行则插到 body 末尾
+        cm = re.search(r"^[ \t]*\$\(call Device/fiberhome_hg5x80a-ubi\)[ \t]*$", body, re.M)
+        if cm:
+            body = body[:cm.start()] + want + "\n" + body[cm.start():]
+        else:
+            body = body.rstrip("\n") + "\n" + want + "\n"
+        txt = txt[:m.start(2)] + body + txt[m.end(2):]
+        done.append("%s -> %s (before call)" % (dev, dts))
     if done:
         io.open(mk, "w", encoding="utf-8").write(txt)
         print("device dts fixup: " + "; ".join(done), flush=True)

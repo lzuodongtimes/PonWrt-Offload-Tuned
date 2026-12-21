@@ -764,6 +764,10 @@ jobs:
                   sys.exit(rc)
               if "Clone pbs05/ponwrt and Aurora theme" in name:
                   inject_aurora_css()
+                  # an7583 fiberhome UBI 设备的 DEVICE_DTS 必须写在 call 之前，
+                  # 否则 KERNEL_INITRAMFS := 立即展开拿到空 SOC -> image--hg5380a-ubi.dtb
+                  # -> recovery.itb 打包 FATAL（run #364）。源码刚 clone，立即修正。
+                  fix_device_dts()
               if "Update and install feeds" in name:
                   disable_peer_desc_fallback()
               if i == 7:

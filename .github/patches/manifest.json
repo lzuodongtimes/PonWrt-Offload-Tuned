@@ -1,5 +1,9 @@
 [
   {
+    "name": "951-02-net-airoha-preserve-bridge-ttl.patch",
+    "sha256": "42b779023f586714528dbd09981de9a71813b9b98ad6ffccdd7a9413bbeff6b3"
+  },
+  {
     "name": "960-ppe-bind-rate-2.patch",
     "sha256": "b06d1f4db5a4ebee4478fb271e6d10ca485c24910b3052d7eb0ca627d7fb610d"
   },

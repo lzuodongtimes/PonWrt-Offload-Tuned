@@ -1,5 +1,4 @@
 {
-  "951-02-net-airoha-preserve-bridge-ttl.patch": "if (rule->is_bridge || offload_type == PPE_PKT_TYPE_BRIDGE)",
   "960-ppe-bind-rate-2.patch": "PPE_RAM_NUM_ENTRIES_SHIFT(64 * 1024) ? 2 : 0x1e) |",
   "963-foe-dram-64k-7583.patch": "force 16K FOE DRAM table instead of 64K",
   "964-bridge-rcu-fdb.patch": "struct net_device *br_fdb_find_port_rcu(const struct net_device *br_dev,",
@@ -12,7 +11,6 @@
   "987-ppe-pse-rsv-probe.patch": "airoha: pse oq reserved for ppe ports",
   "988-ppe-nft-bridge-offload-default.patch": "硬件按无标签发送，上游丢弃。默认关，需要时运行期写参数打开即可。",
   "989-ppe-nft-bridge-only-eth-mangle.patch": "if (nft_bridge_offload && addr_type && !l3_mangle &&",
-  "991-net-airoha-ppe-direct-cpu-programming-for-AN7581.patch": "if (airoha_ppe_use_cpu_init(eth)) {",
   "994-ppe-l2-pppoe-session.patch": "PPPoE session id written into L2 bridge entries",
   "995-ppe-l2-selflearn.patch": "bridge_dbg4: selflearn_ok=",
   "996-bridge-egress-encode.patch": "Override IB2 PSE_PORT on BRIDGE entries",
@@ -32,8 +30,5 @@
   "999zz4-wdt-timeout-clamp.patch": "static unsigned int airoha_wdt_hw_max_timeout(struct airoha_wdt_desc *airoha_wdt)",
   "999zz5-rdinit-no-warn.patch": "static bool ramdisk_execute_command_provided;",
   "999zz6-gdm-rx-error-dedup.patch": "if (rx_err_delta > rx_drop_delta)",
-  "999zz7-ppe-l2-refcount-gc-trace.patch": "都泄露一个 netdev 引用（端口永远删不掉）。",
-  "998-04-net-airoha-revalidate-live-tcp-data-in-fin-state.patch": "static bool airoha_ppe_fin_data_skb",
-  "998-10-net-airoha-add-direct-intra-bss-ppe-offload.patch": "static bool airoha_intra_free(struct airoha_ppe *ppe,",
-  "999-03-net-airoha-learn-dsfield-per-direction.patch": "static int airoha_ppe_dsfield(const struct sk_buff *skb)"
+  "999zz7-ppe-l2-refcount-gc-trace.patch": "都泄露一个 netdev 引用（端口永远删不掉）。"
 }

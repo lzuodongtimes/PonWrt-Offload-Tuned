@@ -81,7 +81,7 @@
   },
   {
     "name": "999-03-net-airoha-learn-dsfield-per-direction.patch",
-    "sha256": "b85d87015fe2a1bdae58ed058cc990960dc42b790c646e5ee8cfe147ef8869ee"
+    "sha256": "380abb5526735caa415dd8c9656d01746af2a59cafab593b4b0ac224fa366696"
   },
   {
     "name": "998-bridge-egress-vlan.patch",

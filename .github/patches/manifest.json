@@ -1,9 +1,5 @@
 [
   {
-    "name": "951-02-net-airoha-preserve-bridge-ttl.patch",
-    "sha256": "42b779023f586714528dbd09981de9a71813b9b98ad6ffccdd7a9413bbeff6b3"
-  },
-  {
     "name": "960-ppe-bind-rate-2.patch",
     "sha256": "b06d1f4db5a4ebee4478fb271e6d10ca485c24910b3052d7eb0ca627d7fb610d"
   },
@@ -52,10 +48,6 @@
     "sha256": "2e8dafc48d53be391b27e393cedda1077a940c631dca3962692d18f3c8d3f160"
   },
   {
-    "name": "991-net-airoha-ppe-direct-cpu-programming-for-AN7581.patch",
-    "sha256": "3f36e58f2284664920f8d29ceffa2fa4785fe6bc891efa8dbb002cee1d395203"
-  },
-  {
     "name": "994-ppe-l2-pppoe-session.patch",
     "sha256": "352ff59abd4ba347d367dd70ee881c00b297b1af39f044429d3e61128ac2ae9c"
   },
@@ -70,18 +62,6 @@
   {
     "name": "997b-bridge-fdb-vid-param.patch",
     "sha256": "8ab7bc29fdc530c2db881d1fc2d968b06be868ee7c30745db3f7edf5eabae9ef"
-  },
-  {
-    "name": "998-04-net-airoha-revalidate-live-tcp-data-in-fin-state.patch",
-    "sha256": "8e62be337db01b3fbfa50fb9cb61ed27a91ff25ce98fd2813a0d9840be16cfc2"
-  },
-  {
-    "name": "998-10-net-airoha-add-direct-intra-bss-ppe-offload.patch",
-    "sha256": "8a1c475faaa927290a3bb9f1c22e728c6325ea7c28f56dda6da68677bf0808f1"
-  },
-  {
-    "name": "999-03-net-airoha-learn-dsfield-per-direction.patch",
-    "sha256": "b85d87015fe2a1bdae58ed058cc990960dc42b790c646e5ee8cfe147ef8869ee"
   },
   {
     "name": "998-bridge-egress-vlan.patch",

@@ -1,4 +1,5 @@
 {
+  "951-02-net-airoha-preserve-bridge-ttl.patch": "if (rule->is_bridge || offload_type == PPE_PKT_TYPE_BRIDGE)",
   "960-ppe-bind-rate-2.patch": "PPE_RAM_NUM_ENTRIES_SHIFT(64 * 1024) ? 2 : 0x1e) |",
   "963-foe-dram-64k-7583.patch": "force 16K FOE DRAM table instead of 64K",
   "964-bridge-rcu-fdb.patch": "struct net_device *br_fdb_find_port_rcu(const struct net_device *br_dev,",

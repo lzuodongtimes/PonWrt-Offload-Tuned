@@ -121,7 +121,7 @@
   },
   {
     "name": "999z2-bridge-l2lookup-nofallthrough.patch",
-    "sha256": "fea3548fd2c89ced28d8dc24449287eee16c53832b711af4d03e79f8c48b28fc"
+    "sha256": "b60101994ec30cddb9bc5a150e14494c501b9ba92922ed91e505e203eac9d5b6"
   },
   {
     "name": "999zz-bridge-l2-flow-replace-leak.patch",
@@ -129,7 +129,7 @@
   },
   {
     "name": "999zz2-ppe-l2-aging-cap.patch",
-    "sha256": "251ff7cbd7577503a670889ea7cfe76f42feefaedbff42eac6cb2c6476d04737"
+    "sha256": "4849f5b835c945e0a9343f435859f878dab50051d5e3a2adc077d6f09328b175"
   },
   {
     "name": "999zz4-wdt-timeout-clamp.patch",

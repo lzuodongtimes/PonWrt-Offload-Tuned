@@ -517,16 +517,23 @@ jobs:
           def drop_patches():
               d = "/tmp/pw/target/linux/airoha/patches-6.18"
               os.makedirs(d, exist_ok=True)
-              disable_upstream_dataplane()
               br = load_bridge()
               for n, data in br:
+                  if n in UPSTREAM_DISABLE:
+                      continue
                   io.open(os.path.join(d, n), "wb").write(data)
               kp = []
               for n, fn, sha in KP:
+                  if n in UPSTREAM_DISABLE:
+                      continue
                   raww = urllib.request.urlopen(KPB + fn, timeout=40).read()
                   data = dec(base64.b64decode(raww.strip()), True, sha, n)
                   io.open(os.path.join(d, n), "wb").write(data)
                   kp.append((n, data))
+              # 必须在 BR/KP 全部投放之后执行：本仓清单里有 5 条与上游同名的
+              # 数据面补丁（951-02/991/998-04/998-10/999-03），先删后放会把它们
+              # 重新带回编译树，导致 998-10 在撤掉 intra 依赖后 hunk #9 FAIL。
+              disable_upstream_dataplane()
               files = sorted(os.listdir(d))
               for n, _ in kp:
                   assert n in files, "补丁没落下: " + n

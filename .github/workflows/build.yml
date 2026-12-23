@@ -18,8 +18,9 @@ on:
       - '.github/fc/**'
       - '.github/fullcone/**'
       - '.github/workflows/build.yml'
-  # 跟随作者源码、不钉版：每 6 小时检查 pbs05/ponwrt 与 Aurora 主题的 HEAD；
-  # 源码随编译走 artifact、随固件 release 发布；删库从最后固件 release 取源码（判定在 check-upstream）。
+  # 跟随作者源码、不钉版：每 6 小时检查 pbs05/ponwrt、pbs05/openwrt-pon-userspace、
+  # pbs05/openwrt-pon-drivers 与 Aurora 主题的 HEAD（任一变化即触发编译）；
+  # ponwrt 源码随编译走 artifact、随固件 release 发布；删库从最后固件 release 取源码（判定在 check-upstream）。
   # 上游删库/不可达时用最后镜像版本，绝不丢最后一份源码；固件 release 保持不变。
   # 手动触发与 push 总是编译。
   # 避开整点：GitHub 官方说明整点是 schedule 高负载时段，会延迟投递甚至丢弃，
@@ -148,6 +149,8 @@ jobs:
     outputs:
       upstream_sha: ${{ steps.source.outputs.upstream_sha }}
       aurora_sha: ${{ steps.source.outputs.aurora_sha }}
+      pon_userspace_sha: ${{ steps.source.outputs.pon_userspace_sha }}
+      pon_drivers_sha: ${{ steps.source.outputs.pon_drivers_sha }}
       fingerprint: ${{ steps.source.outputs.fingerprint }}
       source_available: ${{ steps.source.outputs.source_available }}
       source_mode: ${{ steps.source.outputs.source_mode }}
@@ -178,6 +181,8 @@ jobs:
           }
           UP=""
           AU=""
+          PU=""
+          PD=""
           AVAIL=true
           if UP=$(fetch_head https://github.com/pbs05/ponwrt.git); then
             echo "pbs05/ponwrt HEAD=$UP"
@@ -191,6 +196,21 @@ jobs:
           else
             echo "::warning::无法取得 luci-theme-aurora HEAD，改用最后固件 release 的源码"
             AU=""
+            AVAIL=false
+          fi
+          # 这两个 feed 也是作者源码：PON 守护进程与驱动更新必须触发跟随编译
+          if PU=$(fetch_head https://github.com/pbs05/openwrt-pon-userspace.git); then
+            echo "pbs05/openwrt-pon-userspace HEAD=$PU"
+          else
+            echo "::warning::无法取得 pbs05/openwrt-pon-userspace HEAD"
+            PU=""
+            AVAIL=false
+          fi
+          if PD=$(fetch_head https://github.com/pbs05/openwrt-pon-drivers.git); then
+            echo "pbs05/openwrt-pon-drivers HEAD=$PD"
+          else
+            echo "::warning::无法取得 pbs05/openwrt-pon-drivers HEAD"
+            PD=""
             AVAIL=false
           fi
 
@@ -218,11 +238,15 @@ jobs:
             BODY=$(gh release view "$LAST_FW_TAG" --repo "$REPO" --json body --jq .body)
             UP=$(printf '%s\n' "$BODY" | grep -oE 'upstream_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}')
             AU=$(printf '%s\n' "$BODY" | grep -oE 'aurora_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}')
+            PU=$(printf '%s\n' "$BODY" | grep -oE 'pon_userspace_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}' || true)
+            PD=$(printf '%s\n' "$BODY" | grep -oE 'pon_drivers_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}' || true)
+            [ ${#PU} -eq 40 ] || PU=0000000000000000000000000000000000000000
+            [ ${#PD} -eq 40 ] || PD=0000000000000000000000000000000000000000
           fi
-          [ ${#UP} -eq 40 ] && [ ${#AU} -eq 40 ] || { echo "::error::源码 SHA 不完整，拒绝继续"; exit 1; }
+          [ ${#UP} -eq 40 ] && [ ${#AU} -eq 40 ] && [ ${#PU} -eq 40 ] && [ ${#PD} -eq 40 ] || { echo "::error::源码 SHA 不完整，拒绝继续"; exit 1; }
           test -s "$WORK/$P_ASSET"
           test -s "$WORK/$A_ASSET"
-          FP="${UP:0:12}-${AU:0:12}"
+          FP="${UP:0:12}-${AU:0:12}-${PU:0:12}-${PD:0:12}"
           # 从源码快照读取精确内核版本（仅用于 release 展示，不参与编译决策）
           KP=$(tar -xzOf "$WORK/$P_ASSET" ponwrt/target/linux/airoha/Makefile \
             | sed -n 's/^KERNEL_PATCHVER:=//p' | head -n1)
@@ -236,6 +260,8 @@ jobs:
           {
             echo "upstream_sha=$UP"
             echo "aurora_sha=$AU"
+            echo "pon_userspace_sha=$PU"
+            echo "pon_drivers_sha=$PD"
             echo "fingerprint=$FP"
             echo "source_available=$AVAIL"
             echo "source_mode=$SOURCE_MODE"
@@ -243,7 +269,7 @@ jobs:
             echo "aurora_asset=$A_ASSET"
             echo "kernel_version=$KERNEL_VER"
           } >> "$GITHUB_OUTPUT"
-          echo "source_mode=$SOURCE_MODE fingerprint=$FP ponwrt=$P_ASSET aurora=$A_ASSET kernel=$KERNEL_VER"
+          echo "source_mode=$SOURCE_MODE fingerprint=$FP ponwrt=$P_ASSET aurora=$A_ASSET userspace=${PU:0:12} drivers=${PD:0:12} kernel=$KERNEL_VER"
       - uses: actions/upload-artifact@v4
         with:
           name: source-snapshot
@@ -259,6 +285,8 @@ jobs:
       should_build: ${{ steps.check.outputs.should_build }}
       upstream_sha: ${{ steps.check.outputs.upstream_sha }}
       aurora_sha: ${{ steps.check.outputs.aurora_sha }}
+      pon_userspace_sha: ${{ steps.check.outputs.pon_userspace_sha }}
+      pon_drivers_sha: ${{ steps.check.outputs.pon_drivers_sha }}
       fingerprint: ${{ steps.check.outputs.fingerprint }}
       source_mode: ${{ steps.check.outputs.source_mode }}
       ponwrt_asset: ${{ steps.check.outputs.ponwrt_asset }}
@@ -273,6 +301,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           UP: ${{ needs.prepare-source.outputs.upstream_sha }}
           AU: ${{ needs.prepare-source.outputs.aurora_sha }}
+          PU: ${{ needs.prepare-source.outputs.pon_userspace_sha }}
+          PD: ${{ needs.prepare-source.outputs.pon_drivers_sha }}
           FP: ${{ needs.prepare-source.outputs.fingerprint }}
           SOURCE_MODE: ${{ needs.prepare-source.outputs.source_mode }}
           PONWR_ASSET: ${{ needs.prepare-source.outputs.ponwrt_asset }}
@@ -285,7 +315,7 @@ jobs:
           LAST=$(gh api --paginate "repos/${REPO}/releases?per_page=30" \
             --jq '.[] | select(.tag_name | startswith("offload-tuned-v")) | .body' 2>/dev/null \
             | grep -oE 'build_fingerprint:[[:space:]]*[0-9a-f-]+' | head -n1 | awk '{print $2}' || true)
-          echo "source_mode=$SOURCE_MODE upstream=$UP aurora=$AU fingerprint=$FP last=${LAST:-none} event=$EVENT"
+          echo "source_mode=$SOURCE_MODE upstream=$UP aurora=$AU userspace=${PU:0:12} drivers=${PD:0:12} fingerprint=$FP last=${LAST:-none} event=$EVENT"
           if [ "$EVENT" != "schedule" ] || [ -z "$LAST" ] || [ "$FP" != "$LAST" ]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
             echo "decision: build (source changed / mirror fallback not built yet / non-scheduled event)"
@@ -296,6 +326,8 @@ jobs:
           {
             echo "upstream_sha=$UP"
             echo "aurora_sha=$AU"
+            echo "pon_userspace_sha=$PU"
+            echo "pon_drivers_sha=$PD"
             echo "fingerprint=$FP"
             echo "source_mode=$SOURCE_MODE"
             echo "ponwrt_asset=$PONWR_ASSET"
@@ -982,6 +1014,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           UPSTREAM_SHA: ${{ needs.check-upstream.outputs.upstream_sha }}
           AURORA_SHA: ${{ needs.check-upstream.outputs.aurora_sha }}
+          PON_USERSPACE_SHA: ${{ needs.check-upstream.outputs.pon_userspace_sha }}
+          PON_DRIVERS_SHA: ${{ needs.check-upstream.outputs.pon_drivers_sha }}
           FINGERPRINT: ${{ needs.check-upstream.outputs.fingerprint }}
           SOURCE_MODE: ${{ needs.check-upstream.outputs.source_mode }}
           KERNEL_VERSION: ${{ needs.check-upstream.outputs.kernel_version }}
@@ -1032,6 +1066,8 @@ jobs:
             echo "build_fingerprint: ${FINGERPRINT}"
             echo "upstream_sha: ${UPSTREAM_SHA}"
             echo "aurora_sha: ${AURORA_SHA}"
+            echo "pon_userspace_sha: ${PON_USERSPACE_SHA}"
+            echo "pon_drivers_sha: ${PON_DRIVERS_SHA}"
             echo "source_mode: ${SOURCE_MODE}"
             echo "source_assets: ponwrt-src.tar.gz, aurora-src.tar.gz"
             echo "source_commit: ${{ github.sha }}"

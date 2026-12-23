@@ -151,6 +151,7 @@ jobs:
       aurora_sha: ${{ steps.source.outputs.aurora_sha }}
       pon_userspace_sha: ${{ steps.source.outputs.pon_userspace_sha }}
       pon_drivers_sha: ${{ steps.source.outputs.pon_drivers_sha }}
+      pin_packages: ${{ steps.source.outputs.pin_packages }}
       fingerprint: ${{ steps.source.outputs.fingerprint }}
       source_available: ${{ steps.source.outputs.source_available }}
       source_mode: ${{ steps.source.outputs.source_mode }}
@@ -247,6 +248,25 @@ jobs:
           test -s "$WORK/$P_ASSET"
           test -s "$WORK/$A_ASSET"
           FP="${UP:0:12}-${AU:0:12}-${PU:0:12}-${PD:0:12}"
+          # 作者是否已适配新版 Rust：只要 openwrt-pon-userspace 里还有任何
+          # feeds/packages/lang/rust 引用，就仍需把 packages feed 钉到删 rust 前；
+          # 一旦作者删掉这些引用，自动解钉、packages 跟随默认分支最新。
+          # 任何异常（克隆失败 / 镜像回退 / 网络抖动）一律 fail-closed 保持钉版。
+          PIN_PACKAGES=true
+          if [ "$AVAIL" = true ]; then
+            rm -rf "$WORK/pon_userspace"
+            if git clone --depth=1 https://github.com/pbs05/openwrt-pon-userspace.git "$WORK/pon_userspace" 2>/dev/null; then
+              if grep -Rqs "feeds/packages/lang/rust" "$WORK/pon_userspace" --include='Makefile' --include='*.mk'; then
+                echo "author still depends on feeds/packages/lang/rust -> pin packages feed"
+              else
+                PIN_PACKAGES=false
+                echo "author Rust-adapted (no feeds/packages/lang/rust refs) -> follow packages HEAD"
+              fi
+            else
+              echo "::warning::无法检查作者 Rust 适配状态，保持 packages feed 钉版"
+            fi
+          fi
+          echo "rust pin decision: PIN_PACKAGES=$PIN_PACKAGES"
           # 从源码快照读取精确内核版本（仅用于 release 展示，不参与编译决策）
           KP=$(tar -xzOf "$WORK/$P_ASSET" ponwrt/target/linux/airoha/Makefile \
             | sed -n 's/^KERNEL_PATCHVER:=//p' | head -n1)
@@ -262,6 +282,7 @@ jobs:
             echo "aurora_sha=$AU"
             echo "pon_userspace_sha=$PU"
             echo "pon_drivers_sha=$PD"
+            echo "pin_packages=$PIN_PACKAGES"
             echo "fingerprint=$FP"
             echo "source_available=$AVAIL"
             echo "source_mode=$SOURCE_MODE"
@@ -287,6 +308,7 @@ jobs:
       aurora_sha: ${{ steps.check.outputs.aurora_sha }}
       pon_userspace_sha: ${{ steps.check.outputs.pon_userspace_sha }}
       pon_drivers_sha: ${{ steps.check.outputs.pon_drivers_sha }}
+      pin_packages: ${{ steps.check.outputs.pin_packages }}
       fingerprint: ${{ steps.check.outputs.fingerprint }}
       source_mode: ${{ steps.check.outputs.source_mode }}
       ponwrt_asset: ${{ steps.check.outputs.ponwrt_asset }}
@@ -303,6 +325,7 @@ jobs:
           AU: ${{ needs.prepare-source.outputs.aurora_sha }}
           PU: ${{ needs.prepare-source.outputs.pon_userspace_sha }}
           PD: ${{ needs.prepare-source.outputs.pon_drivers_sha }}
+          PIN: ${{ needs.prepare-source.outputs.pin_packages }}
           FP: ${{ needs.prepare-source.outputs.fingerprint }}
           SOURCE_MODE: ${{ needs.prepare-source.outputs.source_mode }}
           PONWR_ASSET: ${{ needs.prepare-source.outputs.ponwrt_asset }}
@@ -328,6 +351,7 @@ jobs:
             echo "aurora_sha=$AU"
             echo "pon_userspace_sha=$PU"
             echo "pon_drivers_sha=$PD"
+            echo "pin_packages=$PIN"
             echo "fingerprint=$FP"
             echo "source_mode=$SOURCE_MODE"
             echo "ponwrt_asset=$PONWR_ASSET"
@@ -368,6 +392,7 @@ jobs:
           REPO: ${{ github.repository }}
           PONWR_SOURCE_TAR: ${{ github.workspace }}/mirror-src/ponwrt.tar.gz
           AURORA_SOURCE_TAR: ${{ github.workspace }}/mirror-src/aurora.tar.gz
+          PIN_PACKAGES: ${{ needs.check-upstream.outputs.pin_packages }}
         run: |
           python3 -m pip install --quiet pyyaml
           python3 - <<'PY'
@@ -907,17 +932,25 @@ jobs:
                   # 删掉了 feeds/packages/lang/rust/；但 pbs05/openwrt-pon-userspace 的
                   # airoha-pon-daemons / airoha-ponctl 仍 include
                   # $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk（run 51363792151 失败）。
-                  # 在 feeds update 前把 packages feed 钉到删除 rust 前的最后一个 commit，
-                  # 保持与 #384 成功构建时一致的 feeds 输入；其余 feed 仍跟随默认分支。
+                  # prepare-source 检查作者仓：仍有该引用 → 把 packages feed 钉到删 rust
+                  # 前的最后一个 commit；作者已适配 → 不钉，packages 跟随默认分支最新。
+                  # 任何异常由 prepare-source fail-closed 成 true（保持钉版）。
                   assert txt.count("./scripts/feeds update -a") == 1, "feeds update 命令变了"
-                  pin = (
+                  check_line = (
                       "grep -q '^src-git packages https://github.com/immortalwrt/packages.git$' feeds.conf.default || "
                       "{ echo '::error::feeds.conf.default packages 行变化，需重新核对 rust 钉版'; exit 1; }\n"
-                      "sed -i 's|^src-git packages https://github.com/immortalwrt/packages.git$|"
-                      "src-git packages https://github.com/immortalwrt/packages.git^54a8cd9fc5496dc330ee8c080c486e6cb498d229|' "
-                      "feeds.conf.default\n"
                   )
-                  txt = txt.replace("./scripts/feeds update -a", pin + "./scripts/feeds update -a", 1)
+                  prepend = check_line
+                  if os.environ.get("PIN_PACKAGES", "true") != "false":
+                      prepend += (
+                          "sed -i 's|^src-git packages https://github.com/immortalwrt/packages.git$|"
+                          "src-git packages https://github.com/immortalwrt/packages.git^54a8cd9fc5496dc330ee8c080c486e6cb498d229|' "
+                          "feeds.conf.default\n"
+                      )
+                      print("packages feed: PINNED to 54a8cd9f (author not Rust-adapted)", flush=True)
+                  else:
+                      print("packages feed: FOLLOW HEAD (author Rust-adapted)", flush=True)
+                  txt = txt.replace("./scripts/feeds update -a", prepend + "./scripts/feeds update -a", 1)
               p = "/tmp/step%02d.sh" % i
               io.open(p, "w").write(txt)
               print("== step %d: %s" % (i, name[:60]), flush=True)
@@ -1016,6 +1049,7 @@ jobs:
           AURORA_SHA: ${{ needs.check-upstream.outputs.aurora_sha }}
           PON_USERSPACE_SHA: ${{ needs.check-upstream.outputs.pon_userspace_sha }}
           PON_DRIVERS_SHA: ${{ needs.check-upstream.outputs.pon_drivers_sha }}
+          PIN_PACKAGES: ${{ needs.check-upstream.outputs.pin_packages }}
           FINGERPRINT: ${{ needs.check-upstream.outputs.fingerprint }}
           SOURCE_MODE: ${{ needs.check-upstream.outputs.source_mode }}
           KERNEL_VERSION: ${{ needs.check-upstream.outputs.kernel_version }}
@@ -1068,6 +1102,11 @@ jobs:
             echo "aurora_sha: ${AURORA_SHA}"
             echo "pon_userspace_sha: ${PON_USERSPACE_SHA}"
             echo "pon_drivers_sha: ${PON_DRIVERS_SHA}"
+            if [ "${PIN_PACKAGES}" != "false" ]; then
+              echo "packages_feed: pinned 54a8cd9fc5496dc330ee8c080c486e6cb498d229 (author not Rust-adapted)"
+            else
+              echo "packages_feed: following HEAD (author Rust-adapted)"
+            fi
             echo "source_mode: ${SOURCE_MODE}"
             echo "source_assets: ponwrt-src.tar.gz, aurora-src.tar.gz"
             echo "source_commit: ${{ github.sha }}"

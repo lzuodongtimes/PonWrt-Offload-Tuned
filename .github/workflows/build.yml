@@ -513,6 +513,29 @@ jobs:
                   if out != txt:
                       io.open(p, "w", encoding="utf-8").write(out)
                       print("WED config removed from %s" % cfg, flush=True)
+              # an7581 镜像默认包里的 airoha-en7581-mt7916-npu-firmware 会让
+              # package/kernel/mt76 切到 pbs05/mt76 fork (5971819b) 并开
+              # CONFIG_MT7915_NPU；其 mt7915/npu.c 依赖 990/993/994/998-10 等
+              # 已撤掉的 WED/intra/NPU 内核符号（run 51252029915 编译失败）。
+              # #322 本来就没有这个 NPU 固件包，一并撤掉，使 mt76 回到通用
+              # openwrt/mt76（an7583 已用同一份代码编译通过）。
+              p = "/tmp/pw/target/linux/airoha/image/an7581.mk"
+              if os.path.isfile(p):
+                  txt = io.open(p, encoding="utf-8").read()
+                  out = re.sub(r"[ \t]*airoha-en7581-mt7916-npu-firmware", "", txt)
+                  if out != txt:
+                      io.open(p, "w", encoding="utf-8").write(out)
+                      print("MT7916 NPU firmware package removed from an7581.mk", flush=True)
+              p = "/tmp/pw/package/kernel/mt76/Makefile"
+              if os.path.isfile(p):
+                  txt = io.open(p, encoding="utf-8").read()
+                  out = txt.replace("ifneq ($(CONFIG_PACKAGE_airoha-en7581-mt7916-npu-firmware),)",
+                                    "ifneq (,)")
+                  out = out.replace("ifdef CONFIG_PACKAGE_airoha-en7581-mt7916-npu-firmware",
+                                    "ifeq (,)")
+                  if out != txt:
+                      io.open(p, "w", encoding="utf-8").write(out)
+                      print("pbs05/mt76 NPU fork disabled in mt76 Makefile", flush=True)
 
           def drop_patches():
               d = "/tmp/pw/target/linux/airoha/patches-6.18"
@@ -825,6 +848,8 @@ jobs:
                       "make defconfig",
                       "grep -q '^CONFIG_PACKAGE_kmod-nft-fullcone=y' .config || "
                       "echo 'CONFIG_PACKAGE_kmod-nft-fullcone=y' >> .config\n"
+                      "sed -i 's|^CONFIG_PACKAGE_airoha-en7581-mt7916-npu-firmware=.*|# CONFIG_PACKAGE_airoha-en7581-mt7916-npu-firmware is not set|' .config\n"
+                      "echo '# CONFIG_PACKAGE_airoha-en7581-mt7916-npu-firmware is not set' >> .config\n"
                       "make defconfig", 1)
               if "Download sources" in name:
                   # 这一步末尾会清掉全部中间产物，校验必须插在清理行之前。

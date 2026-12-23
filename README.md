@@ -55,7 +55,7 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 
 ### 系统性复核修复
 
-- **跟随作者源码、不钉版**：6 小时检查 + `build_fingerprint` 指纹比对，仅定时触发且上游未变才跳过编译；release 正文写入 `build_fingerprint` / `upstream_sha` / `aurora_sha` / `source_commit` / `built_at`，可追溯。
+- **跟随作者源码、不钉版**：6 小时检查 + `build_fingerprint` 指纹比对，仅定时触发且上游未变才跳过编译；release 正文写入 `build_fingerprint` / `upstream_sha` / `aurora_sha` / `pon_userspace_sha` / `pon_drivers_sha` / `source_commit` / `built_at`，可追溯。
 - **WireGuard 接口名显示**：禁用 LuCI peer 描述回退（只认接口自身 description）+ Aurora 注入分行 CSS，产物级闸门校验 `labels.join` 必须从编译树消失，避免静默降级。
 - **删除全部历史 AI 开机脚本**：`/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 改为反向硬闸门（出现即构建失败）；由系统 `/etc/init.d/sysctl` 与模块依赖承接，构建期不再写 `0x1fb50514`、不再 `ethtool -K ... rx-gro-list off`。
 - **供应链闸门**：`984` 明文补丁按 LF 归一校验（消除 `core.autocrlf=true` 的 CRLF/LF 口径差）、hunk 计数校验；`sha256sums` 由 release job 按实际上传资产重算，覆盖两颗 SoC 全部资产并逐条 `sha256sum -c` 通过；`999zz7` 补按代码行的双向指纹。
@@ -71,7 +71,7 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 
 `.github/workflows/build.yml` 是自包含的 meta-runner：解包内置的 `.github/fc/vendor.tar.xz.b64`（配方 + 桥接补丁 676、942–954）→ 按配方逐步执行 → 叠加本仓补丁、改 dts / 内核配置、装 rootfs overlay → 产物级校验 → 发布 `offload-tuned-v<run>`。
 
-- **跟随上游、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt` 与 Aurora 的 HEAD；有更新先把源码（含 `.git`）镜像到独立 release `upstream-source-mirror`，再合成 `build_fingerprint` 与上次固件 release 比对，**源码没变就跳过编译**；手动触发和 push 总是编译。
+- **跟随作者、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt`、`pbs05/openwrt-pon-userspace`、`pbs05/openwrt-pon-drivers` 三个作者仓库与 Aurora 主题的 HEAD；任一变化即合成新的 `build_fingerprint`，与上次固件 release 比对，**四个 HEAD 都没变才跳过编译**；同时把 `ponwrt` 源码（含 `.git`）镜像到独立 release `upstream-source-mirror`。手动触发和 push 总是编译。
 - **上游删库保护**：若 `pbs05/ponwrt` 或 Aurora 不可达，自动改用 `upstream-source-mirror` 里最后一份源码快照，不会丢最后版本；若该快照对应的固件已经发布，则只保留现状、不重复编译。镜像 release 不是固件 release，不参与指纹比对，每种源码只留最近 2 份快照。
 - **并发隔离**：定时检查与 push 构建分属两条队列，避免延迟投递的 schedule run 腰斩正在跑的长时全量构建（#317 约 2h33m）。
 - **上游数据面禁用闸门**：`UPSTREAM_DISABLE` 按文件名列出 #322 之后新增的 28 条可疑 AN7581 数据面补丁；必须在 BR/KP 全部投放之后执行 `disable_upstream_dataplane()`，避免本仓同名补丁被回灌。同时撤掉两个上游 init.d 脚本、WED 配置、`airoha-en7581-mt7916-npu-firmware` 与 mt76 fork。若上游后续重命名补丁或新增数据面改动，需重新核对这份清单。

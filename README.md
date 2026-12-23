@@ -21,12 +21,12 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 - **桥接模式**：光猫 `lan1` 桥接上级路由 WAN，PPPoE 在上级路由拨号；`lan2` 回程用于访问光猫 LuCI。此时桥接硬件卸载生效，FullCone 闲置。
 - **路由模式**：光猫本机 PPPoE + NAT + FullCone（`firewall.@defaults[0].fullcone=1`）。
 
-## 当前状态（2026-12-15）
+## 当前状态（2026-12-23）
 
-- **最新 release：`offload-tuned-v317`**（2026-12-15 构建，39 个资产，`sha256sums` 38 条与资产一一对应，an7581 / an7583 两套 `sysupgrade` 齐全；`source_mode=upstream`，未走镜像回退）。
-- v317 与 v307/v306/v304 的**编译输入相同**（上游 `pbs05/ponwrt` `f6977f29…` + Aurora `1e0488f3…` 指纹未变，内核补丁/manifest/gate 均未改）；两次构建之间只改了 CI 源码镜像/删库兜底与文档。OpenWrt 非可复现构建会让镜像哈希逐次不同（38 个资产中 6 个引导文件哈希相同、32 个镜像不同），但**已在同代码基线上验证过的设备无需重刷**。
-- **实测基线（v307，与 v317 同代码）**：内核 6.18.60，路由模式下 64K PPE 表（`shift=6`）、FullCone NAT、三层卸载均确认在位；12 并发压测 `store_ok` 128→162、`store_err=0`，零丢包、零内核异常、温度峰值 42.8°C。此前 v304 连续稳定运行 18 小时以上，无 panic / oops / OOM、无内存泄漏、无热降频；6 轮真实测速 **1.26–1.28 Gbps**。
-- 仓库 HEAD 的改动只涉及 CI 编排层（6 小时源码镜像 + 删库兜底、并发分组、cron 非整点、注入闸门加固）；**内核补丁、manifest、gate、fullcone 均未再改动**。
+- **最新稳定 release：`offload-tuned-v384`**（`PonWrt Offload Tuned #384 · Linux 6.18.67 · 2026-12-23`，49 个资产，an7581 / an7583 两套 `sysupgrade` 与 `recovery` 齐全，`sha256sums` 逐条校验通过）；release 标题与正文自动展示精确内核版本与构建日期。
+- **AN7581 桥接透传上行震荡已修复并实测闭环**：#322（内核 6.18.60）上传稳定；#376/#379 之后上游前进 1303 提交、内核升至 6.18.67、airoha 补丁 173 → 218（新增 74 / 删 29 / 改 5），其中一整批新增数据面补丁改动了 QDMA0/1 SRAM 动态拥塞阈值（250µs 重算 + WRED/DEI 丢弃）、WED、intra-BSS 直通、991 CPU 直写 PPE、TX busy 重试 / IRQ marker、PON 分类器延迟回收，并新增两个开机脚本覆盖中断亲和与 socket 缓冲，导致桥接透传上行（LAN → PPE L2B → QDMA1 WAN TX → PON）速率震荡。按「跟随上游 + 关掉可疑补丁」策略，`UPSTREAM_DISABLE` 撤掉 28 条数据面补丁与 2 个 init.d 脚本，移除 WED 配置，撤掉 `airoha-en7581-mt7916-npu-firmware` 与 pbs05/mt76 的 NPU fork（回到通用 `openwrt/mt76`）；刷 #384 后上传恢复 #322 式稳定直线。
+- **NPU 状态**：AN7581 主 SoC 的 NPU/PPE 硬件加速**照常启用**（`CONFIG_NET_AIROHA_NPU=y` + `airoha-en7581-npu-firmware`），991 整条撤掉后回到 `airoha_ppe_npu_get()` 固件初始化路径；关闭的仅是 v379 新增的 MT7916 Wi-Fi 侧 NPU 固件包与 WED 无线卸载链路（v322 本来就没有）。AN7583 共用数据面同样回到 v322 行为，其 `airoha-an7583-clanker-npu-firmware` 未动。
+- **保留的上游更新**：新机型支持（HG5385F CT/USB-SFP、HG5380A/HG5580A UBI、Gemtek XR1710G 等）、AN7583 NPU 固件、内核 6.18.67、驱动 backport 重排及通用修复。历史稳定基线（v307/v317，内核 6.18.60，路由模式 64K 表 + FullCone、12 并发 `store_err=0`、6 轮测速 1.26–1.28 Gbps）仍可作为路由模式参考。
 
 ## 构建方式
 
@@ -35,12 +35,16 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 - **跟随上游、不钉版**：`schedule` 每 6 小时（`23 */6 * * *`，避开整点）检查 `pbs05/ponwrt` 与 Aurora 的 HEAD；有更新先把源码（含 `.git`）镜像到独立 release `upstream-source-mirror`，再合成 `build_fingerprint` 与上次固件 release 比对，**源码没变就跳过编译**；手动触发和 push 总是编译。
 - **上游删库保护**：若 `pbs05/ponwrt` 或 Aurora 不可达，自动改用 `upstream-source-mirror` 里最后一份源码快照，不会丢最后版本；若该快照对应的固件已经发布，则只保留现状、不重复编译。镜像 release 不是固件 release，不参与指纹比对，每种源码只留最近 2 份快照。
 - **并发隔离**：定时检查与 push 构建分属两条队列，避免延迟投递的 schedule run 腰斩正在跑的长时全量构建（#317 约 2h33m）。
-- **供应链校验**：32 条 b64 补丁按 manifest 的 sha256 逐个校验；明文 `984` 补丁独立校验（LF 归一口径）；指纹闸门要求每条补丁都有唯一且确实落地的代码行指纹。
+- **上游数据面禁用闸门**：`UPSTREAM_DISABLE` 按文件名列出 #322 之后新增的 28 条可疑 AN7581 数据面补丁；必须在 BR/KP 全部投放之后执行 `disable_upstream_dataplane()`，避免本仓同名补丁被回灌。同时撤掉两个上游 init.d 脚本、WED 配置、`airoha-en7581-mt7916-npu-firmware` 与 mt76 fork。若上游后续重命名补丁或新增数据面改动，需重新核对这份清单。
+- **供应链校验**：manifest 的 37 条 b64 补丁按 sha256 逐个校验（其中 5 条与上游同名、已随数据面回退禁用，实际生效 32 条）；明文 `984` 补丁独立校验（LF 归一口径）；指纹闸门要求每条生效补丁都有唯一且确实落地的代码行指纹。
 - **产物级闸门**：内核配置（`CONFIG_BRIDGE=y`、CMA 片段齐全）、fullcone 模块与包、`nft` bridge 注入、dts 的 `ppe-foe@84a00000`、两套 sysupgrade 齐全，以及删除开机脚本的**反向闸门**。
+- **release 展示**：`prepare-source` 从源码快照解析精确内核版本（如 `6.18.67`），发布时自动写入标题 `PonWrt Offload Tuned #<run> · Linux <kernel> · <UTC 日期>` 与正文首部 `kernel_version` / `release_date`；正文介绍取自 `.github/release-notes.md`。
 
-三个 workflow 各司其职：`build.yml`（构建发布）、`verify.yml`（补丁不变量校验）、`path-guard.yml`（禁止写死模块参数路径）。推送 README 不触发任何构建。
+三个 workflow 各司其职：`build.yml`（构建发布）、`verify.yml`（补丁不变量校验）、`path-guard.yml`（禁止写死模块参数路径）。`push` 仅监听 build/patch/fc/gate/release-notes 相关路径，**推送 README 不触发任何构建**。
 
-## 补丁构成（32 条，manifest 为唯一口径）
+## 补丁构成（manifest 37 条 / 实际生效 32 条）
+
+`manifest.json` 是唯一口径。其中 5 条与上游同名的数据面补丁（`951-02`、`991`、`998-04`、`998-10`、`999-03`）已在 `UPSTREAM_DISABLE` 中禁用，实际落地并做指纹校验的是 32 条；`999z2` / `999zz2` 已适配撤掉 intra-BSS / fin_relearn 后的基线。
 
 | 分组 | 补丁 | 作用 |
 |---|---|---|
@@ -56,7 +60,7 @@ fullcone：`.github/fullcone/002-batch-dying-tuples.patch` 只改回收节奏（
 
 ## 运行期配置（无自写开机脚本）
 
-按硬约束，**不投放任何 AI 开机脚本**；`/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 早已删除，产物里出现即构建失败。相关功能由系统自带机制承接：
+按硬约束，**不投放任何 AI 开机脚本**；`/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 早已删除，产物里出现即构建失败。上游 #322 之后新增的 `airoha-irq-affinity`（QDMA 中断亲和）与 `ponwrt-net-tune`（socket 缓冲）两个脚本也已一并撤掉，避免改动 #322 稳定基线。相关功能由系统自带机制承接：
 
 - `/etc/sysctl.d/99-offload.conf`：`netdev_max_backlog=8192`、`nf_conntrack_max=65536`、UDP 超时 180s、TCP established 7440s（`START=11` 的 `sysctl` 自动加载）。
 - `/etc/modprobe.d/nf_conntrack.conf`：`options nf_conntrack hashsize=32768`。

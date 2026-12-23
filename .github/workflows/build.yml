@@ -870,6 +870,22 @@ jobs:
                   clean = "rm -rf build_dir/ staging_dir/ logs/ bin/ dl/ tmp/ .config.old"
                   assert txt.count(clean) == 1, "step13 的清理行变了，校验点要重新定位"
                   txt = txt.replace(clean, CHK + "\n" + clean, 1)
+              if "Update and install feeds" in name:
+                  # immortalwrt/packages 的 3a9f8b5d42「rust: remove the Rust toolchain」
+                  # 删掉了 feeds/packages/lang/rust/；但 pbs05/openwrt-pon-userspace 的
+                  # airoha-pon-daemons / airoha-ponctl 仍 include
+                  # $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk（run 51363792151 失败）。
+                  # 在 feeds update 前把 packages feed 钉到删除 rust 前的最后一个 commit，
+                  # 保持与 #384 成功构建时一致的 feeds 输入；其余 feed 仍跟随默认分支。
+                  assert txt.count("./scripts/feeds update -a") == 1, "feeds update 命令变了"
+                  pin = (
+                      "grep -q '^src-git packages https://github.com/immortalwrt/packages.git$' feeds.conf.default || "
+                      "{ echo '::error::feeds.conf.default packages 行变化，需重新核对 rust 钉版'; exit 1; }\n"
+                      "sed -i 's|^src-git packages https://github.com/immortalwrt/packages.git$|"
+                      "src-git packages https://github.com/immortalwrt/packages.git^54a8cd9fc5496dc330ee8c080c486e6cb498d229|' "
+                      "feeds.conf.default\n"
+                  )
+                  txt = txt.replace("./scripts/feeds update -a", pin + "./scripts/feeds update -a", 1)
               p = "/tmp/step%02d.sh" % i
               io.open(p, "w").write(txt)
               print("== step %d: %s" % (i, name[:60]), flush=True)

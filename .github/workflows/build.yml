@@ -153,6 +153,7 @@ jobs:
       source_mode: ${{ steps.source.outputs.source_mode }}
       ponwrt_asset: ${{ steps.source.outputs.ponwrt_asset }}
       aurora_asset: ${{ steps.source.outputs.aurora_asset }}
+      kernel_version: ${{ steps.source.outputs.kernel_version }}
     steps:
       - name: Prepare pbs05/ponwrt and Aurora source (artifact for firmware release)
         id: source
@@ -222,6 +223,14 @@ jobs:
           test -s "$WORK/$P_ASSET"
           test -s "$WORK/$A_ASSET"
           FP="${UP:0:12}-${AU:0:12}"
+          # 从源码快照读取精确内核版本（仅用于 release 展示，不参与编译决策）
+          KP=$(tar -xzOf "$WORK/$P_ASSET" ponwrt/target/linux/airoha/Makefile \
+            | sed -n 's/^KERNEL_PATCHVER:=//p' | head -n1)
+          KS=""
+          [ -n "$KP" ] && KS=$(tar -xzOf "$WORK/$P_ASSET" "ponwrt/target/linux/generic/kernel-${KP}" \
+            | sed -n "s/^LINUX_VERSION-${KP} = //p" | head -n1)
+          KERNEL_VER="${KP}${KS}"
+          [ -n "$KP" ] && [ -n "$KS" ] || KERNEL_VER="unknown"
           cp "$WORK/$P_ASSET" "$GITHUB_WORKSPACE/"
           cp "$WORK/$A_ASSET" "$GITHUB_WORKSPACE/"
           {
@@ -232,8 +241,9 @@ jobs:
             echo "source_mode=$SOURCE_MODE"
             echo "ponwrt_asset=$P_ASSET"
             echo "aurora_asset=$A_ASSET"
+            echo "kernel_version=$KERNEL_VER"
           } >> "$GITHUB_OUTPUT"
-          echo "source_mode=$SOURCE_MODE fingerprint=$FP ponwrt=$P_ASSET aurora=$A_ASSET"
+          echo "source_mode=$SOURCE_MODE fingerprint=$FP ponwrt=$P_ASSET aurora=$A_ASSET kernel=$KERNEL_VER"
       - uses: actions/upload-artifact@v4
         with:
           name: source-snapshot
@@ -253,6 +263,7 @@ jobs:
       source_mode: ${{ steps.check.outputs.source_mode }}
       ponwrt_asset: ${{ steps.check.outputs.ponwrt_asset }}
       aurora_asset: ${{ steps.check.outputs.aurora_asset }}
+      kernel_version: ${{ steps.check.outputs.kernel_version }}
     steps:
       - name: Decide whether to build
         id: check
@@ -266,6 +277,7 @@ jobs:
           SOURCE_MODE: ${{ needs.prepare-source.outputs.source_mode }}
           PONWR_ASSET: ${{ needs.prepare-source.outputs.ponwrt_asset }}
           AURORA_ASSET: ${{ needs.prepare-source.outputs.aurora_asset }}
+          KERNEL_VERSION: ${{ needs.prepare-source.outputs.kernel_version }}
         run: |
           set -euo pipefail
           [ ${#FP} -ge 10 ] || { echo "::error::没有可用的源码指纹"; exit 1; }
@@ -288,6 +300,7 @@ jobs:
             echo "source_mode=$SOURCE_MODE"
             echo "ponwrt_asset=$PONWR_ASSET"
             echo "aurora_asset=$AURORA_ASSET"
+            echo "kernel_version=$KERNEL_VERSION"
           } >> "$GITHUB_OUTPUT"
 
   build:
@@ -955,6 +968,7 @@ jobs:
           AURORA_SHA: ${{ needs.check-upstream.outputs.aurora_sha }}
           FINGERPRINT: ${{ needs.check-upstream.outputs.fingerprint }}
           SOURCE_MODE: ${{ needs.check-upstream.outputs.source_mode }}
+          KERNEL_VERSION: ${{ needs.check-upstream.outputs.kernel_version }}
         run: |
           echo "== layout =="
           find rel -maxdepth 3 -type d | head -20
@@ -986,8 +1000,17 @@ jobs:
           echo "unique files: $(printf "%s\n" $LIST | wc -l) (sha256sums: $N_SUM entries)"
           # 本次编译用的上游指纹写进 release 正文：下一次 6 小时检查靠它判断
           # "作者是否更新了"，没有它就无法做增量编译（也不该靠钉版本实现）。
+          # release 标题与正文展示内核版本和日期（纯元数据，不影响固件字节）
+          BUILD_DATE=$(date -u +%Y-%m-%d)
+          TITLE="PonWrt Offload Tuned #${{ github.run_number }} · ${BUILD_DATE}"
+          if [ -n "${KERNEL_VERSION}" ] && [ "${KERNEL_VERSION}" != "unknown" ]; then
+            TITLE="${TITLE} · Linux ${KERNEL_VERSION}"
+          fi
           NOTES=$(mktemp)
           {
+            echo "kernel_version: ${KERNEL_VERSION:-unknown}"
+            echo "release_date: ${BUILD_DATE}"
+            echo ""
             echo "Automated build following upstream sources (no version pin)."
             echo ""
             echo "build_fingerprint: ${FINGERPRINT}"
@@ -1007,5 +1030,5 @@ jobs:
             gh release delete "$TAG" --yes --cleanup-tag || true
           fi
           gh release create "$TAG" $LIST \
-            --title "PonWrt Offload Tuned #${{ github.run_number }}" \
+            --title "$TITLE" \
             --notes-file "$NOTES"

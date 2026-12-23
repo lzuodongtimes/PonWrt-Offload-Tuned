@@ -28,6 +28,45 @@ Nokia XG-040G-MD/MF 光猫（Airoha **AN7581** / **AN7583**）的自建固件。
 - **NPU 状态**：AN7581 主 SoC 的 NPU/PPE 硬件加速**照常启用**（`CONFIG_NET_AIROHA_NPU=y` + `airoha-en7581-npu-firmware`），991 整条撤掉后回到 `airoha_ppe_npu_get()` 固件初始化路径；关闭的仅是 v379 新增的 MT7916 Wi-Fi 侧 NPU 固件包与 WED 无线卸载链路（v322 本来就没有）。AN7583 共用数据面同样回到 v322 行为，其 `airoha-an7583-clanker-npu-firmware` 未动。
 - **保留的上游更新**：新机型支持（HG5385F CT/USB-SFP、HG5380A/HG5580A UBI、Gemtek XR1710G 等）、AN7583 NPU 固件、内核 6.18.67、驱动 backport 重排及通用修复。历史稳定基线（v307/v317，内核 6.18.60，路由模式 64K 表 + FullCone、12 并发 `store_err=0`、6 轮测速 1.26–1.28 Gbps）仍可作为路由模式参考。
 
+## #322 稳定基线做了哪些优化（#384 的数据面参照）
+
+#322 是上传稳定的参照版本（内核 6.18.60，上游 `f6977f29…`）。以下优化在 #384 中**全部保留**，#384 只是把 #322 之后上游新增的 28 条数据面补丁等改动撤掉，使数据面回到这份基线上。
+
+### 表容量与绑定
+
+- `963` FOE DRAM 表 16K → 64K（`shift=6`，80B 条目 → DRAM 5MB + SRAM 1.25MB）；64K 是主动扩容而非原厂默认，原厂复位为 16K。`force_16k=1`（0444 运行期只读）可在 64K attach 不了时开机回退，不必重刷。
+- `984` 在 7581/7583 两份 dts 都预留 `0x84a00000` 起 `0x640000`（正好等于 SRAM 16K×80 + DRAM 64K×80），用 `devm_ioremap_wc` 映射、解绑自动释放；预留区不足时回落 CMA，不会越界。
+- `960`/`982` bind_rate 按表容量在开机推导（64K 时降到 2/2），不写死；`985` 开 prebind；`981`/`987` attach 诊断与 PSE 队列预留（PPE2 队列在 probe 阶段预留，避免突发被共享池拖死）。
+
+### 桥接数据面
+
+- `964` 新增 `br_fdb_find_port_rcu()`（RCU 查找 + `dev_hold`）：软中断里查 FDB 不再要求 RTNL，也不再拿裸设备指针。
+- `995`/`997` L2 自学习（默认开）：hit-unbind 帧按报文 + 网桥 FDB 反推出口，自建 BRIDGE 表项；FDB 查找按报文 vid → 端口 pvid → 桥 pvid → 覆盖值 → 0 依次尝试。
+- `994` PPPoE 会话帧补 `IB1_PPPOE` + 会话号；`996` 出口编码可覆盖（默认沿用驱动值）。
+- `998`/`999b` 出口 VLAN：只朝 PON 补标签并置 `VLAN_LAYER=1`，朝 lan 这类 access 口不带标签。
+- `999c` 桥接表项 TTL 默认不减（`bridge_ttl_dec` 默认 0，贴原厂桥接透明语义；置 1 恢复递减）。
+
+### 并发、FullCone 与内核稳定性
+
+- `980` conntrack 桶下限抬到 32768（本机内存按内核公式只算出约 3.4K 桶，65536 条上限下平均每桶约 2 条才合理）；sysctl `nf_conntrack_max=65536`、UDP/udp_stream 超时 180s、TCP established 7440、`netdev_max_backlog=8192`。
+- FullCone 排空批处理（128 条/批、20ms 唤醒、`gc_burst=8`、空闲不空转），不改变连接语义；`gc_burst=0` 可退回逐条排空做对照。
+- `999zz7` 修复表满路径的 L2 GC 忙循环：原来对每个新流都 `mod_delayed_work(..., 0)` 叫醒 GC，表项全活跃时 GC 清不掉任何东西，workqueue 连续空转并每次持 `ppe_lock` 全表遍历 4096 项阻塞软中断，正是「跑久了掉速」的形态；改为仅在 GC 未排队时叫醒一次，周期性 60s GC 兜底，失败安全仍走 CPU 转发。
+- **不恢复 `980-revert-fraglist-gro-by-default.patch`、不禁用 fraglist GRO**：同机 A/B 170 秒，门限 1700 / 16128 下 `br-lan rx_dropped` 速率一致（约 0.63–0.70/s），`pon0` / `lan1` / `eth0` 全程为 0；「GRO 大帧被 GDM1 1700 门限丢弃」在本机不成立，历史归因属过度归因，撤回相关修复以保住吞吐。
+
+### 系统性复核修复
+
+- **跟随作者源码、不钉版**：6 小时检查 + `build_fingerprint` 指纹比对，仅定时触发且上游未变才跳过编译；release 正文写入 `build_fingerprint` / `upstream_sha` / `aurora_sha` / `source_commit` / `built_at`，可追溯。
+- **WireGuard 接口名显示**：禁用 LuCI peer 描述回退（只认接口自身 description）+ Aurora 注入分行 CSS，产物级闸门校验 `labels.join` 必须从编译树消失，避免静默降级。
+- **删除全部历史 AI 开机脚本**：`/etc/init.d/offload-tune` 与 `/etc/rc.d/S95offload-tune` 改为反向硬闸门（出现即构建失败）；由系统 `/etc/init.d/sysctl` 与模块依赖承接，构建期不再写 `0x1fb50514`、不再 `ethtool -K ... rx-gro-list off`。
+- **供应链闸门**：`984` 明文补丁按 LF 归一校验（消除 `core.autocrlf=true` 的 CRLF/LF 口径差）、hunk 计数校验；`sha256sums` 由 release job 按实际上传资产重算，覆盖两颗 SoC 全部资产并逐条 `sha256sum -c` 通过；`999zz7` 补按代码行的双向指纹。
+
+### 判读更正与实测基线
+
+- `bind=0` 是正常值：`bind` 只在 CPU 侧遇到已处于 `AIROHA_FOE_STATE_BIND` 的表项时递增，表项绑定后由硬件直接转发不再上送 CPU，不能当作「桥接卸载未生效」。直接证据是 `/sys/kernel/debug/ppe/entries` 中存在 `BND L2B` 表项，出口为真实 LAN 口、`etype=8864`（PPPoE）、`vlan=3130`。
+- `packets=0` 不能当作「零命中」：本机没有可用 NPU 统计回写，所有表项均显示 0。
+- 16 点 / 15 分钟趋势采样：MemFree、Slab、SUnreclaim、conntrack、FOE 表项平稳波动，无单调泄漏型掉速；组播表项为 UNB 且不增长，维持原厂软件 snooping。
+- 路由模式实测：12 并发压测 `store_ok` 128→162、`store_err=0`，零丢包、零内核异常、温度峰值 42.8°C；v304 连续稳定运行 18 小时以上无 panic / oops / OOM / 热降频，6 轮真实测速 **1.26–1.28 Gbps**。
+
 ## 构建方式
 
 `.github/workflows/build.yml` 是自包含的 meta-runner：解包内置的 `.github/fc/vendor.tar.xz.b64`（配方 + 桥接补丁 676、942–954）→ 按配方逐步执行 → 叠加本仓补丁、改 dts / 内核配置、装 rootfs overlay → 产物级校验 → 发布 `offload-tuned-v<run>`。

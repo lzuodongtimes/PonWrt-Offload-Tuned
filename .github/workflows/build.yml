@@ -249,7 +249,8 @@ jobs:
           test -s "$WORK/$A_ASSET"
           FP="${UP:0:12}-${AU:0:12}-${PU:0:12}-${PD:0:12}"
           # 作者是否已适配新版 Rust：只要 openwrt-pon-userspace 里还有任何
-          # feeds/packages/lang/rust 引用，就仍需把 packages feed 钉到删 rust 前；
+          # feeds/packages/lang/rust 引用，就仍需把 packages feed 钉到 #384 当批
+          # master HEAD（1b1c520da8b5，含 rust-package.mk 且 ImmortalWrt 包集完整）；
           # 一旦作者删掉这些引用，自动解钉、packages 跟随默认分支最新。
           # 任何异常（克隆失败 / 镜像回退 / 网络抖动）一律 fail-closed 保持钉版。
           PIN_PACKAGES=true
@@ -932,8 +933,11 @@ jobs:
                   # 删掉了 feeds/packages/lang/rust/；但 pbs05/openwrt-pon-userspace 的
                   # airoha-pon-daemons / airoha-ponctl 仍 include
                   # $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk（run 51363792151 失败）。
-                  # prepare-source 检查作者仓：仍有该引用 → 把 packages feed 钉到删 rust
-                  # 前的最后一个 commit；作者已适配 → 不钉，packages 跟随默认分支最新。
+                  # prepare-source 检查作者仓：仍有该引用 → 把 packages feed 钉到
+                  # #384 当批 master HEAD 1b1c520da8b5（12-15，含 rust-package.mk 且
+                  # 包含 ddns-go / mosdns / sing-box 等 ImmortalWrt 特色包；
+                  # 不要用 54a8cd9f——那属于 Official Source 同步线，缺 131 个包目录）；
+                  # 作者已适配 → 不钉，packages 跟随默认分支最新。
                   # 任何异常由 prepare-source fail-closed 成 true（保持钉版）。
                   assert txt.count("./scripts/feeds update -a") == 1, "feeds update 命令变了"
                   check_line = (
@@ -944,10 +948,10 @@ jobs:
                   if os.environ.get("PIN_PACKAGES", "true") != "false":
                       prepend += (
                           "sed -i 's|^src-git packages https://github.com/immortalwrt/packages.git$|"
-                          "src-git packages https://github.com/immortalwrt/packages.git^54a8cd9fc5496dc330ee8c080c486e6cb498d229|' "
+                          "src-git packages https://github.com/immortalwrt/packages.git^1b1c520da8b5249c6c902e42bf6685c21c5e4d55|' "
                           "feeds.conf.default\n"
                       )
-                      print("packages feed: PINNED to 54a8cd9f (author not Rust-adapted)", flush=True)
+                      print("packages feed: PINNED to 1b1c520da8b5 (author not Rust-adapted)", flush=True)
                   else:
                       print("packages feed: FOLLOW HEAD (author Rust-adapted)", flush=True)
                   txt = txt.replace("./scripts/feeds update -a", prepend + "./scripts/feeds update -a", 1)
@@ -1103,7 +1107,7 @@ jobs:
             echo "pon_userspace_sha: ${PON_USERSPACE_SHA}"
             echo "pon_drivers_sha: ${PON_DRIVERS_SHA}"
             if [ "${PIN_PACKAGES}" != "false" ]; then
-              echo "packages_feed: pinned 54a8cd9fc5496dc330ee8c080c486e6cb498d229 (author not Rust-adapted)"
+              echo "packages_feed: pinned 1b1c520da8b5249c6c902e42bf6685c21c5e4d55 (author not Rust-adapted)"
             else
               echo "packages_feed: following HEAD (author Rust-adapted)"
             fi

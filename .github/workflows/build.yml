@@ -1090,10 +1090,12 @@ jobs:
           # "作者是否更新了"，没有它就无法做增量编译（也不该靠钉版本实现）。
           # release 标题与正文展示内核版本和日期（纯元数据，不影响固件字节）
           BUILD_DATE=$(date -u +%Y-%m-%d)
-          TITLE="PonWrt Offload Tuned #${{ github.run_number }} · ${BUILD_DATE}"
+          # 标题顺序与历史 release（#307/#322/#384）保持一致：#N · Linux <内核> · <日期>
+          TITLE="PonWrt Offload Tuned #${{ github.run_number }}"
           if [ -n "${KERNEL_VERSION}" ] && [ "${KERNEL_VERSION}" != "unknown" ]; then
             TITLE="${TITLE} · Linux ${KERNEL_VERSION}"
           fi
+          TITLE="${TITLE} · ${BUILD_DATE}"
           NOTES=$(mktemp)
           {
             echo "kernel_version: ${KERNEL_VERSION:-unknown}"

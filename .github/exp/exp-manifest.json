@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "description": "实验版（exp）实验候选清单。主 build 基线为保住 #322 上行稳定，撤掉了 28 条上游数据面补丁；本清单在实验流水线里把其中 8 条候选重新放回编译树，并额外投放 1 条 firewall4 用户态探针。仅影响 exp-v release，主 build 不改动。",
+  "reenable_upstream": [
+    {
+      "name": "931-net-airoha-fix-wan-ipv6-pppoe-flow-offload.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁（pbs05/ponwrt 编译树自带）",
+      "subject": "fix AN7581 WAN IPv6 PPPoE hardware flow offloading",
+      "note": "IPv6 路由卸载：L3 IPv6 误落 L2 子流、PPPoE 会话号被 0xf 掩码剥掉、AN7581 IPv6 表项读 NPU 计数器卡流水线、MTU 少算 16 字节。实机当前 IPv4，收益待 IPv6 流量验证。"
+    },
+    {
+      "name": "932-net-airoha-ppe-support-bridge-fdb-port-offload.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "support hardware flowtable offload for bridge slave ports",
+      "note": "RCU 下用 dev_fill_forward_path 把桥主设备解析到真实 slave 口，解决桥流出口被主桥设备否决。与实机 bind=0/notbridge 症状直接相关；3130 tag 压/弹环境能否通需实测。"
+    },
+    {
+      "name": "941-01-net-airoha-npu-expose-cached-firmware-info.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "expose cached NPU firmware info in debugfs",
+      "note": "调试信息，随 941-02 一并放回。"
+    },
+    {
+      "name": "941-02-net-airoha-decode-ipv6-smac-metadata.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "decode IPv6 source MAC metadata in debugfs",
+      "note": "IPv6 SMAC 元数据 debugfs 解码。"
+    },
+    {
+      "name": "947-net-airoha-initialize-lan-sram-congestion.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "initialize AN7581 LAN SRAM congestion thresholds",
+      "note": "注意：与主基线为消除上行震荡而撤掉的 SRAM 拥塞/WRED/DEI 阈值同族；本版仅按编译树内 AN7581 门控版本放回，AN7583 上为 no-op。需重点盯上行是否复现震荡。"
+    },
+    {
+      "name": "947-net-airoha-initialize-wan-sram-congestion.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "initialize AN7581 WAN SRAM congestion thresholds",
+      "note": "同上，WAN 方向阈值。"
+    },
+    {
+      "name": "948-net-airoha-enable-tdma-pse-share-buffer.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "enable PSE shared buffer for EN7581 TDMA flow control",
+      "note": "与 947 同批，配合放回。"
+    },
+    {
+      "name": "951-01-netfilter-preserve-bridge-fastpath-hop-limits.patch",
+      "source": "OpenONU/OpenONU 同源上游补丁",
+      "subject": "preserve hop limits in native bridge flowtables",
+      "note": "netfilter 桥接快速路径 TTL 保留，随桥接链一并放回。"
+    }
+  ],
+  "still_disabled": [
+    "951-02-net-airoha-preserve-bridge-ttl.patch",
+    "990-01-net-ethernet-share-mtk-wed-ops-and-private-header.patch",
+    "990-02-net-airoha-add-AN7581-WED-support.patch",
+    "991-net-airoha-ppe-direct-cpu-programming-for-AN7581.patch",
+    "992-net-airoha-wed-fix-6.18.60-adaptations.patch",
+    "993-net-airoha-npu-wlan-offload-compat.patch",
+    "994-net-airoha-npu-mt7916-98k-rx-compat.patch",
+    "995-net-airoha-npu-fix-mailbox-doorbell-ordering.patch",
+    "996-net-airoha-fix-an7581-wlan-rx-ppe-fastpath-and-qdma-cngst.patch",
+    "998-03-net-airoha-reset-cached-state-before-rebinding-flow.patch",
+    "998-04-net-airoha-revalidate-live-tcp-data-in-fin-state.patch",
+    "998-10-net-airoha-add-direct-intra-bss-ppe-offload.patch",
+    "998-11-net-airoha-extend-direct-intra-bss-offload-to-ipv6.patch",
+    "998-12-net-airoha-extend-direct-intra-bss-offload-to-udp.patch",
+    "998-13-net-airoha-tune-an7581-qdma0-sram-thresholds-and-wred.patch",
+    "999-01-net-airoha-preserve-busy-tx-frames.patch",
+    "999-02-net-airoha-pse-read-selector.patch",
+    "999-03-net-airoha-learn-dsfield-per-direction.patch",
+    "999-04-net-airoha-use-full-width-tx-irq-marker.patch",
+    "999-net-airoha-defer-retiring-PON-classifier-tables.patch"
+  ],
+  "userspace_patches": [
+    {
+      "name": "124-firewall4-bridge-hw-offload-only-and-probe.patch",
+      "encoded": "124-firewall4-bridge-hw-offload-only-and-probe.patch.b64 (gzip+base64, 同 KP 补丁编码)",
+      "source": "OpenONU/OpenONU package/network/config/firewall4/patches",
+      "subject": "emit bridge flowtable only for verified HW offload",
+      "sha256": "e6315e91a6f06d3c3b9dba86c057f291ccd09b5d50c838760d18cf02af893f23",
+      "note": "fw4 桥流表下发前 nft -c 探针逐设备验证；软件-only 不挂 nf_conntrack_bridge，剔除 tun/utun/tap/dae。用户态规则侧，fail-open。"
+    }
+  ],
+  "rollback": "删除本目录、.github/exp-patches 与 .github/workflows/build-exp.yml 即完全回退；主 build.yml、.github/patches、.github/fc、.github/gate 未被改动。exp 固件回滚刷回 #384/#322 稳定基线即可。"
+}

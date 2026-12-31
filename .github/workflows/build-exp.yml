@@ -1,0 +1,409 @@
+name: PonWrt Offload Tuned (Experimental)
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '.github/workflows/build-exp.yml'
+      - '.github/exp/**'
+      - '.github/exp-patches/**'
+  # 跟随作者源码、不钉版：每 6 小时检查 pbs05/ponwrt、pbs05/openwrt-pon-userspace、
+  # pbs05/openwrt-pon-drivers 与 Aurora 主题的 HEAD（任一变化即触发编译）；
+  # ponwrt 源码随编译走 artifact、随固件 release 发布；删库从最后固件 release 取源码（判定在 check-upstream）。
+  # 上游删库/不可达时用最后镜像版本，绝不丢最后一份源码；固件 release 保持不变。
+  # 手动触发与 push 总是编译。
+  # 避开整点：GitHub 官方说明整点是 schedule 高负载时段，会延迟投递甚至丢弃，
+  # run #305 就比 12:00Z 晚了 1h42m。仍是每 6 小时检查一次。
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  # 定时检查与 push 构建必须各占一条队列：全量编译约 1h35m，固定组 +
+  # cancel-in-progress 会让延迟投递的 schedule run 腰斩正在跑的构建。
+  # run #305 已确认 schedule 真的会触发，风险从理论变成实际。
+  # push / dispatch 仍按 ref 分组，同一分支连续推送只保留最新一次。
+  group: ${{ github.event_name == 'schedule' && 'exp-offload-tuned-schedule' || format('exp-offload-tuned-{0}', github.ref) }}
+  cancel-in-progress: true
+
+jobs:
+  # 实验版流水线：独立于主 build，源码镜像与主版复用同一套上游拉取逻辑。
+  prepare-source:
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      upstream_sha: ${{ steps.source.outputs.upstream_sha }}
+      aurora_sha: ${{ steps.source.outputs.aurora_sha }}
+      pon_userspace_sha: ${{ steps.source.outputs.pon_userspace_sha }}
+      pon_drivers_sha: ${{ steps.source.outputs.pon_drivers_sha }}
+      pin_packages: ${{ steps.source.outputs.pin_packages }}
+      fingerprint: ${{ steps.source.outputs.fingerprint }}
+      source_available: ${{ steps.source.outputs.source_available }}
+      source_mode: ${{ steps.source.outputs.source_mode }}
+      ponwrt_asset: ${{ steps.source.outputs.ponwrt_asset }}
+      aurora_asset: ${{ steps.source.outputs.aurora_asset }}
+      kernel_version: ${{ steps.source.outputs.kernel_version }}
+    steps:
+      - name: Prepare pbs05/ponwrt and Aurora source (artifact for firmware release)
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/src"
+          mkdir -p "$WORK"
+          # 必须拿到合法 40 位 SHA：网络抖动不能写成空指纹污染 release 元数据。
+          fetch_head() {
+            local u="$1" v=""
+            for _ in 1 2 3; do
+              v=$(git ls-remote "$u" HEAD 2>/dev/null | awk '{print $1}')
+              if [ ${#v} -eq 40 ] && [ -z "$(printf %s "$v" | tr -d '0-9a-f')" ]; then
+                printf %s "$v"; return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+          UP=""
+          AU=""
+          PU=""
+          PD=""
+          AVAIL=true
+          if UP=$(fetch_head https://github.com/pbs05/ponwrt.git); then
+            echo "pbs05/ponwrt HEAD=$UP"
+          else
+            echo "::warning::无法取得 pbs05/ponwrt HEAD，改用最后固件 release 的源码"
+            UP=""
+            AVAIL=false
+          fi
+          if AU=$(fetch_head https://github.com/eamonxg/luci-theme-aurora.git); then
+            echo "luci-theme-aurora HEAD=$AU"
+          else
+            echo "::warning::无法取得 luci-theme-aurora HEAD，改用最后固件 release 的源码"
+            AU=""
+            AVAIL=false
+          fi
+          # 这两个 feed 也是作者源码：PON 守护进程与驱动更新必须触发跟随编译
+          if PU=$(fetch_head https://github.com/pbs05/openwrt-pon-userspace.git); then
+            echo "pbs05/openwrt-pon-userspace HEAD=$PU"
+          else
+            echo "::warning::无法取得 pbs05/openwrt-pon-userspace HEAD"
+            PU=""
+            AVAIL=false
+          fi
+          if PD=$(fetch_head https://github.com/pbs05/openwrt-pon-drivers.git); then
+            echo "pbs05/openwrt-pon-drivers HEAD=$PD"
+          else
+            echo "::warning::无法取得 pbs05/openwrt-pon-drivers HEAD"
+            PD=""
+            AVAIL=false
+          fi
+
+          P_ASSET="ponwrt-src.tar.gz"
+          A_ASSET="aurora-src.tar.gz"
+          if [ "$AVAIL" = true ]; then
+            SOURCE_MODE=upstream
+            rm -rf "$WORK/ponwrt"
+            git clone --depth=1 https://github.com/pbs05/ponwrt.git "$WORK/ponwrt"
+            UP=$(git -C "$WORK/ponwrt" rev-parse HEAD)
+            tar czf "$WORK/$P_ASSET" -C "$WORK" ponwrt
+            rm -rf "$WORK/aurora"
+            git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora.git "$WORK/aurora"
+            AU=$(git -C "$WORK/aurora" rev-parse HEAD)
+            tar czf "$WORK/$A_ASSET" -C "$WORK" aurora
+            echo "prepared upstream sources: $UP / $AU"
+          else
+            SOURCE_MODE=mirror
+            LAST_FW_TAG=$(gh api "repos/$REPO/releases?per_page=100" \
+              --jq '[.[] | select(.tag_name | startswith("offload-tuned-v")) | .tag_name] | .[0]' 2>/dev/null)
+            [ -n "$LAST_FW_TAG" ] && [ "$LAST_FW_TAG" != "null" ] || { echo "::error::上游不可达且没有可用固件 release 源码，无法继续"; exit 1; }
+            echo "upstream unavailable; reuse source from $LAST_FW_TAG"
+            gh release download "$LAST_FW_TAG" --repo "$REPO" --pattern "$P_ASSET" --dir "$WORK" --clobber
+            gh release download "$LAST_FW_TAG" --repo "$REPO" --pattern "$A_ASSET" --dir "$WORK" --clobber
+            BODY=$(gh release view "$LAST_FW_TAG" --repo "$REPO" --json body --jq .body)
+            UP=$(printf '%s\n' "$BODY" | grep -oE 'upstream_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}')
+            AU=$(printf '%s\n' "$BODY" | grep -oE 'aurora_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}')
+            PU=$(printf '%s\n' "$BODY" | grep -oE 'pon_userspace_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}' || true)
+            PD=$(printf '%s\n' "$BODY" | grep -oE 'pon_drivers_sha:[[:space:]]*[0-9a-f]{40}' | head -n1 | awk '{print $2}' || true)
+            [ ${#PU} -eq 40 ] || PU=0000000000000000000000000000000000000000
+            [ ${#PD} -eq 40 ] || PD=0000000000000000000000000000000000000000
+          fi
+          [ ${#UP} -eq 40 ] && [ ${#AU} -eq 40 ] && [ ${#PU} -eq 40 ] && [ ${#PD} -eq 40 ] || { echo "::error::源码 SHA 不完整，拒绝继续"; exit 1; }
+          test -s "$WORK/$P_ASSET"
+          test -s "$WORK/$A_ASSET"
+          FP="${UP:0:12}-${AU:0:12}-${PU:0:12}-${PD:0:12}"
+          # 作者是否已适配新版 Rust：只要 openwrt-pon-userspace 里还有任何
+          # feeds/packages/lang/rust 引用，就仍需把 packages feed 钉到 #384 当批
+          # master HEAD（1b1c520da8b5，含 rust-package.mk 且 ImmortalWrt 包集完整）；
+          # 一旦作者删掉这些引用，自动解钉、packages 跟随默认分支最新。
+          # 任何异常（克隆失败 / 镜像回退 / 网络抖动）一律 fail-closed 保持钉版。
+          PIN_PACKAGES=true
+          if [ "$AVAIL" = true ]; then
+            rm -rf "$WORK/pon_userspace"
+            if git clone --depth=1 https://github.com/pbs05/openwrt-pon-userspace.git "$WORK/pon_userspace" 2>/dev/null; then
+              if grep -Rqs "feeds/packages/lang/rust" "$WORK/pon_userspace" --include='Makefile' --include='*.mk'; then
+                echo "author still depends on feeds/packages/lang/rust -> pin packages feed"
+              else
+                PIN_PACKAGES=false
+                echo "author Rust-adapted (no feeds/packages/lang/rust refs) -> follow packages HEAD"
+              fi
+            else
+              echo "::warning::无法检查作者 Rust 适配状态，保持 packages feed 钉版"
+            fi
+          fi
+          echo "rust pin decision: PIN_PACKAGES=$PIN_PACKAGES"
+          # 从源码快照读取精确内核版本（仅用于 release 展示，不参与编译决策）
+          KP=$(tar -xzOf "$WORK/$P_ASSET" ponwrt/target/linux/airoha/Makefile \
+            | sed -n 's/^KERNEL_PATCHVER:=//p' | head -n1)
+          KS=""
+          [ -n "$KP" ] && KS=$(tar -xzOf "$WORK/$P_ASSET" "ponwrt/target/linux/generic/kernel-${KP}" \
+            | sed -n "s/^LINUX_VERSION-${KP} = //p" | head -n1)
+          KERNEL_VER="${KP}${KS}"
+          [ -n "$KP" ] && [ -n "$KS" ] || KERNEL_VER="unknown"
+          cp "$WORK/$P_ASSET" "$GITHUB_WORKSPACE/"
+          cp "$WORK/$A_ASSET" "$GITHUB_WORKSPACE/"
+          {
+            echo "upstream_sha=$UP"
+            echo "aurora_sha=$AU"
+            echo "pon_userspace_sha=$PU"
+            echo "pon_drivers_sha=$PD"
+            echo "pin_packages=$PIN_PACKAGES"
+            echo "fingerprint=$FP"
+            echo "source_available=$AVAIL"
+            echo "source_mode=$SOURCE_MODE"
+            echo "ponwrt_asset=$P_ASSET"
+            echo "aurora_asset=$A_ASSET"
+            echo "kernel_version=$KERNEL_VER"
+          } >> "$GITHUB_OUTPUT"
+          echo "source_mode=$SOURCE_MODE fingerprint=$FP ponwrt=$P_ASSET aurora=$A_ASSET userspace=${PU:0:12} drivers=${PD:0:12} kernel=$KERNEL_VER"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-snapshot
+          path: |
+            ponwrt-src.tar.gz
+            aurora-src.tar.gz
+          if-no-files-found: error
+
+  check-upstream:
+    needs: prepare-source
+    runs-on: ubuntu-24.04
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      upstream_sha: ${{ steps.check.outputs.upstream_sha }}
+      aurora_sha: ${{ steps.check.outputs.aurora_sha }}
+      pon_userspace_sha: ${{ steps.check.outputs.pon_userspace_sha }}
+      pon_drivers_sha: ${{ steps.check.outputs.pon_drivers_sha }}
+      pin_packages: ${{ steps.check.outputs.pin_packages }}
+      fingerprint: ${{ steps.check.outputs.fingerprint }}
+      source_mode: ${{ steps.check.outputs.source_mode }}
+      ponwrt_asset: ${{ steps.check.outputs.ponwrt_asset }}
+      aurora_asset: ${{ steps.check.outputs.aurora_asset }}
+      kernel_version: ${{ steps.check.outputs.kernel_version }}
+    steps:
+      - name: Decide whether to build
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          UP: ${{ needs.prepare-source.outputs.upstream_sha }}
+          AU: ${{ needs.prepare-source.outputs.aurora_sha }}
+          PU: ${{ needs.prepare-source.outputs.pon_userspace_sha }}
+          PD: ${{ needs.prepare-source.outputs.pon_drivers_sha }}
+          PIN: ${{ needs.prepare-source.outputs.pin_packages }}
+          FP: ${{ needs.prepare-source.outputs.fingerprint }}
+          SOURCE_MODE: ${{ needs.prepare-source.outputs.source_mode }}
+          PONWR_ASSET: ${{ needs.prepare-source.outputs.ponwrt_asset }}
+          AURORA_ASSET: ${{ needs.prepare-source.outputs.aurora_asset }}
+          KERNEL_VERSION: ${{ needs.prepare-source.outputs.kernel_version }}
+        run: |
+          set -euo pipefail
+          [ ${#FP} -ge 10 ] || { echo "::error::没有可用的源码指纹"; exit 1; }
+          # release body 记录上一次实际编译的源码指纹；只认本仓自己的 exp tag
+          LAST=$(gh api --paginate "repos/${REPO}/releases?per_page=30" \
+            --jq '.[] | select(.tag_name | startswith("exp-v")) | .body' 2>/dev/null \
+            | grep -oE 'build_fingerprint:[[:space:]]*[0-9a-f-]+' | head -n1 | awk '{print $2}' || true)
+          echo "source_mode=$SOURCE_MODE upstream=$UP aurora=$AU userspace=${PU:0:12} drivers=${PD:0:12} fingerprint=$FP last=${LAST:-none} event=$EVENT"
+          if [ "$EVENT" != "schedule" ] || [ -z "$LAST" ] || [ "$FP" != "$LAST" ]; then
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            echo "decision: build (source changed / mirror fallback not built yet / non-scheduled event)"
+          else
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+            echo "decision: skip (last firmware already built from this source)"
+          fi
+          {
+            echo "upstream_sha=$UP"
+            echo "aurora_sha=$AU"
+            echo "pon_userspace_sha=$PU"
+            echo "pon_drivers_sha=$PD"
+            echo "pin_packages=$PIN"
+            echo "fingerprint=$FP"
+            echo "source_mode=$SOURCE_MODE"
+            echo "ponwrt_asset=$PONWR_ASSET"
+            echo "aurora_asset=$AURORA_ASSET"
+            echo "kernel_version=$KERNEL_VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check-upstream
+    if: ${{ needs.check-upstream.outputs.should_build == 'true' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg: [an7581, an7583]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download source snapshots
+        uses: actions/download-artifact@v4
+        with:
+          name: source-snapshot
+          path: source-dl
+      - name: Stage source snapshots
+        run: |
+          set -euo pipefail
+          mkdir -p mirror-src
+          mv source-dl/ponwrt-src.tar.gz mirror-src/ponwrt.tar.gz
+          mv source-dl/aurora-src.tar.gz mirror-src/aurora.tar.gz
+          test -s mirror-src/ponwrt.tar.gz
+          test -s mirror-src/aurora.tar.gz
+          ls -lh mirror-src/
+      - name: Build ${{ matrix.cfg }}
+        env:
+          CFG: ${{ matrix.cfg }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PONWR_SOURCE_TAR: ${{ github.workspace }}/mirror-src/ponwrt.tar.gz
+          AURORA_SOURCE_TAR: ${{ github.workspace }}/mirror-src/aurora.tar.gz
+          PIN_PACKAGES: ${{ needs.check-upstream.outputs.pin_packages }}
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 .github/exp/exp_build.py
+      - name: Verify build outputs
+        run: |
+          ls -la release-files/${{ matrix.cfg }}/
+          n=$(find release-files/${{ matrix.cfg }} -name "*sysupgrade*" | wc -l)
+          echo "sysupgrade=$n"
+          [ "$n" -ge 1 ] || { echo "::error::missing sysupgrade image"; exit 1; }
+          # 两个 matrix job 都产出同名 sha256sums，release job 用 merge-multiple
+          # 下载时会互相覆盖。v302 实测只剩 an7581 的 35 行，8 个 an7583 资产
+          # 完全没有校验和。这里改成带 SoC 后缀的原始清单（只作构建溯源，
+          # 不发布），由 release job 按实际资产重新生成唯一权威 sha256sums。
+          if [ -f release-files/${{ matrix.cfg }}/sha256sums ]; then
+            mv release-files/${{ matrix.cfg }}/sha256sums \
+               release-files/${{ matrix.cfg }}/sha256sums-${{ matrix.cfg }}.origin
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-${{ matrix.cfg }}
+          path: release-files/${{ matrix.cfg }}/*
+          if-no-files-found: error
+  release:
+    needs: [check-upstream, build]
+    if: ${{ !cancelled() && needs.check-upstream.outputs.should_build == 'true' && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      # checkout 必须在 download-artifact 之前：checkout 的 clean 会清掉工作区里
+      # 未跟踪的文件，若先下载到 rel/ 再 checkout，rel/ 会被删掉（v41/v42 空 release 的根因）
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          path: rel
+          merge-multiple: true
+      - name: Check every target produced firmware
+        run: |
+          for c in an7581 an7583; do
+            find rel -name "*${c}*sysupgrade*" | grep -q . || { echo "::error::$c missing"; exit 1; }
+          done
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_SHA: ${{ needs.check-upstream.outputs.upstream_sha }}
+          AURORA_SHA: ${{ needs.check-upstream.outputs.aurora_sha }}
+          PON_USERSPACE_SHA: ${{ needs.check-upstream.outputs.pon_userspace_sha }}
+          PON_DRIVERS_SHA: ${{ needs.check-upstream.outputs.pon_drivers_sha }}
+          PIN_PACKAGES: ${{ needs.check-upstream.outputs.pin_packages }}
+          FINGERPRINT: ${{ needs.check-upstream.outputs.fingerprint }}
+          SOURCE_MODE: ${{ needs.check-upstream.outputs.source_mode }}
+          KERNEL_VERSION: ${{ needs.check-upstream.outputs.kernel_version }}
+        run: |
+          echo "== layout =="
+          find rel -maxdepth 3 -type d | head -20
+          n=$(find rel -type f | wc -l)
+          echo "files under rel: $n"
+          find rel -type f | head -40
+          [ "$n" -ge 1 ] || { echo "::error::nothing downloaded"; exit 1; }
+          # *.origin 是各 SoC 构建期的原始清单（含未发布的 buildinfo 幽灵条目），
+          # 只留在 artifact 里作溯源，不进 release。按本次真正要上传的文件
+          # 重新生成 sha256sums：覆盖两颗 SoC、且不含任何找不到文件的条目。
+          LIST=$(find rel -type f ! -name '*.origin' ! -name 'sha256sums' | awk -F/ '{name=$NF; if (!(name in seen)) {seen[name]=1; print}}')
+          printf '%s\n' $LIST > /tmp/rel-list.txt
+          : > rel/sha256sums
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            (cd rel && sha256sum "${f#rel/}") >> rel/sha256sums
+          done < /tmp/rel-list.txt
+          # 硬闸门：两颗 SoC 的 sysupgrade 都有校验和、清单逐条可校验、
+          # 清单条数与资产数严格一致（+1 是清单自身不在此列）。
+          for c in an7581 an7583; do
+            grep -q "${c}.*sysupgrade" rel/sha256sums || { echo "::error::sha256sums missing $c sysupgrade"; exit 1; }
+          done
+          (cd rel && sha256sum -c --quiet sha256sums) || { echo "::error::sha256sums verify failed"; exit 1; }
+          N_SUM=$(wc -l < rel/sha256sums)
+          N_FILE=$(grep -c . /tmp/rel-list.txt)
+          [ "$N_FILE" -ge 1 ] || { echo "::error::no release assets"; exit 1; }
+          [ "$N_SUM" -eq "$N_FILE" ] || { echo "::error::sha256sums $N_SUM lines vs $N_FILE assets"; exit 1; }
+          LIST=$(printf '%s\n%s\n' "$(cat /tmp/rel-list.txt)" "rel/sha256sums")
+          echo "unique files: $(printf "%s\n" $LIST | wc -l) (sha256sums: $N_SUM entries)"
+          # 本次编译用的上游指纹写进 release 正文：下一次 6 小时检查靠它判断
+          # "作者是否更新了"，没有它就无法做增量编译（也不该靠钉版本实现）。
+          # release 标题与正文展示内核版本和日期（纯元数据，不影响固件字节）
+          BUILD_DATE=$(date -u +%Y-%m-%d)
+          # 标题顺序与历史 release（#307/#322/#384）保持一致：#N · Linux <内核> · <日期>
+          TITLE="PonWrt Offload Tuned EXP #${{ github.run_number }}"
+          if [ -n "${KERNEL_VERSION}" ] && [ "${KERNEL_VERSION}" != "unknown" ]; then
+            TITLE="${TITLE} · Linux ${KERNEL_VERSION}"
+          fi
+          TITLE="${TITLE} · ${BUILD_DATE}"
+          NOTES=$(mktemp)
+          {
+            echo "kernel_version: ${KERNEL_VERSION:-unknown}"
+            echo "release_date: ${BUILD_DATE}"
+            echo ""
+            echo "Automated build following upstream sources (no version pin)."
+            echo ""
+            echo "build_fingerprint: ${FINGERPRINT}"
+            echo "upstream_sha: ${UPSTREAM_SHA}"
+            echo "aurora_sha: ${AURORA_SHA}"
+            echo "pon_userspace_sha: ${PON_USERSPACE_SHA}"
+            echo "pon_drivers_sha: ${PON_DRIVERS_SHA}"
+            if [ "${PIN_PACKAGES}" != "false" ]; then
+              echo "packages_feed: pinned 1b1c520da8b5249c6c902e42bf6685c21c5e4d55 (author not Rust-adapted)"
+            else
+              echo "packages_feed: following HEAD (author Rust-adapted)"
+            fi
+            echo "source_mode: ${SOURCE_MODE}"
+            echo "source_assets: ponwrt-src.tar.gz, aurora-src.tar.gz"
+            echo "source_commit: ${{ github.sha }}"
+            echo "built_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            cat .github/exp/exp-release-notes.md
+          } > "$NOTES"
+          echo "== release notes head =="
+          head -n 10 "$NOTES"
+          TAG="exp-v${{ github.run_number }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag || true
+          fi
+          gh release create "$TAG" $LIST \
+            --title "$TITLE" \
+            --notes-file "$NOTES"
